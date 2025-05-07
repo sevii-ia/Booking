@@ -18,8 +18,8 @@ Grafana/
 │── alertmanager.sh                   # Установка Alertmanager
 │── docker-compose.yml                # Docker-композиція
 │── grafana.sh                        # Установка Grafana
-│── install_prometheus_server.sh     # Установка Prometheus
-│── prometheus_node_exporter.sh      # Установка Node Exporter
+│── install_prometheus_server.sh      # Установка Prometheus
+│── prometheus_node_exporter.sh       # Установка Node Exporter
 │── run.sh                            # Загальний запуск
 │── static--dinamic                   # Статично/динамічне
 ```
