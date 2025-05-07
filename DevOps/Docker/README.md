@@ -6,7 +6,7 @@
 
 ```
 Docker/
-│── install_ansible.sh                 # Інсталяційний файл
+│── install_ansible.sh      # Інсталяційний файл
 ```
 
 ## Встановлення
