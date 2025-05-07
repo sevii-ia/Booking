@@ -15,9 +15,9 @@ Ansible/
 
 ## Встановлення Ansible
 
-   ```sh
-   sudo install_ansible.sh
-   ```
+```sh
+sudo install_ansible.sh
+```
 
 ## Налаштування
 
