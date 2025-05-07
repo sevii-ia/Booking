@@ -9,6 +9,13 @@
 - Docker Compose
 - Grafana (якщо ви не використовуєте Docker)
 
+## Структура
+
+```
+Jenkins/
+│── install_jenkins.sh      # Інсталяційний файл
+```
+
 ## Інсталяція
 
 1. Запустіть Grafana за допомогою Docker Compose:
