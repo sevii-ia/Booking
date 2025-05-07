@@ -1,6 +1,6 @@
-# Kubernetes
+# Kubernetes Setup & Configuration
 
-Конфігурація для Kubernetes
+Ця папка містить конфігурацію та налаштування для Grafana.
 
 ## Структура
 
@@ -16,3 +16,11 @@ Kubernetes/
 - **minikube**
 
 - **dism.exe /Online /Disable-Feature:Microsoft-Hyper-V**
+
+## Налаштування
+
+- 
+
+## Використання
+
+1. 
