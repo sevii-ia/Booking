@@ -19,9 +19,22 @@ Kubernetes/
 
 ## Використання
 
+- **Ініціалізація середовища**
 ```
 .\terraform.exe init
+```
+
+- **Перегляд майбутніх змін**
+```
 .\terraform.exe plan
+```
+
+- **Застосування змін**
+```
 .\terraform.exe apply
+```
+
+- **Видалення ресурсів**
+```
 .\terraform.exe destroy
 ```
