@@ -9,7 +9,7 @@ Docker/
 │── install_ansible.sh      # Інсталяційний файл
 ```
 
-## Встановлення
+## Встановлення Docker
 
    ```sh
    sudo install_docker.sh
