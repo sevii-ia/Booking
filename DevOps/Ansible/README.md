@@ -13,7 +13,7 @@ Ansible/
 │── install_ansible.sh                 # Інсталяційний файл
 ```
 
-## Встановлення
+## Встановлення Ansible
 
    ```sh
    sudo install_ansible.sh
