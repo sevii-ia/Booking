@@ -19,8 +19,9 @@ Kubernetes/
 
 ## Налаштування
 
-- 
-
-## Використання
-
-1. 
+```
+.\terraform.exe init
+.\terraform.exe plan
+.\terraform.exe apply
+.\terraform.exe destroy
+```
