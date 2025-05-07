@@ -17,24 +17,10 @@ Kubernetes/
 
 - **dism.exe /Online /Disable-Feature:Microsoft-Hyper-V**
 
+## Налаштування
+
+- 
+
 ## Використання
 
-**Ініціалізація середовища**
-```
-.\terraform.exe init
-```
-
-**Перегляд майбутніх змін**
-```
-.\terraform.exe plan
-```
-
-**Застосування змін**
-```
-.\terraform.exe apply
-```
-
-**Видалення ресурсів**
-```
-.\terraform.exe destroy
-```
+1. 
