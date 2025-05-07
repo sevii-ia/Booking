@@ -13,16 +13,17 @@
 
 ```
 Grafana/
-│── configs/                          # Конфігурації
-│── Jenkinsfile                       # Jenkins-скрипт
-│── alertmanager.sh                   # Установка Alertmanager
-│── docker-compose.yml                # Docker-композиція
-│── grafana.sh                        # Установка Grafana
-│── install_prometheus_server.sh     # Установка Prometheus
-│── prometheus_node_exporter.sh      # Установка Node Exporter
-│── run.sh                            # Загальний запуск
-│── static--dinamic                   # Статично/динамічне
+│── configs/                          # Каталог із конфігураційними файлами для Grafana, Prometheus або Alertmanager.
+│── Jenkinsfile                       # Скрипт для CI/CD Jenkins, який автоматизує розгортання або тестування інфраструктури.
+│── alertmanager.sh                   # Bash-скрипт для встановлення або запуску Alertmanager — компонента сповіщень Prometheus.
+│── docker-compose.yml                # Файл для запуску Grafana, Prometheus, Node Exporter тощо в Docker-контейнерах.
+│── grafana.sh                        # Скрипт для інсталяції та/або налаштування Grafana.
+│── install_prometheus_server.sh      # Скрипт для інсталяції основного сервера Prometheus.
+│── prometheus_node_exporter.sh       # Скрипт для встановлення Node Exporter — агента збору метрик із хоста.
+│── run.sh                            # Узагальнений скрипт запуску всього моніторингового стеку.
+│── static--dinamic                   # Ймовірно, файл або скрипт, пов’язаний з перемиканням або налаштуванням між статичними і динамічними конфігураціями.
 ```
+//
 
 ## Встановлення Grafana
 
