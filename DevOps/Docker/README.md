@@ -11,6 +11,6 @@ Docker/
 
 ## Встановлення Docker
 
-   ```sh
-   sudo install_docker.sh
-   ```
+```sh
+sudo install_docker.sh
+```
