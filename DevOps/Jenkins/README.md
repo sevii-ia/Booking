@@ -6,7 +6,7 @@
 
 ```
 Jenkins/
-│── install_jenkins.sh                 # Інсталяційний файл
+│── install_jenkins.sh      # Інсталяційний файл
 ```
 
 ## Встановлення
