@@ -1,6 +1,6 @@
-# Ansible
+# Ansible Setup & Configuration
 
-Конфігурація для Ansible
+Ця папка містить конфігурацію та налаштування для Grafana.
 
 ## Структура
 
@@ -18,3 +18,11 @@ Ansible/
    ```sh
    sudo install_ansible.sh
    ```
+
+## Налаштування
+
+- 
+
+## Використання
+
+1. 
