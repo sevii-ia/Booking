@@ -9,11 +9,11 @@ Terraform/
 │── Commands      # Команди для управління
 ```
 
-## Встановлення
+## Встановлення Terraform
 
-   ```cmd
-   choco install terraform
-   ```
+```cmd
+choco install terraform
+```
 
 ## Використання
 
