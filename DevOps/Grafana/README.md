@@ -16,7 +16,7 @@ Jenkins/
 │── install_jenkins.sh      # Інсталяційний файл
 ```
 
-## Інсталяція
+## Встановлення Grafana
 
 1. Запустіть Grafana за допомогою Docker Compose:
    ```sh
