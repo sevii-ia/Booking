@@ -9,7 +9,7 @@ Kubernetes/
 │── commands.yaml    # Різні команди
 ```
 
-## Встановлення
+## Встановлення Kubernetes
 
 - **virtualbox**
 - **kubectl**
