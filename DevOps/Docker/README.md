@@ -1,6 +1,6 @@
-# Docker
+# Docker Setup & Configuration
 
-Конфігурація для Docker
+Ця папка містить конфігурацію та налаштування для Grafana.
 
 ## Структура
 
