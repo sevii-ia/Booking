@@ -1,6 +1,6 @@
-# Terraform
+# Terraform Setup & Configuration
 
-Конфігурація для Terraform
+Ця папка містить конфігурацію та налаштування для Grafana.
 
 ## Структура
 
@@ -14,3 +14,11 @@ Terraform/
    ```cmd
    choco install terraform
    ```
+
+## Налаштування
+
+- 
+
+## Використання
+
+1. 
