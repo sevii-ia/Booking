@@ -6,11 +6,11 @@
 
 ```
 Ansible/
-│── hosts/       # Пристрої для контролю
-│── playbook/           # Основні плейбуки
+│── hosts/                             # Пристрої для контролю
+│── playbook/                          # Основні плейбуки
 │── ConfigureRemotingForAnsible/       # Конфігураційний файл
-│── ansible.cfg      # Налаштування Ansible
-│── install_ansible.sh # Інсталяційний файл
+│── ansible.cfg                        # Налаштування Ansible
+│── install_ansible.sh                 # Інсталяційний файл
 ```
 
 ## Встановлення
