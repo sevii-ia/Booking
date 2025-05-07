@@ -6,7 +6,7 @@ ASP.NET Core 8.0 Backend, React TypeScript Vite, Material Design – MUI, Postgr
 
 ## DevOps:
 ## AWS:
-- **EC2: Для віртуальних машин
+- **EC2: Для віртуальних машин**
 - **S3: Для зберігання статичних даних та резервних копій**
 - **IAM: Налаштування ролей та політик доступу до ресурсів AWS**
 - **AWS KMS: Для шифрування даних у RDS та S3**
