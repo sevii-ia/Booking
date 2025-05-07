@@ -1,6 +1,6 @@
-# Jenkins
+# Jenkins Setup & Configuration
 
-Конфігурація для Jenkins
+Ця папка містить конфігурацію та налаштування для Grafana.
 
 ## Структура
 
@@ -9,8 +9,16 @@ Jenkins/
 │── install_jenkins.sh      # Інсталяційний файл
 ```
 
-## Встановлення
+## Інсталяція
 
    ```sh
    sudo install_jenkins.sh
    ```
+
+## Налаштування
+
+- 
+
+## Використання
+
+1. 
