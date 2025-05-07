@@ -1,6 +1,6 @@
 # Grafana Setup & Configuration
 
-Цей репозиторій містить конфігурацію та налаштування для Grafana.
+Ця папка містить конфігурацію та налаштування для Grafana.
 
 ## Вимоги
 
@@ -11,16 +11,11 @@
 
 ## Інсталяція
 
-1. Клонуйте цей репозиторій:
+1. Запустіть Grafana за допомогою Docker Compose:
    ```sh
-   git clone https://github.com/sevii-ia/Grafana.git
-   cd Grafana
+   sudo run.sh
    ```
-2. Запустіть Grafana за допомогою Docker Compose:
-   ```sh
-   docker-compose up -d
-   ```
-3. Grafana буде доступна за адресою `http://localhost:3000`.
+2. Grafana буде доступна за адресою `http://localhost:3000`.
 
 ## Налаштування
 
