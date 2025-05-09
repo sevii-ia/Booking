@@ -6,6 +6,7 @@
 
 ```
 DevOps/
+│── AWS/           # Налаштування для AWS
 │── Ansible/       # Налаштування для Ansible
 │── Docker/        # Налаштування для Docker
 │── Grafana/       # Налаштування для Grafana
