@@ -11,7 +11,7 @@ resource "aws_instance" "EC2_Instance" {
     ami = "ami-09a9858973b288bdd"
     instance_type = "t3.micro"
     key_name = "Clone Booking"
-    vpc_security_group_ids = [aws_security_group.EC2_Security_Group.id]
+    vpc_security_group_ids = [aws_security_group.Default_Traffic.id]
 
     root_block_device {
         volume_size = 15
@@ -47,12 +47,12 @@ resource "aws_instance" "EC2_Instance" {
 
 //ip
 resource "aws_eip_association" "eip_assoc" {
-  instance_id   = aws_instance.EC2.Instance.id
+  instance_id   = aws_instance.EC2_Instance.id
   allocation_id = var.public_ip
 }
 
 // Create security group
-resource "aws_security_group" "Default Traffic" {
+resource "aws_security_group" "Default_Traffic" {
   name        = "DefaultTerraformSG"
   description = "Allow 22, 80, 443, 1433, 5034, 8080 inbound traffic"
 }
@@ -67,6 +67,13 @@ resource "aws_security_group_rule" "ingress_rules" {
     "backend"  = { from_port = 5034, to_port = 5034, description = "Allow Backend" }
     "ssh"      = { from_port = 22,   to_port = 22,   description = "Allow SSH" }
   }
+
+  type             = "ingress"
+  from_port        = each.value.from_port
+  to_port          = each.value.to_port
+  protocol         = "tcp"
+  cidr_blocks      = ["0.0.0.0/0"]
+  security_group_id = aws_security_group.Default_Traffic.id
 }
 
 variable "users" {
@@ -104,7 +111,6 @@ resource "aws_iam_user" "users" {
 resource "aws_iam_user_login_profile" "login_profiles" {
   for_each                = aws_iam_user.users
   user                    = each.value.name
-  password                = random_password.user_passwords[each.key].result
   password_reset_required = true
 }
 
