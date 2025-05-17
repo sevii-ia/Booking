@@ -1,5 +1,3 @@
-#!groovy
-
 import jenkins.model.*
 import hudson.security.*
 import jenkins.install.*
@@ -21,9 +19,16 @@ instance.setAuthorizationStrategy(strategy)
 println "--> skipping setup wizard"
 InstallState.INITIAL_SETUP_COMPLETED.initializeState()
 
-// Install suggested plugins
-println "--> installing suggested plugins"
-def pluginParameter = [
+// Update Update Center data
+def uc = instance.getUpdateCenter()
+println "--> updating update center"
+uc.updateAllSites()
+
+// Wait until Update Center data is available
+def maxAttempts = 30
+def waitInterval = 5000
+
+def pluginsToInstall = [
     "git",
     "workflow-aggregator",
     "blueocean",
@@ -31,18 +36,22 @@ def pluginParameter = [
     "docker-workflow"
 ]
 
-def pm = instance.getPluginManager()
-def uc = instance.getUpdateCenter()
+int attempts = 0
+while (uc.getPlugin("git") == null && attempts < maxAttempts) {
+    println "--> waiting for update center... (${attempts + 1})"
+    sleep(waitInterval)
+    attempts++
+}
 
-pluginParameter.each { pluginName ->
-    if (!pm.getPlugin(pluginName)) {
-        def plugin = uc.getPlugin(pluginName)
-        if (plugin) {
-            println "--> installing plugin: ${pluginName}"
-            plugin.deploy()
-        } else {
-            println "--> plugin not found in update center: ${pluginName}"
-        }
+println "--> installing suggested plugins"
+
+pluginsToInstall.each { pluginName ->
+    def plugin = uc.getPlugin(pluginName)
+    if (plugin && !instance.getPluginManager().getPlugin(pluginName)) {
+        println "--> installing plugin: ${pluginName}"
+        plugin.deploy()
+    } else if (!plugin) {
+        println "--> plugin not found: ${pluginName}"
     }
 }
 
