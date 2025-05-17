@@ -46,9 +46,7 @@ sudo -u jenkins ssh-keyscan -t ed25519 github.com >> /var/lib/jenkins/.ssh/known
 
 sudo bash -c 'echo "jenkins ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers'
 
-sudo systemctl daemon-reexec
-sudo systemctl daemon-reload
-sudo systemctl restart jenkins
+#sudo systemctl restart jenkins
 
 PUBKEY=$(cat /root/.ssh/id_ed25519.pub)
 
