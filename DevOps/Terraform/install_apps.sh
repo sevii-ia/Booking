@@ -16,7 +16,7 @@ sudo apt-get install -y jenkins
 sudo apt install -y fontconfig openjdk-17-jre
 java -version
 
-echo 'jenkins ALL=(ALL) NOPASSWD: ALL' | sudo tee /etc/sudoers.d/jenkins
+sudo bash -c 'echo "jenkins ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers'
 sudo systemctl enable jenkins
 echo 'JAVA_ARGS="-Djenkins.install.runSetupWizard=false"' | sudo tee -a /etc/default/jenkins
 sudo systemctl start jenkins
