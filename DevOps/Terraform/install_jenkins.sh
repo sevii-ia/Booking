@@ -18,7 +18,15 @@ echo 'JAVA_ARGS="-Djenkins.install.runSetupWizard=false"' | sudo tee -a /etc/def
 sudo systemctl start jenkins
 sudo systemctl status jenkins
 
-sudo ssh-keygen -t ed25519 -f /root/.ssh/id_ed25519 -C "vsevolod0823@gmail.com"
+# --- Налаштування ---
+GITHUB_TOKEN="<GITHUB_TOKEN>"
+REPO_OWNER="sevii-ia"
+REPO_NAME="Booking"
+KEY_TITLE="Jenkins CI key"
+EMAIL="vsevolod0823@gmail.com"
+
+# Генерація SSH ключа у root (без пароля)
+sudo ssh-keygen -t ed25519 -f /root/.ssh/id_ed25519 -C "$EMAIL" -N "" -q
 
 sudo cat /root/.ssh/id_ed25519.pub
 sudo cat /root/.ssh/id_ed25519
@@ -33,5 +41,16 @@ sudo chmod 644 /var/lib/jenkins/.ssh/id_ed25519.pub
 sudo -u jenkins ssh-keyscan -t ed25519 github.com >> /var/lib/jenkins/.ssh/known_hosts
 sudo systemctl restart jenkins
 
+# --- Автоматичне додавання ключа на GitHub через API ---
+PUBKEY=$(cat /root/.ssh/id_ed25519.pub)
+
+curl -X POST -H "Authorization: token $GITHUB_TOKEN" \
+  -H "Accept: application/vnd.github+json" \
+  https://api.github.com/repos/$REPO_OWNER/$REPO_NAME/keys \
+  -d "{\"title\":\"$KEY_TITLE\",\"key\":\"$PUBKEY\",\"read_only\":true}"
+
+echo "SSH key added to GitHub repo $REPO_OWNER/$REPO_NAME as '$KEY_TITLE'"
+
+#sudo ssh-keygen -t ed25519 -f /root/.ssh/id_ed25519 -C "vsevolod0823@gmail.com"
 #sudo cat /var/lib/jenkins/secrets/initialAdminPassword
 #jenkins ALL=(ALL) NOPASSWD: ALL
