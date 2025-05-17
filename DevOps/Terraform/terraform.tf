@@ -10,7 +10,7 @@ resource "aws_instance" "EC2_Instance" {
     availability_zone = "eu-north-1a"
     ami = "ami-09a9858973b288bdd"
     instance_type = "t3.micro"
-    key_name = "Clone Booking"
+    key_name = "Terraform"
     vpc_security_group_ids = [aws_security_group.Default_Traffic.id]
 
     root_block_device {
@@ -119,6 +119,7 @@ resource "aws_iam_user_policy_attachment" "user_policies" {
   for_each   = var.users
   user       = each.key
   policy_arn = local.role_policies[each.value]
+  depends_on = [aws_iam_user.users]
 }
 
 //Output to file
