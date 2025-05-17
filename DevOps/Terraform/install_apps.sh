@@ -21,6 +21,7 @@ sudo systemctl enable jenkins
 sleep 10
 echo 'JAVA_ARGS="-Djenkins.install.runSetupWizard=false"' | sudo tee -a /etc/default/jenkins
 sudo systemctl start jenkins
+sleep 10
 sudo systemctl status jenkins
 
 GITHUB_TOKEN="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"
