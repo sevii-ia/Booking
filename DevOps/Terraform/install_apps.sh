@@ -55,4 +55,3 @@ echo "SSH key added to GitHub repo $REPO_OWNER/$REPO_NAME as '$KEY_TITLE'"
 
 #sudo ssh-keygen -t ed25519 -f /root/.ssh/id_ed25519 -C "vsevolod0823@gmail.com"
 #sudo cat /var/lib/jenkins/secrets/initialAdminPassword
-#jenkins ALL=(ALL) NOPASSWD: ALL
