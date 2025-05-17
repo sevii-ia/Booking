@@ -10,7 +10,7 @@ resource "aws_instance" "EC2_Instance" {
     availability_zone = "eu-north-1a"
     ami = "ami-09a9858973b288bdd"
     instance_type = "t3.micro"
-    key_name = "Terraform"
+    key_name = "Clone Booking"
     vpc_security_group_ids = [aws_security_group.EC2_Security_Group.id]
 
     root_block_device {
@@ -45,13 +45,14 @@ resource "aws_instance" "EC2_Instance" {
     }
 }
 
+//ip
 resource "aws_eip_association" "eip_assoc" {
   instance_id   = aws_instance.EC2.Instance.id
   allocation_id = var.public_ip
 }
 
 // Create security group
-resource "aws_security_group" "DefaultTerraformSG" {
+resource "aws_security_group" "Default Traffic" {
   name        = "DefaultTerraformSG"
   description = "Allow 22, 80, 443, 1433, 5034, 8080 inbound traffic"
 }
@@ -68,6 +69,61 @@ resource "aws_security_group_rule" "ingress_rules" {
   }
 }
 
+variable "users" {
+  description = "Map of users and their roles"
+  type = map(string)
+  default = {
+    "Sasha"   = "admins"
+    "Dima"     = "billing"
+    "Vitaliy" = "manager"
+  }
+}
+
+locals {
+  role_policies = {
+    admins  = "arn:aws:iam::aws:policy/AdministratorAccess"
+    billing = "arn:aws:iam::aws:policy/job-function/Billing"
+    manager = "arn:aws:iam::aws:policy/IAMUserChangePassword"
+  }
+}
+
+//Generation of unique passwords
+resource "random_password" "user_passwords" {
+  for_each = var.users
+  length   = 16
+  special  = true
+}
+
+//Creating an IAM user
+resource "aws_iam_user" "users" {
+  for_each = var.users
+  name     = each.key
+}
+
+//Creating a login with a password
+resource "aws_iam_user_login_profile" "login_profiles" {
+  for_each                = aws_iam_user.users
+  user                    = each.value.name
+  password                = random_password.user_passwords[each.key].result
+  password_reset_required = true
+}
+
+//Binding policies to users
+resource "aws_iam_user_policy_attachment" "user_policies" {
+  for_each   = var.users
+  user       = each.key
+  policy_arn = local.role_policies[each.value]
+}
+
+//Output to file
+resource "local_file" "credentials_file" {
+  filename = "${path.module}/user_credentials.txt"
+
+  content = join("\n", [
+    for user in keys(var.users) :
+    "${user}: ${random_password.user_passwords[user].result}"
+  ])
+}
 
 //create s3 bucket
 resource "aws_s3_bucket" "my_bucket" {
