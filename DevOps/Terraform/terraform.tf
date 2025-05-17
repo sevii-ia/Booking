@@ -45,12 +45,6 @@ resource "aws_instance" "EC2_Instance" {
     }
 }
 
-//ip
-/*resource "aws_eip_association" "eip_assoc" {
-  instance_id   = aws_instance.EC2_Instance.id
-  allocation_id = var.public_ip
-}*/
-
 // Create security group
 resource "aws_security_group" "Default_Traffic" {
   name        = "DefaultTerraformSG"

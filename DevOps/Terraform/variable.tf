@@ -7,8 +7,3 @@ variable "secret_key" {
     type = string
     default = "N+VUgOZfvYMPZJV3EC6yevjQFz8TjOZkXjGx3lam"
 }
-
-/*variable "public_ip" {
-    type = string
-    default = "13.51.6.34"
-}*/

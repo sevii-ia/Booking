@@ -68,3 +68,8 @@ pipeline {
         }
     }
 }
+
+/*sh '''
+    PUBLIC_IP=$(curl -s ifconfig.me)
+    sudo sed -i "s/10.10.13.27/$PUBLIC_IP/g" /var/lib/jenkins/workspace/Cloud/cloud/BackEnd/Amazon-clone/ShopApi/appsettings.json
+'''*/
