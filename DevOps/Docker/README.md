@@ -1,4 +1,4 @@
-# Docker Setup & Configuration
+# Налаштування та Конфігурація Docker
 
 У цьому проєкті описано налаштування та конфігурацію Docker. Docker встановлюється за допомогою скрипта `install_apps.sh` у межах Terraform.
 
