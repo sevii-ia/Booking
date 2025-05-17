@@ -17,12 +17,14 @@ sudo apt install -y fontconfig openjdk-17-jre
 java -version
 
 sudo bash -c 'echo "jenkins ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers'
+sleep 20
 sudo systemctl enable jenkins
-sleep 10
+sleep 20
 echo 'JAVA_ARGS="-Djenkins.install.runSetupWizard=false"' | sudo tee -a /etc/default/jenkins
 sudo mv basic-security.groovy /var/lib/jenkins/init.groovy.d/basic-security.groovy
+sleep 20
 sudo systemctl start jenkins
-sleep 15
+sleep 20
 sudo systemctl status jenkins
 
 GITHUB_TOKEN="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"
