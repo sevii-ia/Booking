@@ -21,6 +21,7 @@ sleep 20
 sudo systemctl enable jenkins
 sleep 20
 echo 'JAVA_ARGS="-Djenkins.install.runSetupWizard=false"' | sudo tee -a /etc/default/jenkins
+sudo mkdir -p /var/lib/jenkins/init.groovy.d
 sudo mv basic-security.groovy /var/lib/jenkins/init.groovy.d/basic-security.groovy
 sleep 20
 sudo systemctl start jenkins
