@@ -1,0 +1,70 @@
+pipeline {
+    agent any
+    environment {
+        IP = '13.51.6.34'
+    }
+    stages {
+        stage('git clone') {
+            steps {
+                script {
+                    sh 'sudo rm -rf cloud'
+                    sh 'git clone https://github.com/Cyber1993/cloud.git'
+                }
+            }
+        }
+        stage('Change files') {
+            steps {
+                script {
+                    sh "sudo sed -i 's/10.10.13.27/$IP/g' /var/lib/jenkins/workspace/Cloud/cloud/BackEnd/Amazon-clone/ShopApi/appsettings.json"
+                    sh 'sudo mv /var/lib/jenkins/workspace/Cloud/cloud/Dockerfile-bek /var/lib/jenkins/workspace/Cloud/cloud/BackEnd/Amazon-clone/Dockerfile'
+                    sh 'sudo mv /var/lib/jenkins/workspace/Cloud/cloud/Dockerfile-front /var/lib/jenkins/workspace/Cloud/cloud/FrontEnd/my-app/Dockerfile'
+                }
+            }
+        }
+        stage('Create database') {
+            steps {
+                script {
+                    sh 'sudo docker rm sql111 --force'
+                    sh 'sudo docker run -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=<DATABASE_PASSWORD>" -p 1433:1433 --name sql111 --hostname sql1 -d mcr.microsoft.com/mssql/server:2022-latest'
+                    sh 'sleep 30'
+                }
+            }
+        }
+        stage('Build and run BackEnd') {
+            steps {
+                script {
+                    sh 'sudo docker rm backend --force'
+                    sh 'sudo docker build -t backend /var/lib/jenkins/workspace/Cloud/cloud/BackEnd/Amazon-clone/'
+                    sh 'sudo docker run -d -p 5034:5034 --name backend backend'
+                }
+            }
+        }
+        stage('Build and run FrontEnd') {
+            steps {
+                script {
+                    sh 'sudo docker rm frontend --force'
+                    sh 'sudo docker build -t frontend /var/lib/jenkins/workspace/Cloud/cloud/FrontEnd/my-app/'
+                    sh 'sudo docker run -d -p 81:80 --name frontend frontend'
+                }
+            }
+        }
+        stage("Docker login") {
+            steps {
+                echo " ============== docker login =================="
+                withCredentials([usernamePassword(credentialsId: '21707a8f-dd4c-424b-8794-6dc8845b24ae', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
+                    sh 'docker login -u $USERNAME -p $PASSWORD'
+                }
+            }
+        }
+        stage('Docker push') {
+            steps {
+                script {
+                    sh 'sudo docker tag backend vsevolod0823/booking:backend'
+                    sh 'sudo docker push vsevolod0823/booking:backend'
+                    sh 'sudo docker tag frontend vsevolod0823/booking:frontend'
+                    sh 'sudo docker push vsevolod0823/booking:frontend'
+                }
+            }
+        }
+    }
+}
