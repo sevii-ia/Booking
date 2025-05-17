@@ -18,14 +18,12 @@ echo 'JAVA_ARGS="-Djenkins.install.runSetupWizard=false"' | sudo tee -a /etc/def
 sudo systemctl start jenkins
 sudo systemctl status jenkins
 
-# --- Налаштування ---
 GITHUB_TOKEN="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"
 REPO_OWNER="sevii-ia"
 REPO_NAME="Booking"
 KEY_TITLE="Jenkins CI key"
 EMAIL="vsevolod0823@gmail.com"
 
-# Генерація SSH ключа у root (без пароля)
 sudo ssh-keygen -t ed25519 -f /root/.ssh/id_ed25519 -C "$EMAIL" -N "" -q
 
 sudo cat /root/.ssh/id_ed25519.pub
@@ -41,7 +39,6 @@ sudo chmod 644 /var/lib/jenkins/.ssh/id_ed25519.pub
 sudo -u jenkins ssh-keyscan -t ed25519 github.com >> /var/lib/jenkins/.ssh/known_hosts
 sudo systemctl restart jenkins
 
-# --- Автоматичне додавання ключа на GitHub через API ---
 PUBKEY=$(cat /root/.ssh/id_ed25519.pub)
 
 curl -X POST -H "Authorization: token $GITHUB_TOKEN" \
