@@ -18,6 +18,7 @@ java -version
 
 sudo bash -c 'echo "jenkins ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers'
 sudo systemctl enable jenkins
+sleep 10
 echo 'JAVA_ARGS="-Djenkins.install.runSetupWizard=false"' | sudo tee -a /etc/default/jenkins
 sudo systemctl start jenkins
 sudo systemctl status jenkins
