@@ -17,7 +17,7 @@ sudo apt install -y fontconfig openjdk-17-jre
 java -version
 
 sudo systemctl enable jenkins
-sleep 40
+sleep 120
 sudo systemctl start jenkins
 sudo systemctl status jenkins
 echo 'JAVA_ARGS="-Djenkins.install.runSetupWizard=false"' | sudo tee -a /etc/default/jenkins
