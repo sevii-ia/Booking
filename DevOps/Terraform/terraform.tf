@@ -67,13 +67,6 @@ resource "aws_security_group_rule" "ingress_rules" {
     "backend"  = { from_port = 5034, to_port = 5034, description = "Allow Backend" }
     "ssh"      = { from_port = 22,   to_port = 22,   description = "Allow SSH" }
   }
-
-  type             = "ingress"
-  from_port        = each.value.from_port
-  to_port          = each.value.to_port
-  protocol         = "tcp"
-  cidr_blocks      = ["0.0.0.0/0"]
-  security_group_id = aws_security_group.Default_Traffic.id
 }
 
 variable "users" {
