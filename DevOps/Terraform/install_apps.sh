@@ -16,17 +16,13 @@ sudo apt-get install -y jenkins
 sudo apt install -y fontconfig openjdk-17-jre
 java -version
 
-sudo bash -c 'echo "jenkins ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers'
-sleep 20
 sudo systemctl enable jenkins
 sleep 20
+sudo systemctl start jenkins
+sudo systemctl status jenkins
 echo 'JAVA_ARGS="-Djenkins.install.runSetupWizard=false"' | sudo tee -a /etc/default/jenkins
 sudo mkdir -p /var/lib/jenkins/init.groovy.d
 sudo mv basic-security.groovy /var/lib/jenkins/init.groovy.d/basic-security.groovy
-sleep 20
-sudo systemctl start jenkins
-sleep 20
-sudo systemctl status jenkins
 
 GITHUB_TOKEN="<GITHUB_TOKEN>"
 REPO_OWNER="sevii-ia"
@@ -47,6 +43,9 @@ sudo chmod 700 /var/lib/jenkins/.ssh/
 sudo chmod 600 /var/lib/jenkins/.ssh/id_ed25519
 sudo chmod 644 /var/lib/jenkins/.ssh/id_ed25519.pub
 sudo -u jenkins ssh-keyscan -t ed25519 github.com >> /var/lib/jenkins/.ssh/known_hosts
+
+sudo bash -c 'echo "jenkins ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers'
+
 sudo systemctl restart jenkins
 
 PUBKEY=$(cat /root/.ssh/id_ed25519.pub)
