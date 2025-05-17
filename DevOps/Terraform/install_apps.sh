@@ -1,6 +1,10 @@
 sudo apt update
 sudo apt install -y apache2
 
+sudo apt install -y docker.io
+sudo systemctl start docker
+sudo systemctl enable docker
+
 sudo wget -O /usr/share/keyrings/jenkins-keyring.asc \
   https://pkg.jenkins.io/debian-stable/jenkins.io-2023.key
 echo "deb [signed-by=/usr/share/keyrings/jenkins-keyring.asc]" \

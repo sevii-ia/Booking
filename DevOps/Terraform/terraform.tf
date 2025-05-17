@@ -19,8 +19,8 @@ resource "aws_instance" "EC2_Instance" {
     }
 
     provisioner "file" {
-        source      = "install_jenkins.sh"
-        destination = "/tmp/install_jenkins.sh"
+        source      = "install_apps.sh"
+        destination = "/tmp/install_apps.sh"
 
         connection {
             type        = "ssh"
@@ -32,8 +32,8 @@ resource "aws_instance" "EC2_Instance" {
 
     provisioner "remote-exec" {
         inline = [
-            "chmod +x /tmp/install_jenkins.sh",
-            "sudo /tmp/install_jenkins.sh",
+            "chmod +x /tmp/install_apps.sh",
+            "sudo /tmp/install_apps.sh",
         ]
 
         connection {
@@ -46,10 +46,10 @@ resource "aws_instance" "EC2_Instance" {
 }
 
 //ip
-resource "aws_eip_association" "eip_assoc" {
+/*resource "aws_eip_association" "eip_assoc" {
   instance_id   = aws_instance.EC2_Instance.id
   allocation_id = var.public_ip
-}
+}*/
 
 // Create security group
 resource "aws_security_group" "Default_Traffic" {
