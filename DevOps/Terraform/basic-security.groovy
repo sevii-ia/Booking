@@ -55,4 +55,9 @@ pluginsToInstall.each { pluginName ->
     }
 }
 
+println "--> setting Jenkins URL"
+def jlc = JenkinsLocationConfiguration.get()
+jlc.setUrl("http://0.0.0.0:8080/")
+jlc.save()
+
 instance.save()
