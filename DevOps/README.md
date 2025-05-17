@@ -7,7 +7,6 @@
 ```
 DevOps/
 │── AWS/           # Налаштування для AWS
-│── Ansible/       # Налаштування для Ansible
 │── Docker/        # Налаштування для Docker
 │── Jenkins/       # Налаштування для Jenkins
 │── Kubernetes/    # Налаштування для Kubernetes
