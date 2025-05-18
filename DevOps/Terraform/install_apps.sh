@@ -26,11 +26,11 @@ sudo systemctl status jenkins
 
 sudo systemctl stop jenkins
 sudo rm -rf /var/lib/jenkins
-sudo tar xzf jenkins_backup.tar.gz -C /
+sudo tar xzf /tmp/jenkins_backup.tar.gz -C /
 sudo chown -R jenkins:jenkins /var/lib/jenkins
 sudo systemctl start jenkins
 
-
+#--------------------------------------------------------------------------------------------------
 
 GITHUB_TOKEN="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"
 REPO_OWNER="sevii-ia"
@@ -38,10 +38,7 @@ REPO_NAME="Booking"
 KEY_TITLE="Jenkins CI key"
 EMAIL="vsevolod0823@gmail.com"
 
-# Генерація SSH ключів для користувача jenkins
-sudo ssh-keygen -t ed25519 -f /root/.ssh/id_ed25519 -C "$EMAIL" -N "" -q
-
-sudo cat /root/.ssh/id_ed25519.pub
+sudo mv id_ed25519 /root/.ssh/id_ed25519
 sudo cat /root/.ssh/id_ed25519
 
 # Встановлення прав доступу до SSH ключів
@@ -69,6 +66,11 @@ curl -X POST -H "Authorization: token $GITHUB_TOKEN" \
 echo "SSH key added to GitHub repo $REPO_OWNER/$REPO_NAME as '$KEY_TITLE'"
 
 # Перезапуск Jenkins
-#sudo systemctl restart jenkins
+sudo systemctl restart jenkins
 
+# Генерація SSH ключів для користувача jenkins
 #sudo ssh-keygen -t ed25519 -f /root/.ssh/id_ed25519 -C "vsevolod0823@gmail.com"
+
+#sudo systemctl stop jenkins
+#sudo tar czf /tmp/jenkins_backup.tar.gz /var/lib/jenkins
+#sudo systemctl start jenkins
