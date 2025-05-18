@@ -32,8 +32,6 @@ sudo tar xzf /tmp/jenkins_backup.tar.gz -C /
 sudo chown -R jenkins:jenkins /var/lib/jenkins
 sudo systemctl start jenkins
 
-#--------------------------------------------------------------------------------------------------
-
 sudo mv id_ed25519 /root/.ssh/id_ed25519
 sudo mv id_ed25519.pub /root/.ssh/id_ed25519.pub
 sudo cat /root/.ssh/id_ed25519
@@ -56,7 +54,7 @@ sudo bash -c 'echo "jenkins ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers'
 # Перезапуск Jenkins
 sudo systemctl restart jenkins
 
-
+#--------------------------------------------------------------------------------------------------
 
 # Генерація SSH ключів для користувача jenkins
 #sudo ssh-keygen -t ed25519 -f /root/.ssh/id_ed25519 -C "vsevolod0823@gmail.com"
