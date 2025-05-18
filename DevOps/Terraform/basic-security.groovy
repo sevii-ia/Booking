@@ -2,12 +2,13 @@ import jenkins.model.*
 import hudson.security.*
 import jenkins.install.*
 import java.util.logging.Logger
+import hudson.util.*
+import java.util.concurrent.TimeUnit
 
 def log = Logger.getLogger("")
 def instance = Jenkins.getInstance()
 
 println "--> creating local user 'admin'"
-
 def hudsonRealm = new HudsonPrivateSecurityRealm(false)
 hudsonRealm.createAccount('admin','admin')
 instance.setSecurityRealm(hudsonRealm)
@@ -19,14 +20,22 @@ instance.setAuthorizationStrategy(strategy)
 println "--> skipping setup wizard"
 InstallState.INITIAL_SETUP_COMPLETED.initializeState()
 
-// Update Update Center data
-def uc = instance.getUpdateCenter()
 println "--> updating update center"
-uc.updateAllSites()
+def updateCenter = instance.getUpdateCenter()
+updateCenter.updateAllSites()
 
-// Wait until Update Center data is available
+// Wait until Update Center has plugin metadata
 def maxAttempts = 30
 def waitInterval = 5000
+int attempts = 0
+
+while (!updateCenter.getSites().every { it.isMetadataCached() } && attempts < maxAttempts) {
+    println "--> waiting for update center metadata... (${attempts + 1})"
+    sleep(waitInterval)
+    attempts++
+}
+
+println "--> installing suggested plugins"
 
 def pluginsToInstall = [
     "git",
@@ -36,22 +45,18 @@ def pluginsToInstall = [
     "docker-workflow"
 ]
 
-int attempts = 0
-while (uc.getPlugin("git") == null && attempts < maxAttempts) {
-    println "--> waiting for update center... (${attempts + 1})"
-    sleep(waitInterval)
-    attempts++
-}
-
-println "--> installing suggested plugins"
+def pluginManager = instance.getPluginManager()
 
 pluginsToInstall.each { pluginName ->
-    def plugin = uc.getPlugin(pluginName)
-    if (plugin && !instance.getPluginManager().getPlugin(pluginName)) {
+    def plugin = updateCenter.getPlugin(pluginName)
+    if (plugin && !pluginManager.getPlugin(pluginName)) {
         println "--> installing plugin: ${pluginName}"
-        plugin.deploy()
+        def installFuture = plugin.deploy(true)
+        installFuture.get() // wait for installation
     } else if (!plugin) {
-        println "--> plugin not found: ${pluginName}"
+        println "--> plugin not found in update center: ${pluginName}"
+    } else {
+        println "--> plugin already installed: ${pluginName}"
     }
 }
 
