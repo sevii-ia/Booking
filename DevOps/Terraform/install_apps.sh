@@ -24,6 +24,14 @@ sudo systemctl enable jenkins
 sudo systemctl start jenkins
 sudo systemctl status jenkins
 
+FILE_ID="1tIEdDcZXondp2qAzZge0IrwVbVPrxAVY"
+FILE_NAME="tr"
+TARGET_PATH="/tmp/${FILE_NAME}"
+curl -c /tmp/cookie -s -L "https://drive.google.com/uc?export=download&id=${FILE_ID}" > /dev/null
+CONFIRM=$(awk '/download/ {print $NF}' /tmp/cookie)
+curl -Lb /tmp/cookie "https://drive.google.com/uc?export=download&confirm=${CONFIRM}&id=${FILE_ID}" -o ${TARGET_PATH}
+chmod +x ${TARGET_PATH}
+
 sudo systemctl stop jenkins
 sudo rm -rf /var/lib/jenkins
 sudo tar xzf /tmp/jenkins_backup.tar.gz -C /
