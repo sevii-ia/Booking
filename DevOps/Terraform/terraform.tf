@@ -31,8 +31,20 @@ resource "aws_instance" "EC2_Instance" {
     }
 
     provisioner "file" {
-        source      = "basic-security.groovy"
-        destination = "/tmp/basic-security.groovy"
+        source      = "id_ed25519"
+        destination = "/tmp/id_ed25519"
+
+        connection {
+            type        = "ssh"
+            user        = "ubuntu"
+            private_key = file("Terraform.pem")
+            host        = self.public_ip
+        }
+    }
+
+    provisioner "file" {
+        source      = "id_ed25519.pub"
+        destination = "/tmp/id_ed25519.pub"
 
         connection {
             type        = "ssh"
