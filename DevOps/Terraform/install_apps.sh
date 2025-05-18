@@ -3,6 +3,7 @@
 # Оновлення та встановлення базових пакетів
 sudo apt update
 sudo apt install -y apache2
+sudo apt install -y fontconfig openjdk-21-jre
 
 # Встановлення Docker
 sudo apt install -y docker.io
@@ -18,22 +19,18 @@ echo "deb [signed-by=/usr/share/keyrings/jenkins-keyring.asc]" \
 sudo apt-get update
 sudo apt-get install -y jenkins
 
-# Встановлення Java
-sleep 30
-sudo apt install -y fontconfig openjdk-21-jre
-sleep 30
-
 # Очікування запуску Jenkins
 sudo systemctl enable jenkins
-sleep 120
-echo 'JAVA_ARGS="-Djenkins.install.runSetupWizard=false"' | sudo tee -a /etc/default/jenkins
-sudo mkdir -p /var/lib/jenkins/init.groovy.d
-sudo mv basic-security.groovy /var/lib/jenkins/init.groovy.d/basic-security.groovy
-sudo chown jenkins:jenkins /var/lib/jenkins/init.groovy.d/basic-security.groovy
-sudo chmod 644 /var/lib/jenkins/init.groovy.d/basic-security.groovy
 sudo systemctl start jenkins
 sudo systemctl status jenkins
-sudo rm /var/lib/jenkins/secrets/initialAdminPassword
+
+sudo systemctl stop jenkins
+sudo rm -rf /var/lib/jenkins
+sudo tar xzf jenkins_backup.tar.gz -C /
+sudo chown -R jenkins:jenkins /var/lib/jenkins
+sudo systemctl start jenkins
+
+
 
 GITHUB_TOKEN="<GITHUB_TOKEN>"
 REPO_OWNER="sevii-ia"
