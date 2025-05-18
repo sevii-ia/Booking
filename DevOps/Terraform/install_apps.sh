@@ -13,13 +13,13 @@ echo "deb [signed-by=/usr/share/keyrings/jenkins-keyring.asc]" \
 sudo apt-get update
 sudo apt-get install -y jenkins
 
-sleep 60
+sleep 30
 sudo apt install -y fontconfig openjdk-17-jre
 java -version
 
-sleep 60
+sleep 30
 sudo systemctl enable jenkins
-sleep 60
+sleep 30
 sudo systemctl start jenkins
 sudo systemctl status jenkins
 echo 'JAVA_ARGS="-Djenkins.install.runSetupWizard=false"' | sudo tee -a /etc/default/jenkins
