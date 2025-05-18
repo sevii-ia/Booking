@@ -19,8 +19,9 @@ sudo apt-get update
 sudo apt-get install -y jenkins
 
 # Встановлення Java
-sudo apt install -y fontconfig openjdk-17-jre
-java -version
+sleep 30
+sudo apt install -y fontconfig openjdk-21-jre
+sleep 30
 
 # Очікування запуску Jenkins
 sudo systemctl enable jenkins
@@ -71,6 +72,6 @@ curl -X POST -H "Authorization: token $GITHUB_TOKEN" \
 echo "SSH key added to GitHub repo $REPO_OWNER/$REPO_NAME as '$KEY_TITLE'"
 
 # Перезапуск Jenkins
-sudo systemctl restart jenkins
+#sudo systemctl restart jenkins
 
 #sudo ssh-keygen -t ed25519 -f /root/.ssh/id_ed25519 -C "vsevolod0823@gmail.com"
