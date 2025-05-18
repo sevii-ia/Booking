@@ -2,31 +2,56 @@ import jenkins.model.*
 import hudson.security.*
 import jenkins.install.*
 import java.util.logging.Logger
+import hudson.util.*
+import jenkins.*
+import hudson.security.csrf.DefaultCrumbIssuer
+import org.jenkinsci.plugins.workflow.job.*
+import org.jenkinsci.plugins.workflow.cps.*
+import hudson.plugins.git.*
 
 def log = Logger.getLogger("")
-def instance = Jenkins.getInstance()
+def instance = Jenkins.get()
 
-println "--> creating local user 'admin'"
+println "--> Creating local user 'admin'"
 
+// Створення локального користувача
 def hudsonRealm = new HudsonPrivateSecurityRealm(false)
-hudsonRealm.createAccount('admin','admin')
+hudsonRealm.createAccount('admin', 'admin')
 instance.setSecurityRealm(hudsonRealm)
 
 def strategy = new FullControlOnceLoggedInAuthorizationStrategy()
 instance.setAuthorizationStrategy(strategy)
 
-// Skip setup wizard
-println "--> skipping setup wizard"
+// Увімкнення CSRF захисту (опціонально)
+instance.setCrumbIssuer(new DefaultCrumbIssuer(true))
+
+instance.save()
+
+// Пропуск майстра налаштування
+println "--> Skipping setup wizard"
 InstallState.INITIAL_SETUP_COMPLETED.initializeState()
 
-// Update Update Center data
+// Оновлення Update Center
 def uc = instance.getUpdateCenter()
-println "--> updating update center"
+println "--> Updating update center"
 uc.updateAllSites()
 
-// Wait until Update Center data is available
+// Очікування завершення завантаження даних Update Center
 def maxAttempts = 30
 def waitInterval = 5000
+int attempts = 0
+
+while (uc.getPlugin("git") == null && attempts < maxAttempts) {
+    println "--> Waiting for update center... (${attempts + 1})"
+    sleep(waitInterval)
+    attempts++
+}
+
+// Очікування завершення всіх jobs у Update Center
+while (uc.getJobs().any { !it.isDone() }) {
+    println "--> Waiting for plugin update jobs to finish..."
+    sleep(3000)
+}
 
 def pluginsToInstall = [
     "git",
@@ -36,28 +61,41 @@ def pluginsToInstall = [
     "docker-workflow"
 ]
 
-int attempts = 0
-while (uc.getPlugin("git") == null && attempts < maxAttempts) {
-    println "--> waiting for update center... (${attempts + 1})"
-    sleep(waitInterval)
-    attempts++
-}
-
-println "--> installing suggested plugins"
+println "--> Installing suggested plugins"
 
 pluginsToInstall.each { pluginName ->
-    def plugin = uc.getPlugin(pluginName)
-    if (plugin && !instance.getPluginManager().getPlugin(pluginName)) {
-        println "--> installing plugin: ${pluginName}"
-        plugin.deploy()
-    } else if (!plugin) {
-        println "--> plugin not found: ${pluginName}"
+    try {
+        def plugin = uc.getPlugin(pluginName)
+        if (plugin && !instance.getPluginManager().getPlugin(pluginName)) {
+            println "--> Installing plugin: ${pluginName}"
+            plugin.deploy()
+        } else if (!plugin) {
+            println "--> Plugin not found: ${pluginName}"
+        } else {
+            println "--> Plugin already installed: ${pluginName}"
+        }
+    } catch (Exception e) {
+        println "--> Failed to install plugin ${pluginName}: ${e.message}"
     }
 }
 
-println "--> setting Jenkins URL"
+// Встановлення Jenkins URL
+println "--> Setting Jenkins URL"
 def jlc = JenkinsLocationConfiguration.get()
 jlc.setUrl("http://0.0.0.0:8080/")
 jlc.save()
 
+// Додавання Pipeline job
+println "--> Creating pipeline job 'MyPipeline'"
+def job = new WorkflowJob(instance, "MyPipeline")
+def definition = new CpsScmFlowDefinition(
+  new GitSCM("https://github.com/youruser/your-repo.git"),
+  "Jenkinsfile"
+)
+job.definition = definition
+instance.add(job)
+job.save()
+
 instance.save()
+
+println "--> Jenkins setup script completed."
