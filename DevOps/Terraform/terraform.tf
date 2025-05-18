@@ -30,6 +30,18 @@ resource "aws_instance" "EC2_Instance" {
         }
     }
 
+    provisioner "file" {
+        source      = "basic-security.groovy"
+        destination = "/tmp/basic-security.groovy"
+
+        connection {
+            type        = "ssh"
+            user        = "ubuntu"
+            private_key = file("Terraform.pem")
+            host        = self.public_ip
+        }
+    }
+
     provisioner "remote-exec" {
         inline = [
             "chmod +x /tmp/install_apps.sh",
