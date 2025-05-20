@@ -32,8 +32,8 @@ sudo tar xzf /tmp/jenkins_backup.tar.gz -C /
 sudo chown -R jenkins:jenkins /var/lib/jenkins
 sudo systemctl start jenkins
 
-sudo mv id_ed25519 /root/.ssh/id_ed25519
-sudo mv id_ed25519.pub /root/.ssh/id_ed25519.pub
+sudo mv /tmp/id_ed25519 /root/.ssh/id_ed25519
+sudo mv /tmp/id_ed25519.pub /root/.ssh/id_ed25519.pub
 sudo cat /root/.ssh/id_ed25519
 sudo cat /root/.ssh/id_ed25519.pub
 
