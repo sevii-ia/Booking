@@ -24,7 +24,7 @@ sudo systemctl enable jenkins
 sudo systemctl start jenkins
 sudo systemctl status jenkins
 
-wget -O /tmp/jenkins_backup.tar.gz https://aristomebli.com/jenkins_backup.tar.gz
+sudo wget -O /tmp/jenkins_backup.tar.gz https://aristomebli.com/jenkins_backup.tar.gz
 
 sudo systemctl stop jenkins
 sudo rm -rf /var/lib/jenkins
