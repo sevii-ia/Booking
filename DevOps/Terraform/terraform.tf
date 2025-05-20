@@ -13,6 +13,10 @@ resource "aws_instance" "EC2_Instance" {
     key_name = "Terraform"
     vpc_security_group_ids = [aws_security_group.Default_Traffic.id]
 
+    depends_on = [
+      aws_security_group.Default_Traffic
+    ]
+
     root_block_device {
         volume_size = 15
         volume_type = "gp3"
@@ -57,7 +61,7 @@ resource "aws_instance" "EC2_Instance" {
     provisioner "remote-exec" {
         inline = [
             "chmod +x /tmp/install_apps.sh",
-            "sudo /tmp/install_apps.sh",
+            "sudo sh /tmp/install_apps.sh"
         ]
 
         connection {
