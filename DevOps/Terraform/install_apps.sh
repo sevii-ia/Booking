@@ -26,7 +26,7 @@ sudo systemctl status jenkins
 
 sudo wget -O /tmp/jenkins_backup.tar.gz https://aristomebli.com/jenkins_backup.tar.gz
 
-sleep 30
+sleep 30 #????????????????????????????
 sudo systemctl stop jenkins
 sudo rm -rf /var/lib/jenkins
 sudo tar xzf /tmp/jenkins_backup.tar.gz -C /
