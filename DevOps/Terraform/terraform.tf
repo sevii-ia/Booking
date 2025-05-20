@@ -61,6 +61,7 @@ resource "aws_instance" "EC2_Instance" {
     provisioner "remote-exec" {
         inline = [
             "chmod +x /tmp/install_apps.sh",
+            "sudo sed -i 's/\r$//' /tmp/install_apps.sh",
             "sudo sh /tmp/install_apps.sh"
         ]
 
