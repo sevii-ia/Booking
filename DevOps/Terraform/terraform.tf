@@ -98,6 +98,15 @@ resource "aws_security_group_rule" "ingress_rules" {
   security_group_id = aws_security_group.Default_Traffic.id
 }
 
+resource "aws_security_group_rule" "egress_rule" {
+  type              = "egress"
+  from_port         = 0
+  to_port           = 0
+  protocol          = "-1"
+  cidr_blocks       = ["0.0.0.0/0"]
+  security_group_id = aws_security_group.Default_Traffic.id
+}
+
 variable "users" {
   description = "Map of users and their roles"
   type = map(string)
