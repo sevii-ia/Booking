@@ -28,3 +28,9 @@
 *   Dima: Billing
 *   Vitaliy: Manager
 
+## CloudWatch Моніторинг та Алерти
+
+*   **Логи:** EC2 інстанс надсилає системні логи (`/var/log/syslog`) у CloudWatch Log Group.
+*   **Метрики:** Моніторяться процеси `apache2`, `dockerd`, `jenkins` через CloudWatch Agent.
+*   **Дашборд:** Автоматично створюється CloudWatch Dashboard з графіком помилок у логах.
+*   **Алерти:** Налаштовані CloudWatch Alarms, які спрацьовують, якщо сервіси Apache2, Docker або Jenkins перестають працювати.

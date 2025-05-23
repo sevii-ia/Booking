@@ -260,3 +260,51 @@ resource "aws_cloudwatch_dashboard" "main" {
     ]
   })
 }
+
+resource "aws_cloudwatch_metric_alarm" "apache2_down" {
+  alarm_name          = "apache2-down"
+  comparison_operator = "LessThanThreshold"
+  evaluation_periods  = 1
+  metric_name         = "procstat_pid_count"
+  namespace           = "CWAgent"
+  period              = 60
+  statistic           = "Average"
+  threshold           = 1
+  alarm_description   = "Apache2 process is not running"
+  dimensions = {
+    InstanceId = aws_instance.EC2_Instance.id
+    pattern    = "apache2"
+  }
+}
+
+resource "aws_cloudwatch_metric_alarm" "docker_down" {
+  alarm_name          = "docker-down"
+  comparison_operator = "LessThanThreshold"
+  evaluation_periods  = 1
+  metric_name         = "procstat_pid_count"
+  namespace           = "CWAgent"
+  period              = 60
+  statistic           = "Average"
+  threshold           = 1
+  alarm_description   = "Docker process is not running"
+  dimensions = {
+    InstanceId = aws_instance.EC2_Instance.id
+    pattern    = "dockerd"
+  }
+}
+
+resource "aws_cloudwatch_metric_alarm" "jenkins_down" {
+  alarm_name          = "jenkins-down"
+  comparison_operator = "LessThanThreshold"
+  evaluation_periods  = 1
+  metric_name         = "procstat_pid_count"
+  namespace           = "CWAgent"
+  period              = 60
+  statistic           = "Average"
+  threshold           = 1
+  alarm_description   = "Jenkins process is not running"
+  dimensions = {
+    InstanceId = aws_instance.EC2_Instance.id
+    pattern    = "jenkins"
+  }
+}

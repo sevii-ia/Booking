@@ -6,9 +6,10 @@ sudo apt install -y apache2
 sudo apt install -y fontconfig openjdk-21-jre
 
 # Встановлення AWS CLOUDWATCH AGENT
-sudo apt-get install -y amazon-cloudwatch-agent
+sudo wget https://s3.amazonaws.com/amazoncloudwatch-agent/ubuntu/amd64/latest/amazon-cloudwatch-agent.deb
+sudo dpkg -i -E ./amazon-cloudwatch-agent.deb
 
-cat <<EOF | sudo tee /opt/aws/amazon-cloudwatch-agent/bin/config.json
+sudo cat <<EOF | sudo tee /opt/aws/amazon-cloudwatch-agent/bin/config.json
 {
   "logs": {
     "logs_collected": {
@@ -21,6 +22,36 @@ cat <<EOF | sudo tee /opt/aws/amazon-cloudwatch-agent/bin/config.json
           }
         ]
       }
+    }
+  },
+  "metrics": {
+    "append_dimensions": {
+      "InstanceId": "\${aws:InstanceId}"
+    },
+    "metrics_collected": {
+      "procstat": [
+        {
+          "pattern": "apache2",
+          "measurement": [
+            "pid_count"
+          ],
+          "metrics_collection_interval": 60
+        },
+        {
+          "pattern": "dockerd",
+          "measurement": [
+            "pid_count"
+          ],
+          "metrics_collection_interval": 60
+        },
+        {
+          "pattern": "jenkins",
+          "measurement": [
+            "pid_count"
+          ],
+          "metrics_collection_interval": 60
+        }
+      ]
     }
   }
 }
