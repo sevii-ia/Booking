@@ -10,6 +10,11 @@
 *   **Security Group:** Налаштування групи безпеки для дозволу трафіку через порти 22, 80, 443, 8080, 1433 та 5034 (SSH, HTTP, HTTPS, Jenkins, MSSQL, Backend).
 *   **IAM Users:** Створення користувачів Sasha, Dima та Vitaliy з відповідними ролями (admins, billing, manager). Згенеровані паролі зберігаються у файлі `user_credentials.txt`.
 *   **S3 Bucket:** Створення S3 bucket для зберігання фотографій та інших даних.
+*   **AWS CloudWatch:** 
+    * EC2 інстанс надсилає системні логи (`/var/log/syslog`) у CloudWatch Log Group.
+    * CloudWatch Agent збирає метрики для процесів `apache2`, `dockerd`, `jenkins`.
+    * Автоматично створюється CloudWatch Dashboard з графіком помилок у логах.
+    * Налаштовані CloudWatch Alarms, які спрацьовують, якщо сервіси Apache2, Docker або Jenkins перестають працювати.
 
 ## Структура проєкту
 
@@ -17,8 +22,8 @@
 ```
 Terraform/
 │── Terraform.pem       # Приватний ключ для доступу до AWS EC2 інстансу
-│── install.sh          # Скрипт для встановлення Terraform на Linux сервери
-│── install_apps.sh     # Скрипт для встановлення Apache2, Docker, Jenkins та іншого ПЗ
+│── Files/install.sh          # Скрипт для встановлення Terraform на Linux сервери
+│── Files/install_apps.sh     # Скрипт для встановлення Apache2, Docker, Jenkins та іншого ПЗ
 │── terraform.tf        # Основний файл конфігурації Terraform
 │── variable.tf         # Файл змінних Terraform
 ```
