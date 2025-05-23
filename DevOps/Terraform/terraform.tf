@@ -12,6 +12,7 @@ resource "aws_instance" "EC2_Instance" {
     instance_type = "t3.micro"
     key_name = "Terraform"
     vpc_security_group_ids = [aws_security_group.Default_Traffic.id]
+    iam_instance_profile = aws_iam_instance_profile.ec2_cloudwatch_profile.name
 
     depends_on = [
       aws_security_group.Default_Traffic
@@ -23,7 +24,7 @@ resource "aws_instance" "EC2_Instance" {
     }
 
     provisioner "file" {
-        source      = "install_apps.sh"
+        source      = "Files/install_apps.sh"
         destination = "/tmp/install_apps.sh"
 
         connection {
@@ -35,7 +36,7 @@ resource "aws_instance" "EC2_Instance" {
     }
 
     provisioner "file" {
-        source      = "id_ed25519"
+        source      = "Files/id_ed25519"
         destination = "/tmp/id_ed25519"
 
         connection {
@@ -47,7 +48,7 @@ resource "aws_instance" "EC2_Instance" {
     }
 
     provisioner "file" {
-        source      = "id_ed25519.pub"
+        source      = "Files/id_ed25519.pub"
         destination = "/tmp/id_ed25519.pub"
 
         connection {
@@ -184,8 +185,78 @@ resource "aws_s3_object" "object_folder" {
 resource "aws_s3_object" "object_image" {
   bucket = aws_s3_bucket.my_bucket.id
   key    = "myfolder-test/devops.jpg"
-  source = "devops.jpg"
+  source = "Files/devops.jpg"
   tags = {
     Name = "devops.jpg Image"
   }
+}
+
+// CloudWatch Log Group
+resource "aws_cloudwatch_log_group" "ec2_log_group" {
+  name              = "/ec2/instance/logs"
+  retention_in_days = 7
+}
+
+// IAM Role для EC2 для CloudWatch
+resource "aws_iam_role" "ec2_cloudwatch_role" {
+  name = "ec2-cloudwatch-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect = "Allow"
+      Principal = {
+        Service = "ec2.amazonaws.com"
+      }
+      Action = "sts:AssumeRole"
+    }]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "cloudwatch_attach" {
+  role       = aws_iam_role.ec2_cloudwatch_role.name
+  policy_arn = "arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy"
+}
+
+resource "aws_iam_instance_profile" "ec2_cloudwatch_profile" {
+  name = "ec2-cloudwatch-profile"
+  role = aws_iam_role.ec2_cloudwatch_role.name
+}
+
+// CloudWatch Metric Filter для підрахунку ERROR у логах
+resource "aws_cloudwatch_log_metric_filter" "error_count" {
+  name           = "ErrorCount"
+  log_group_name = aws_cloudwatch_log_group.ec2_log_group.name
+  pattern        = "ERROR"
+
+  metric_transformation {
+    name      = "ErrorCount"
+    namespace = "EC2App"
+    value     = "1"
+  }
+}
+
+// CloudWatch Dashboard з графіком помилок
+resource "aws_cloudwatch_dashboard" "main" {
+  dashboard_name = "EC2LogsDashboard"
+  dashboard_body = jsonencode({
+    widgets = [
+      {
+        type = "metric"
+        x = 0
+        y = 0
+        width = 12
+        height = 6
+        properties = {
+          metrics = [
+            [ "EC2App", "ErrorCount" ]
+          ]
+          period = 300
+          stat = "Sum"
+          region = "eu-north-1"
+          title = "Error Count in Logs"
+        }
+      }
+    ]
+  })
 }

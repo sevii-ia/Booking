@@ -5,6 +5,30 @@ sudo apt update
 sudo apt install -y apache2
 sudo apt install -y fontconfig openjdk-21-jre
 
+# Встановлення AWS CLOUDWATCH AGENT
+sudo apt-get install -y amazon-cloudwatch-agent
+
+cat <<EOF | sudo tee /opt/aws/amazon-cloudwatch-agent/bin/config.json
+{
+  "logs": {
+    "logs_collected": {
+      "files": {
+        "collect_list": [
+          {
+            "file_path": "/var/log/syslog",
+            "log_group_name": "/ec2/instance/logs",
+            "log_stream_name": "{instance_id}-syslog"
+          }
+        ]
+      }
+    }
+  }
+}
+EOF
+
+sudo /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl \
+  -a fetch-config -m ec2 -c file:/opt/aws/amazon-cloudwatch-agent/bin/config.json -s
+
 # Встановлення Docker
 sudo apt install -y docker.io
 sudo systemctl start docker
