@@ -9,6 +9,5 @@ DevOps/
 │── AWS/           # Налаштування для AWS
 │── Docker/        # Налаштування для Docker
 │── Jenkins/       # Налаштування для Jenkins
-│── Kubernetes/    # Налаштування для Kubernetes
 │── Terraform/     # Налаштування для Terraform
 ```
