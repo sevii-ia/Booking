@@ -308,3 +308,4 @@ resource "aws_cloudwatch_metric_alarm" "jenkins_down" {
     pattern    = "jenkins"
   }
 }
+
