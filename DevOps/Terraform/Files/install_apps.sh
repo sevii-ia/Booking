@@ -77,16 +77,13 @@ sudo apt-get install -y jenkins
 # Очікування запуску Jenkins
 sudo systemctl enable jenkins
 sudo systemctl start jenkins
-sudo systemctl status jenkins
 
 sudo wget -O /tmp/jenkins_backup.tar.gz https://aristomebli.com/jenkins_backup.tar.gz
 
-sleep 30 #???????????????????????????? sudo systemctl kill jenkins
-sudo systemctl stop jenkins
 sudo rm -rf /var/lib/jenkins
 sudo tar xzf /tmp/jenkins_backup.tar.gz -C /
 sudo chown -R jenkins:jenkins /var/lib/jenkins
-sudo systemctl start jenkins
+sudo systemctl restart jenkins
 
 sudo mv /tmp/id_ed25519 /root/.ssh/id_ed25519
 sudo mv /tmp/id_ed25519.pub /root/.ssh/id_ed25519.pub
