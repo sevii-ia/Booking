@@ -309,3 +309,194 @@ resource "aws_cloudwatch_metric_alarm" "jenkins_down" {
   }
 }
 
+# --- VPC та Subnets ---
+resource "aws_vpc" "main" {
+  cidr_block           = "10.0.0.0/16"
+  enable_dns_support   = true
+  enable_dns_hostnames = true
+  tags = {
+    Name = "main-vpc"
+  }
+}
+
+resource "aws_subnet" "public_1" {
+  vpc_id                  = aws_vpc.main.id
+  cidr_block              = "10.0.1.0/24"
+  availability_zone       = "eu-north-1a"
+  map_public_ip_on_launch = true
+  tags = {
+    Name = "public-subnet-1"
+  }
+}
+
+resource "aws_subnet" "public_2" {
+  vpc_id                  = aws_vpc.main.id
+  cidr_block              = "10.0.2.0/24"
+  availability_zone       = "eu-north-1b"
+  map_public_ip_on_launch = true
+  tags = {
+    Name = "public-subnet-2"
+  }
+}
+
+# --- ECS Cluster ---
+resource "aws_ecs_cluster" "main" {
+  name = "my-ecs-cluster"
+}
+
+# --- ECS Task Definition для backend і frontend ---
+resource "aws_ecs_task_definition" "app" {
+  family                   = "app-task"
+  network_mode             = "awsvpc"
+  requires_compatibilities = ["EC2"]
+  cpu                      = "512"
+  memory                   = "1024"
+  execution_role_arn       = aws_iam_role.ec2_cloudwatch_role.arn
+
+  container_definitions = jsonencode([
+    {
+      name      = "frontend"
+      image     = "your-frontend-image:latest"
+      essential = true
+      portMappings = [
+        {
+          containerPort = 3000
+          hostPort      = 3000
+        }
+      ]
+    },
+    {
+      name      = "backend"
+      image     = "your-backend-image:latest"
+      essential = true
+      portMappings = [
+        {
+          containerPort = 5000
+          hostPort      = 5000
+        }
+      ]
+    }
+  ])
+}
+
+# --- Target Group для frontend ---
+resource "aws_lb_target_group" "frontend_tg" {
+  name     = "frontend-tg"
+  port     = 3000
+  protocol = "HTTP"
+  vpc_id   = aws_vpc.main.id
+  health_check {
+    path = "/"
+    port = "3000"
+  }
+}
+
+# --- Target Group для backend (опціонально, якщо треба окремий доступ) ---
+resource "aws_lb_target_group" "backend_tg" {
+  name     = "backend-tg"
+  port     = 5000
+  protocol = "HTTP"
+  vpc_id   = aws_vpc.main.id
+  health_check {
+    path = "/"
+    port = "5000"
+  }
+}
+
+# --- ALB ---
+resource "aws_lb" "ecs_alb" {
+  name               = "ecs-alb"
+  internal           = false
+  load_balancer_type = "application"
+  security_groups    = [aws_security_group.Default_Traffic.id]
+  subnets            = [aws_subnet.public_1.id, aws_subnet.public_2.id]
+}
+
+# --- Listener для frontend ---
+resource "aws_lb_listener" "frontend_listener" {
+  load_balancer_arn = aws_lb.ecs_alb.arn
+  port              = "80"
+  protocol          = "HTTP"
+
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.frontend_tg.arn
+  }
+}
+
+# --- (Опціонально) Listener Rule для backend ---
+resource "aws_lb_listener_rule" "backend_rule" {
+  listener_arn = aws_lb_listener.frontend_listener.arn
+  priority     = 10
+
+  action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.backend_tg.arn
+  }
+
+  condition {
+    path_pattern {
+      values = ["/api/*"]
+    }
+  }
+}
+
+# --- Launch Template для EC2 ECS Instances ---
+resource "aws_launch_template" "ecs" {
+  name_prefix   = "ecs-"
+  image_id      = "ami-09a9858973b288bdd" # ECS-optimized AMI
+  instance_type = "t3.micro"
+  key_name      = "Terraform"
+  iam_instance_profile {
+    name = aws_iam_instance_profile.ec2_cloudwatch_profile.name
+  }
+  security_group_names = [aws_security_group.Default_Traffic.name]
+  user_data = base64encode(<<EOF
+#!/bin/bash
+echo ECS_CLUSTER=${aws_ecs_cluster.main.name} >> /etc/ecs/ecs.config
+EOF
+  )
+}
+
+# --- Auto Scaling Group ---
+resource "aws_autoscaling_group" "ecs_asg" {
+  name                = "ecs-asg"
+  max_size            = 2
+  min_size            = 1
+  desired_capacity    = 1
+  vpc_zone_identifier = [aws_subnet.public_1.id, aws_subnet.public_2.id]
+  launch_template {
+    id      = aws_launch_template.ecs.id
+    version = "$Latest"
+  }
+  tag {
+    key                 = "AmazonECSCluster"
+    value               = aws_ecs_cluster.main.name
+    propagate_at_launch = true
+  }
+}
+
+# --- ECS Service для backend і frontend ---
+resource "aws_ecs_service" "app" {
+  name            = "app-service"
+  cluster         = aws_ecs_cluster.main.id
+  task_definition = aws_ecs_task_definition.app.arn
+  desired_count   = 1
+  launch_type     = "EC2"
+  network_configuration {
+    subnets          = [aws_subnet.public_1.id, aws_subnet.public_2.id]
+    security_groups  = [aws_security_group.Default_Traffic.id]
+    assign_public_ip = true
+  }
+  load_balancer {
+    target_group_arn = aws_lb_target_group.frontend_tg.arn
+    container_name   = "frontend"
+    container_port   = 3000
+  }
+  load_balancer {
+    target_group_arn = aws_lb_target_group.backend_tg.arn
+    container_name   = "backend"
+    container_port   = 5000
+  }
+  depends_on = [aws_lb_listener.frontend_listener]
+}
