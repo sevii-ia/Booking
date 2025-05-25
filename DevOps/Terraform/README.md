@@ -4,7 +4,7 @@
 
 ## Опис
 
-У файлі `terraform.tf` визначено наступні ресурси:
+У файлі `.tf` визначено наступні ресурси:
 
 *   **EC2 Instance:** Створення віртуальної машини в регіоні `eu-north-1a`. Скрипт `install_apps.sh` використовується для встановлення необхідного програмного забезпечення (Apache2, Docker, Jenkins тощо).
 *   **Security Group:** Налаштування групи безпеки для дозволу трафіку через порти 22, 80, 443, 8080, 1433 та 5034 (SSH, HTTP, HTTPS, Jenkins, MSSQL, Backend).
@@ -23,11 +23,16 @@
 
 ```
 Terraform/
-│── Terraform.pem       # Приватний ключ для доступу до AWS EC2 інстансу
+│── Terraform.pem             # Приватний ключ для доступу до AWS EC2 інстансу
 │── Files/install.sh          # Скрипт для встановлення Terraform на Linux сервери
 │── Files/install_apps.sh     # Скрипт для встановлення Apache2, Docker, Jenkins та іншого ПЗ
-│── terraform.tf        # Основний файл конфігурації Terraform
-│── variable.tf         # Файл змінних Terraform
+│── variable.tf               # Файл змінних Terraform
+│── provider.tf               # Основний файл конфігурації Terraform
+│── ec2.tf                    # Основний файл конфігурації EC2
+│── s3.tf                     # Основний файл конфігурації S3
+│── iam.tf                    # Основний файл конфігурації IAM
+│── cloudwatch.tf             # Основний файл конфігурації CloudWatch
+│── cluster.tf                # Основний файл конфігурації Elastic Container Service
 ```
 
 ## Встановлення Terraform
