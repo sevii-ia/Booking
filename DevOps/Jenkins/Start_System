@@ -7,17 +7,17 @@ pipeline {
         stage('git clone') {
             steps {
                 script {
-                    sh 'sudo rm -rf cloud'
-                    sh 'git clone https://github.com/Cyber1993/cloud.git'
+                    sh 'sudo rm -rf Booking'
+                    sh 'git clone https://github.com/sevii-ia/Booking.git'
                 }
             }
         }
         stage('Change files') {
             steps {
                 script {
-                    sh "sudo sed -i 's/10.10.13.27/$IP/g' /var/lib/jenkins/workspace/Cloud/cloud/BackEnd/Amazon-clone/ShopApi/appsettings.json"
-                    sh 'sudo mv /var/lib/jenkins/workspace/Cloud/cloud/Dockerfile-bek /var/lib/jenkins/workspace/Cloud/cloud/BackEnd/Amazon-clone/Dockerfile'
-                    sh 'sudo mv /var/lib/jenkins/workspace/Cloud/cloud/Dockerfile-front /var/lib/jenkins/workspace/Cloud/cloud/FrontEnd/my-app/Dockerfile'
+                    sh "sudo sed -i 's/10.10.13.27/$IP/g' /var/lib/jenkins/workspace/Start_System/Booking/BackEnd/Amazon-clone/ShopApi/appsettings.json"
+                    sh 'sudo mv /var/lib/jenkins/workspace/Start_System/Booking/Dockerfile-bek /var/lib/jenkins/workspace/Start_System/Booking/BackEnd/Amazon-clone/Dockerfile'
+                    sh 'sudo mv /var/lib/jenkins/workspace/Start_System/Booking/Dockerfile-front /var/lib/jenkins/workspace/Start_System/Booking/FrontEnd/my-app/Dockerfile'
                 }
             }
         }
@@ -34,7 +34,7 @@ pipeline {
             steps {
                 script {
                     sh 'sudo docker rm backend --force'
-                    sh 'sudo docker build -t backend /var/lib/jenkins/workspace/Cloud/cloud/BackEnd/Amazon-clone/'
+                    sh 'sudo docker build -t backend /var/lib/jenkins/workspace/Start_System/Booking/BackEnd/Amazon-clone/'
                     sh 'sudo docker run -d -p 5034:5034 --name backend backend'
                 }
             }
@@ -43,7 +43,7 @@ pipeline {
             steps {
                 script {
                     sh 'sudo docker rm frontend --force'
-                    sh 'sudo docker build -t frontend /var/lib/jenkins/workspace/Cloud/cloud/FrontEnd/my-app/'
+                    sh 'sudo docker build -t frontend /var/lib/jenkins/workspace/Start_System/Booking/FrontEnd/my-app/'
                     sh 'sudo docker run -d -p 81:80 --name frontend frontend'
                 }
             }
