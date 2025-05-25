@@ -136,7 +136,7 @@ resource "aws_launch_template" "ecs" {
   iam_instance_profile {
     name = aws_iam_instance_profile.ec2_cloudwatch_profile.name
   }
-  security_group_names = [aws_security_group.Default_Traffic.name]
+  vpc_security_group_ids = [aws_security_group.Default_Traffic.id]
   user_data = base64encode(<<EOF
 #!/bin/bash
 echo ECS_CLUSTER=${aws_ecs_cluster.main.name} >> /etc/ecs/ecs.config
@@ -159,4 +159,32 @@ resource "aws_autoscaling_group" "ecs_asg" {
     value               = aws_ecs_cluster.main.name
     propagate_at_launch = true
   }
+}
+
+resource "aws_internet_gateway" "main" {
+  vpc_id = aws_vpc.main.id
+  tags = {
+    Name = "main-igw"
+  }
+}
+
+resource "aws_route_table" "public" {
+  vpc_id = aws_vpc.main.id
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_internet_gateway.main.id
+  }
+  tags = {
+    Name = "public-rt"
+  }
+}
+
+resource "aws_route_table_association" "public_1" {
+  subnet_id      = aws_subnet.public_1.id
+  route_table_id = aws_route_table.public.id
+}
+
+resource "aws_route_table_association" "public_2" {
+  subnet_id      = aws_subnet.public_2.id
+  route_table_id = aws_route_table.public.id
 }
