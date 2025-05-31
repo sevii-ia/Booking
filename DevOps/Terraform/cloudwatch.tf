@@ -1,5 +1,5 @@
 resource "aws_cloudwatch_log_group" "ec2_log_group" {
-  name              = "/ec2/instance/logs"
+  name              = "/ec2/app/logs"
   retention_in_days = 7
 }
 
@@ -16,7 +16,7 @@ resource "aws_cloudwatch_log_metric_filter" "error_count" {
 }
 
 resource "aws_cloudwatch_dashboard" "main" {
-  dashboard_name = "EC2LogsDashboard"
+  dashboard_name = "EC2AppDashboard"
   dashboard_body = jsonencode({
     widgets = [
       {
@@ -34,55 +34,39 @@ resource "aws_cloudwatch_dashboard" "main" {
           region = "eu-north-1"
           title = "Error Count in Logs"
         }
+      },
+      {
+        type = "metric"
+        x = 0
+        y = 7
+        width = 12
+        height = 6
+        properties = {
+          metrics = [
+            [ "AWS/EC2", "CPUUtilization", "AutoScalingGroupName", aws_autoscaling_group.app_asg.name ]
+          ]
+          period = 60
+          stat = "Average"
+          region = "eu-north-1"
+          title = "EC2 ASG CPU Utilization"
+        }
       }
     ]
   })
 }
 
-resource "aws_cloudwatch_metric_alarm" "apache2_down" {
-  alarm_name          = "apache2-down"
-  comparison_operator = "LessThanThreshold"
-  evaluation_periods  = 1
-  metric_name         = "procstat_pid_count"
+resource "aws_cloudwatch_metric_alarm" "asg_memory_high" {
+  alarm_name          = "asg-memory-high"
+  comparison_operator = "GreaterThanThreshold"
+  evaluation_periods  = 2
+  metric_name         = "mem_used_percent"
   namespace           = "CWAgent"
-  period              = 60
+  period              = 120
   statistic           = "Average"
-  threshold           = 1
-  alarm_description   = "Apache2 process is not running"
+  threshold           = 80
+  alarm_description   = "ASG average memory > 80% for 4 minutes"
   dimensions = {
-    InstanceId = aws_instance.EC2_Instance.id
-    pattern    = "apache2"
+    AutoScalingGroupName = aws_autoscaling_group.app_asg.name
   }
-}
-
-resource "aws_cloudwatch_metric_alarm" "docker_down" {
-  alarm_name          = "docker-down"
-  comparison_operator = "LessThanThreshold"
-  evaluation_periods  = 1
-  metric_name         = "procstat_pid_count"
-  namespace           = "CWAgent"
-  period              = 60
-  statistic           = "Average"
-  threshold           = 1
-  alarm_description   = "Docker process is not running"
-  dimensions = {
-    InstanceId = aws_instance.EC2_Instance.id
-    pattern    = "dockerd"
-  }
-}
-
-resource "aws_cloudwatch_metric_alarm" "jenkins_down" {
-  alarm_name          = "jenkins-down"
-  comparison_operator = "LessThanThreshold"
-  evaluation_periods  = 1
-  metric_name         = "procstat_pid_count"
-  namespace           = "CWAgent"
-  period              = 60
-  statistic           = "Average"
-  threshold           = 1
-  alarm_description   = "Jenkins process is not running"
-  dimensions = {
-    InstanceId = aws_instance.EC2_Instance.id
-    pattern    = "jenkins"
-  }
+  alarm_actions = [aws_autoscaling_policy.scale_out.arn]
 }
