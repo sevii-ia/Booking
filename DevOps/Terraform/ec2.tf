@@ -4,6 +4,7 @@ resource "aws_instance" "EC2_Instance" {
     instance_type = "t3.micro"
     key_name = "Terraform"
     vpc_security_group_ids = [aws_security_group.Default_Traffic.id]
+    subnet_id                   = aws_subnet.public_1.id
     iam_instance_profile = aws_iam_instance_profile.ec2_cloudwatch_profile.name
 
     depends_on = [
@@ -70,6 +71,7 @@ resource "aws_instance" "EC2_Instance" {
 resource "aws_security_group" "Default_Traffic" {
   name        = "DefaultTerraformSG"
   description = "Allow 22, 80, 443, 1433, 5034, 8080 inbound traffic"
+  vpc_id      = aws_vpc.main.id
 }
 
 resource "aws_security_group_rule" "ingress_rules" {
