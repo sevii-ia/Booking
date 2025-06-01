@@ -147,8 +147,8 @@ sudo apt install -y docker.io
 sudo systemctl start docker
 sudo systemctl enable docker
 
-sudo docker run -d -p 5034:5034 vsevolod0823/booking:backend
-sudo docker run -d -p 81:80 vsevolod0823/booking:frontend
+sudo docker run -d -p 5034:5034 vsevolod0823/booking:backendtest
+sudo docker run -d -p 81:80 vsevolod0823/booking:frontendtest
 EOF
   )
 }
