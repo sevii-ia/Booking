@@ -1,7 +1,7 @@
 pipeline {
     agent any
     environment {
-        IP = '13.51.6.34'
+        IP = '10.0.1.10'
     }
     stages {
         stage('git clone') {
