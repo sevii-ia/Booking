@@ -77,7 +77,7 @@ resource "aws_instance" "EC2_Instance_MySQL" {
     }
     availability_zone = "eu-north-1a"
     ami = "ami-09a9858973b288bdd"
-    instance_type = "t3.small"
+    instance_type = "t3.medium"
     key_name = "Terraform"
     vpc_security_group_ids = [aws_security_group.custom["mysql"].id]
     subnet_id                   = aws_subnet.public_1.id
