@@ -77,7 +77,7 @@ resource "aws_instance" "EC2_Instance_MySQL" {
     }
     availability_zone = "eu-north-1a"
     ami = "ami-09a9858973b288bdd"
-    instance_type = "t3.micro"
+    instance_type = "t3.small"
     key_name = "Terraform"
     vpc_security_group_ids = [aws_security_group.custom["mysql"].id]
     subnet_id                   = aws_subnet.public_1.id
@@ -93,7 +93,7 @@ resource "aws_instance" "EC2_Instance_MySQL" {
         volume_type = "gp3"
     }
 
-        provisioner "file" {
+    provisioner "file" {
         source      = "Files/install_docker.sh"
         destination = "/tmp/install_docker.sh"
 
