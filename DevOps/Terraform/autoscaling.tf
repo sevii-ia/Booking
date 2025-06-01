@@ -105,7 +105,7 @@ locals {
     app = {
       name        = "app-sg"
       description = "App SG"
-      ports       = [80, 443, 5034]
+      ports       = [80, 81, 443, 5034]
     }
   }
 }
