@@ -177,6 +177,11 @@ resource "aws_autoscaling_group" "app_asg" {
     id      = aws_launch_template.app.id
     version = "$Latest"
   }
+  target_group_arns = [
+    aws_lb_target_group.app_tg_80.arn,
+    aws_lb_target_group.app_tg_81.arn,
+    aws_lb_target_group.app_tg_5034.arn
+  ]
   tag {
     key                 = "Name"
     value               = "app-instance"
@@ -200,8 +205,8 @@ resource "aws_lb" "app_alb" {
   subnets            = [aws_subnet.public_1.id, aws_subnet.public_2.id]
 }
 
-resource "aws_lb_target_group" "app_tg" {
-  name        = "app-tg"
+resource "aws_lb_target_group" "app_tg_80" {
+  name        = "app-tg-80"
   port        = 80
   protocol    = "HTTP"
   vpc_id      = aws_vpc.main.id
@@ -212,19 +217,58 @@ resource "aws_lb_target_group" "app_tg" {
   }
 }
 
-resource "aws_lb_listener" "app_listener" {
+resource "aws_lb_target_group" "app_tg_81" {
+  name        = "app-tg-81"
+  port        = 81
+  protocol    = "HTTP"
+  vpc_id      = aws_vpc.main.id
+  target_type = "instance"
+  health_check {
+    path = "/"
+    port = "81"
+  }
+}
+
+resource "aws_lb_target_group" "app_tg_5034" {
+  name        = "app-tg-5034"
+  port        = 5034
+  protocol    = "HTTP"
+  vpc_id      = aws_vpc.main.id
+  target_type = "instance"
+  health_check {
+    path = "/"
+    port = "5034"
+  }
+}
+
+resource "aws_lb_listener" "app_listener_80" {
   load_balancer_arn = aws_lb.app_alb.arn
   port              = "80"
   protocol          = "HTTP"
   default_action {
     type             = "forward"
-    target_group_arn = aws_lb_target_group.app_tg.arn
+    target_group_arn = aws_lb_target_group.app_tg_80.arn
   }
 }
 
-resource "aws_autoscaling_attachment" "asg_alb" {
-  autoscaling_group_name = aws_autoscaling_group.app_asg.id
-  lb_target_group_arn   = aws_lb_target_group.app_tg.arn
+resource "aws_lb_listener" "app_listener_81" {
+  load_balancer_arn = aws_lb.app_alb.arn
+  port              = "81"
+  protocol          = "HTTP"
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.app_tg_81.arn
+  }
+}
+
+resource "aws_lb_listener" "app_listener_5034" {
+  load_balancer_arn = aws_lb.app_alb.arn
+  port              = "5034"
+  protocol          = "HTTP"
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.app_tg_5034.arn
+  }
 }
 
 output "alb_dns_name" {
