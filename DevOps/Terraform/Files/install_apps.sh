@@ -61,9 +61,16 @@ sudo /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl \
   -a fetch-config -m ec2 -c file:/opt/aws/amazon-cloudwatch-agent/bin/config.json -s
 
 # Встановлення Docker
-sudo apt install -y docker.io
-sudo systemctl start docker
-sudo systemctl enable docker
+sudo apt-get install -y apt-transport-https ca-certificates curl software-properties-common
+
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | apt-key add -
+add-apt-repository \
+  "deb [arch=amd64] https://download.docker.com/linux/ubuntu \
+  $(lsb_release -cs) \
+  stable"
+
+sudo apt-get update -y
+sudo apt-get install -y docker-ce
 
 # Встановлення Jenkins
 sudo wget -O /usr/share/keyrings/jenkins-keyring.asc \

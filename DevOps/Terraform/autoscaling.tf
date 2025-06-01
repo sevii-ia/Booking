@@ -121,36 +121,50 @@ resource "aws_launch_template" "app" {
     }
   }
 
-  user_data = base64encode(<<EOF
-#!/bin/bash
-sudo apt update
+  user_data = <<-EOF
+  #!/bin/bash
+  set -e
 
-sudo yum install -y amazon-cloudwatch-agent
-cat <<EOT > /opt/aws/amazon-cloudwatch-agent/bin/config.json
-{
-  "metrics": {
-    "metrics_collected": {
-      "mem": {
-        "measurement": [
-          "mem_used_percent"
-        ],
-        "metrics_collection_interval": 60
+  apt-get update -y
+  apt-get install -y curl unzip software-properties-common
+
+  cd /tmp
+  wget https://s3.amazonaws.com/amazoncloudwatch-agent/ubuntu/amd64/latest/amazon-cloudwatch-agent.deb
+  dpkg -i amazon-cloudwatch-agent.deb
+
+  cat <<EOT > /opt/aws/amazon-cloudwatch-agent/bin/config.json
+  {
+    "metrics": {
+      "metrics_collected": {
+        "mem": {
+          "measurement": [
+            "mem_used_percent"
+          ],
+          "metrics_collection_interval": 60
+        }
       }
     }
   }
-}
-EOT
-sudo /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl \
-  -a fetch-config -m ec2 -c file:/opt/aws/amazon-cloudwatch-agent/bin/config.json -s
+  EOT
 
-sudo apt install -y docker.io
-sudo systemctl start docker
-sudo systemctl enable docker
+  /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl \
+    -a fetch-config -m ec2 -c file:/opt/aws/amazon-cloudwatch-agent/bin/config.json -s
 
-sudo docker run -d -p 5034:5034 vsevolod0823/booking:backendtest
-sudo docker run -d -p 81:80 vsevolod0823/booking:frontendtest
-EOF
-  )
+  curl -fsSL https://download.docker.com/linux/ubuntu/gpg | apt-key add -
+  add-apt-repository \
+    "deb [arch=amd64] https://download.docker.com/linux/ubuntu \
+    $(lsb_release -cs) \
+    stable"
+
+  apt-get update -y
+  apt-get install -y docker-ce
+
+  systemctl start docker
+  systemctl enable docker
+
+  docker run -d -p 5034:5034 vsevolod0823/booking:backendtest
+  docker run -d -p 81:80 vsevolod0823/booking:frontendtest
+  EOF
 }
 
 resource "aws_autoscaling_group" "app_asg" {

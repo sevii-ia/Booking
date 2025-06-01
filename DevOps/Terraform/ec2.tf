@@ -93,20 +93,22 @@ resource "aws_instance" "EC2_Instance_MySQL" {
         volume_type = "gp3"
     }
 
-    provisioner "remote-exec" {
-        inline = [
-            "sudo apt update",
-            "sudo apt install -y docker.io",
-            "sudo systemctl start docker",
-            "sudo systemctl enable docker",
-            "sudo docker run -v /opt/mssql:/var/opt/mssql -e \"ACCEPT_EULA=Y\" -e \"MSSQL_SA_PASSWORD=Qwerty-1\" -p 1433:1433 --name sql111 --hostname sql1 -d mcr.microsoft.com/mssql/server:2022-latest"
-        ]
+    user_data = <<-EOF
+              #!/bin/bash
+              apt-get update -y
+              apt-get install -y apt-transport-https ca-certificates curl software-properties-common
 
-        connection {
-            type        = "ssh"
-            user        = "ubuntu"
-            private_key = file("Terraform.pem")
-            host        = self.public_ip
-        }
-    }
+              curl -fsSL https://download.docker.com/linux/ubuntu/gpg | apt-key add -
+              add-apt-repository \
+                "deb [arch=amd64] https://download.docker.com/linux/ubuntu \
+                $(lsb_release -cs) \
+                stable"
+
+              apt-get update -y
+              apt-get install -y docker-ce
+
+              systemctl start docker
+              systemctl enable docker
+              sudo docker run -v /opt/mssql:/var/opt/mssql -e \"ACCEPT_EULA=Y\" -e \"MSSQL_SA_PASSWORD=Qwerty-1\" -p 1433:1433 --name sql111 --hostname sql1 -d mcr.microsoft.com/mssql/server:2022-latest
+            EOF
 }
