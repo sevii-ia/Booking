@@ -59,10 +59,10 @@ pipeline {
         stage('Docker push') {
             steps {
                 script {
-                    sh 'sudo docker tag backend vsevolod0823/booking:backend'
-                    sh 'sudo docker push vsevolod0823/booking:backend'
-                    sh 'sudo docker tag frontend vsevolod0823/booking:frontend'
-                    sh 'sudo docker push vsevolod0823/booking:frontend'
+                    sh 'sudo docker tag backend vsevolod0823/booking:backendtest'
+                    sh 'sudo docker push vsevolod0823/booking:backendtest'
+                    sh 'sudo docker tag frontend vsevolod0823/booking:frontendtest'
+                    sh 'sudo docker push vsevolod0823/booking:frontendtest'
                 }
             }
         }
