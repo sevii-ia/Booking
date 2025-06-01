@@ -21,9 +21,35 @@ resource "aws_subnet" "public_2" {
   tags = { Name = "public-subnet-2" }
 }
 
+resource "aws_subnet" "private_1" {
+  vpc_id                  = aws_vpc.main.id
+  cidr_block              = "10.0.11.0/24"
+  availability_zone       = "eu-north-1a"
+  map_public_ip_on_launch = false
+  tags = { Name = "private-subnet-1" }
+}
+
+resource "aws_subnet" "private_2" {
+  vpc_id                  = aws_vpc.main.id
+  cidr_block              = "10.0.12.0/24"
+  availability_zone       = "eu-north-1b"
+  map_public_ip_on_launch = false
+  tags = { Name = "private-subnet-2" }
+}
+
 resource "aws_internet_gateway" "main" {
   vpc_id = aws_vpc.main.id
   tags   = { Name = "main-igw" }
+}
+
+resource "aws_eip" "nat" {
+  domain = "vpc"
+}
+
+resource "aws_nat_gateway" "gw" {
+  allocation_id = aws_eip.nat.id
+  subnet_id     = aws_subnet.public_1.id
+  depends_on    = [aws_internet_gateway.main]
 }
 
 resource "aws_route_table" "public" {
@@ -35,6 +61,15 @@ resource "aws_route_table" "public" {
   tags = { Name = "public-rt" }
 }
 
+resource "aws_route_table" "private" {
+  vpc_id = aws_vpc.main.id
+  route {
+    cidr_block     = "0.0.0.0/0"
+    nat_gateway_id = aws_nat_gateway.gw.id
+  }
+  tags = { Name = "private-rt" }
+}
+
 resource "aws_route_table_association" "public_1" {
   subnet_id      = aws_subnet.public_1.id
   route_table_id = aws_route_table.public.id
@@ -43,6 +78,16 @@ resource "aws_route_table_association" "public_1" {
 resource "aws_route_table_association" "public_2" {
   subnet_id      = aws_subnet.public_2.id
   route_table_id = aws_route_table.public.id
+}
+
+resource "aws_route_table_association" "private_1" {
+  subnet_id      = aws_subnet.private_1.id
+  route_table_id = aws_route_table.private.id
+}
+
+resource "aws_route_table_association" "private_2" {
+  subnet_id      = aws_subnet.private_2.id
+  route_table_id = aws_route_table.private.id
 }
 
 locals {
@@ -162,10 +207,15 @@ apt-get install -y docker-ce
 systemctl start docker
 systemctl enable docker
 
+git clone https://github.com/sevii-ia/Booking.git
+sudo sed -i 's/10.10.13.27/10.0.1.10/g' /var/lib/jenkins/workspace/Start_System/Booking/DevOps/Test/BackEnd/Amazon-clone/ShopApi/appsettings.json
+sudo mv /var/lib/jenkins/workspace/Start_System/Booking/Dockerfile-bek /var/lib/jenkins/workspace/Start_System/Booking/DevOps/Test/BackEnd/Amazon-clone/Dockerfile
+sudo mv /var/lib/jenkins/workspace/Start_System/Booking/Dockerfile-front /var/lib/jenkins/workspace/Start_System/Booking/DevOps/Test/FrontEnd/my-app/Dockerfile
+
 docker run -d -p 5034:5034 vsevolod0823/booking:backendtest
 docker run -d -p 81:80 vsevolod0823/booking:frontendtest
 EOF
-)
+  )
 }
 
 resource "aws_autoscaling_group" "app_asg" {
@@ -173,7 +223,7 @@ resource "aws_autoscaling_group" "app_asg" {
   max_size            = 3
   min_size            = 1
   desired_capacity    = 1
-  vpc_zone_identifier = [aws_subnet.public_1.id, aws_subnet.public_2.id]
+  vpc_zone_identifier = [aws_subnet.private_1.id, aws_subnet.private_2.id]
   launch_template {
     id      = aws_launch_template.app.id
     version = "$Latest"
@@ -188,6 +238,7 @@ resource "aws_autoscaling_group" "app_asg" {
     value               = "app-instance"
     propagate_at_launch = true
   }
+  force_delete = true
 }
 
 resource "aws_autoscaling_policy" "scale_out" {
