@@ -81,6 +81,7 @@ resource "aws_instance" "EC2_Instance_MySQL" {
     key_name = "Terraform"
     vpc_security_group_ids = [aws_security_group.custom["mysql"].id]
     subnet_id                   = aws_subnet.public_1.id
+    private_ip        = "10.0.1.10"
     iam_instance_profile = aws_iam_instance_profile.ec2_cloudwatch_profile.name
 
     depends_on = [
@@ -108,11 +109,6 @@ resource "aws_instance" "EC2_Instance_MySQL" {
             host        = self.public_ip
         }
     }
-}
-
-resource "aws_eip_association" "mysql_eip_assoc" {
-  instance_id   = aws_instance.EC2_Instance_MySQL.id
-  allocation_id = "eipalloc-0962cd31d9f583e1d"
 }
 
 resource "aws_vpc" "main" {
@@ -224,9 +220,20 @@ resource "aws_launch_template" "app" {
   instance_type = "t3.micro"
   key_name      = "Terraform"
   vpc_security_group_ids = [aws_security_group.custom["app"].id]
+
   iam_instance_profile {
     name = aws_iam_instance_profile.ec2_cloudwatch_profile.name
   }
+
+  block_device_mappings {
+    device_name = "/dev/xvda"
+    ebs {
+      volume_size = 20
+      volume_type = "gp2"
+      delete_on_termination = true
+    }
+  }
+
   user_data = base64encode(<<EOF
 #!/bin/bash
 sudo apt update
