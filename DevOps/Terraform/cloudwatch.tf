@@ -43,7 +43,7 @@ resource "aws_cloudwatch_dashboard" "main" {
         height = 6
         properties = {
           metrics = [
-            [ "AWS/EC2", "CPUUtilization", "AutoScalingGroupName", aws_autoscaling_group.app_asg.name ]
+            [ "AWS/EC2", "CPUUtilization", "AutoScalingGroupName", aws_autoscaling_group.app.name ]
           ]
           period = 60
           stat = "Average"
@@ -66,7 +66,7 @@ resource "aws_cloudwatch_metric_alarm" "asg_memory_high" {
   threshold           = 80
   alarm_description   = "ASG average memory > 80% for 4 minutes"
   dimensions = {
-    AutoScalingGroupName = aws_autoscaling_group.app_asg.name
+    AutoScalingGroupName = aws_autoscaling_group.app.name
   }
-  alarm_actions = [aws_autoscaling_policy.scale_out.arn]
+  alarm_actions = []
 }

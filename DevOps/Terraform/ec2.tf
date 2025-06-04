@@ -1,13 +1,51 @@
+resource "aws_security_group" "custom" {
+  for_each = {
+    jenkins = "Jenkins SG"
+    mysql   = "MySQL SG"
+  }
+  name        = each.value
+  description = "Custom security group for ${each.key}"
+
+  // Дозволи для Jenkins
+  dynamic "ingress" {
+    for_each = each.key == "jenkins" ? [22, 8080] : []
+    content {
+      from_port   = ingress.value
+      to_port     = ingress.value
+      protocol    = "tcp"
+      cidr_blocks = ["0.0.0.0/0"]
+    }
+  }
+
+  // Дозволи для MySQL
+  dynamic "ingress" {
+    for_each = each.key == "mysql" ? [22, 1433] : []
+    content {
+      from_port   = ingress.value
+      to_port     = ingress.value
+      protocol    = "tcp"
+      cidr_blocks = ["0.0.0.0/0"]
+    }
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
 resource "aws_instance" "EC2_Instance_Jenkins" {
     tags = {
-    Name = "Jenkins"
+      Name = "Jenkins"
     }
     availability_zone = "eu-north-1a"
     ami = "ami-09a9858973b288bdd"
     instance_type = "t3.micro"
     key_name = "Terraform"
     vpc_security_group_ids = [aws_security_group.custom["jenkins"].id]
-    subnet_id                   = aws_subnet.public_1.id
+    subnet_id = aws_subnet.public_1.id
     iam_instance_profile = aws_iam_instance_profile.ec2_cloudwatch_profile.name
 
     depends_on = [
@@ -73,15 +111,15 @@ resource "aws_instance" "EC2_Instance_Jenkins" {
 
 resource "aws_instance" "EC2_Instance_MySQL" {
     tags = {
-    Name = "MySQL"
+      Name = "MySQL"
     }
     availability_zone = "eu-north-1a"
     ami = "ami-09a9858973b288bdd"
     instance_type = "t3.medium"
     key_name = "Terraform"
     vpc_security_group_ids = [aws_security_group.custom["mysql"].id]
-    subnet_id                   = aws_subnet.public_1.id
-    private_ip        = "10.0.1.10"
+    subnet_id = aws_subnet.public_1.id
+    private_ip = "10.0.1.10"
     iam_instance_profile = aws_iam_instance_profile.ec2_cloudwatch_profile.name
 
     depends_on = [
