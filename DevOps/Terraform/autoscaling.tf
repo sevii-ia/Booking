@@ -16,13 +16,13 @@ resource "aws_subnet" "public_2" {
   map_public_ip_on_launch = true
 }
 
-resource "aws_subnet" "private_a" {
+resource "aws_subnet" "private_1" {
   vpc_id            = aws_vpc.main.id
   cidr_block        = "10.0.101.0/24"
   availability_zone = "eu-north-1a"
 }
 
-resource "aws_subnet" "private_b" {
+resource "aws_subnet" "private_2" {
   vpc_id            = aws_vpc.main.id
   cidr_block        = "10.0.102.0/24"
   availability_zone = "eu-north-1b"
@@ -142,9 +142,13 @@ resource "aws_lb_listener" "front_end" {
 
 resource "aws_launch_template" "app" {
   name_prefix   = "app-"
-  image_id      = "ami-0c55b159cbfafe1f0" # Amazon Linux 2, update as needed
-  instance_type = "t3.micro"
-  security_group_names = [aws_security_group.instance_sg.name]
+  image_id      = "ami-09a9858973b288bdd"
+  instance_type = "t3.small"
+
+  network_interfaces {
+    security_groups = [aws_security_group.instance_sg.id]
+    associate_public_ip_address = true
+  }
 
   user_data = base64encode(<<-EOF
               #!/bin/bash
@@ -185,7 +189,7 @@ resource "aws_launch_template" "app" {
               sudo systemctl start docker
               sudo systemctl enable docker
 
-              git clone git clone https://github.com/Cyber1993/cloud.git
+              git clone https://github.com/Cyber1993/cloud.git
               sudo sed -i 's/10.10.13.27/10.0.1.10/g' cloud/BackEnd/Amazon-clone/ShopApi/appsettings.json
               sudo mv cloud/Dockerfile-bek cloud/BackEnd/Amazon-clone/Dockerfile
               sudo mv cloud/Dockerfile-front cloud/FrontEnd/my-app/Dockerfile
@@ -197,9 +201,9 @@ resource "aws_launch_template" "app" {
 }
 
 resource "aws_autoscaling_group" "app" {
-  vpc_zone_identifier = [aws_subnet.private_a.id, aws_subnet.private_b.id]
-  desired_capacity    = 2
-  max_size            = 3
+  vpc_zone_identifier = [aws_subnet.public_1.id, aws_subnet.public_2.id]
+  desired_capacity    = 1
+  max_size            = 2
   min_size            = 1
 
   launch_template {
@@ -211,18 +215,6 @@ resource "aws_autoscaling_group" "app" {
   health_check_type = "EC2"
 }
 
-resource "aws_route53_zone" "main" {
-  name = "example.com"
-}
-
-resource "aws_route53_record" "app_dns" {
-  zone_id = aws_route53_zone.main.zone_id
-  name    = "app"
-  type    = "A"
-
-  alias {
-    name                   = aws_lb.app.dns_name
-    zone_id                = aws_lb.app.zone_id
-    evaluate_target_health = true
-  }
+output "alb_dns_name" {
+  value = aws_lb.app.dns_name
 }
