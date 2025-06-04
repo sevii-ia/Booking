@@ -5,6 +5,7 @@ resource "aws_security_group" "custom" {
   }
   name        = each.value
   description = "Custom security group for ${each.key}"
+  vpc_id      = aws_vpc.main.id
 
   // Дозволи для Jenkins
   dynamic "ingress" {
