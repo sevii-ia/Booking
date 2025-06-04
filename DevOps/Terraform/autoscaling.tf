@@ -102,6 +102,20 @@ resource "aws_security_group" "instance_sg" {
     security_groups = [aws_security_group.alb_sg.id]
   }
 
+  ingress {
+    from_port       = 81
+    to_port         = 81
+    protocol        = "tcp"
+    security_groups = [aws_security_group.alb_sg.id]
+  }
+
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
   egress {
     from_port   = 0
     to_port     = 0
@@ -120,12 +134,12 @@ resource "aws_lb" "app" {
 
 resource "aws_lb_target_group" "app_tg" {
   name     = "app-tg"
-  port     = 81
+  port     = 80
   protocol = "HTTP"
   vpc_id   = aws_vpc.main.id
   health_check {
     path = "/"
-    port = "81"
+    port = "80"
   }
 }
 
@@ -148,6 +162,13 @@ resource "aws_launch_template" "app" {
   network_interfaces {
     security_groups = [aws_security_group.instance_sg.id]
     associate_public_ip_address = true
+  }
+
+  tag_specifications {
+    resource_type = "instance"
+    tags = {
+      Name = "app"
+    }
   }
 
   user_data = base64encode(<<-EOF
