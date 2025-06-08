@@ -134,18 +134,18 @@ resource "aws_lb" "app" {
 
 resource "aws_lb_target_group" "app_tg" {
   name     = "app-tg"
-  port     = 80
+  port     = 81
   protocol = "HTTP"
   vpc_id   = aws_vpc.main.id
   health_check {
     path = "/"
-    port = "80"
+    port = "81"
   }
 }
 
 resource "aws_lb_listener" "front_end" {
   load_balancer_arn = aws_lb.app.arn
-  port              = "80"
+  port              = "81"
   protocol          = "HTTP"
 
   default_action {
@@ -158,6 +158,7 @@ resource "aws_launch_template" "app" {
   name_prefix   = "app-"
   image_id      = "ami-09a9858973b288bdd"
   instance_type = "t3.medium"
+  key_name = "Terraform"
 
   network_interfaces {
     security_groups = [aws_security_group.instance_sg.id]
