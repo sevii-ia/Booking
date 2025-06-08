@@ -16,8 +16,7 @@ sudo systemctl start docker
 sudo systemctl enable docker
 
 sleep 60
-sudo docker rm sql111 --force
+sudo mkdir -p /opt/mssql
 sudo chown -R 10001:0 /opt/mssql
 sudo chmod -R 770 /opt/mssql
 sudo docker run -v /opt/mssql:/var/opt/mssql -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=Qwerty-1" -p 1433:1433 --name sql111 --hostname sql1 -d mcr.microsoft.com/mssql/server:2022-latest
-sleep 30
