@@ -157,7 +157,7 @@ resource "aws_lb_listener" "front_end" {
 resource "aws_launch_template" "app" {
   name_prefix   = "app-"
   image_id      = "ami-09a9858973b288bdd"
-  instance_type = "t3.small"
+  instance_type = "t3.medium"
 
   network_interfaces {
     security_groups = [aws_security_group.instance_sg.id]
@@ -176,39 +176,43 @@ resource "aws_launch_template" "app" {
               sudo apt-get update -y
               sudo apt-get install -y curl unzip software-properties-common
 
-              sudo cd /tmp
               sudo wget https://s3.amazonaws.com/amazoncloudwatch-agent/ubuntu/amd64/latest/amazon-cloudwatch-agent.deb
               sudo dpkg -i amazon-cloudwatch-agent.deb
 
               sudo cat <<EOT > /opt/aws/amazon-cloudwatch-agent/bin/config.json
               {
-                "metrics": {
+              "metrics": {
                   "metrics_collected": {
-                    "mem": {
+                  "mem": {
                       "measurement": [
-                        "mem_used_percent"
+                      "mem_used_percent"
                       ],
                       "metrics_collection_interval": 60
-                    }
                   }
-                }
+                  }
+              }
               }
               EOT
 
               /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl \
-                -a fetch-config -m ec2 -c file:/opt/aws/amazon-cloudwatch-agent/bin/config.json -s
+              -a fetch-config -m ec2 -c file:/opt/aws/amazon-cloudwatch-agent/bin/config.json -s
 
-              curl -fsSL https://download.docker.com/linux/ubuntu/gpg | apt-key add -
-              add-apt-repository \
-                "deb [arch=amd64] https://download.docker.com/linux/ubuntu \
-                $(lsb_release -cs) \
-                stable"
+              sudo apt-get install ca-certificates curl
+              sudo install -m 0755 -d /etc/apt/keyrings
+              sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+              sudo chmod a+r /etc/apt/keyrings/docker.asc
 
-              sudo apt-get update -y
+              # Add the repository to Apt sources:
+              echo \
+                "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu \
+                $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}") stable" | \
+                sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+              sudo apt-get update
               sudo apt-get install -y docker-ce
 
               sudo systemctl start docker
               sudo systemctl enable docker
+              sleep 60
 
               git clone https://github.com/Cyber1993/cloud.git
               sudo sed -i 's/10.10.13.27/10.0.1.10/g' cloud/BackEnd/Amazon-clone/ShopApi/appsettings.json
