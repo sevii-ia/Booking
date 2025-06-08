@@ -19,4 +19,4 @@ DevOps/
 │── DevOps/Terraform/Terraform.pem             # Приватний ключ до AWS
 │── DevOps/Terraform/variable.tf               # Access до AWS
 ```
-* Ключ до DockerHub лежить в Jenkins і також там зберігається для GitHub
+* Ключ до DockerHub лежить в Jenkins і також там зберігається ключ до GitHub
