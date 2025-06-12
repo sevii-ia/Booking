@@ -57,8 +57,14 @@ choco install terraform
 ```
 .\terraform.exe apply
 ```
+```
+.\terraform.exe apply -auto-approve
+```
 
 **Видалення ресурсів**
 ```
 .\terraform.exe destroy
+```
+```
+.\terraform.exe destroy -auto-approve
 ```
