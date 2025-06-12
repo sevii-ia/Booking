@@ -15,7 +15,7 @@ DevOps/
 ## Manual
 * Terraform запускає всю інфраструктуру три інстанса: Jenkins, MySQL, AutoScalling Group
 * Jenkins запускається вже з готового іміджа і в середині має ключі до GitHub і DockerHub і також налаштований пайплайн
-* MySQL має приватну IP "10.0.1.10" і ми її вказуємо для BackEnd в AutoScalling Group
+* MySQL має приватну IP "192.168.1.60" і ми її вказуємо для BackEnd в AutoScalling Group (обережно тому що image backend уже білдиться з цією IP)
 * В кінці Terraform видасть DNS щоб зайти на проект треба вказати (http://DNS:81) тому що FrontEnd запускається саме на 81 порті
 ```
 │── DevOps/Terraform/Files/id_ed25519          # Приватний ключ до GitHub для Jenkins
