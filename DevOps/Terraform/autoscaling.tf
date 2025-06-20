@@ -160,11 +160,24 @@ resource "aws_launch_template" "app" {
   instance_type = "t3.medium"
   key_name = "Terraform"
 
+  block_device_mappings {
+    device_name = "/dev/sda1"
+
+    ebs {
+      volume_size = 15
+      volume_type = "gp3"
+    }
+  }
+
   network_interfaces {
     security_groups = [aws_security_group.instance_sg.id]
     associate_public_ip_address = true
   }
 
+  lifecycle {
+    create_before_destroy = true
+  }
+  
   tag_specifications {
     resource_type = "instance"
     tags = {
@@ -215,13 +228,8 @@ resource "aws_launch_template" "app" {
               sudo systemctl enable docker
               sleep 60
 
-              git clone https://github.com/Cyber1993/cloud.git
-              sudo sed -i 's/10.10.13.27/192.168.1.60/g' cloud/BackEnd/Amazon-clone/ShopApi/appsettings.json
-              sudo mv cloud/Dockerfile-bek cloud/BackEnd/Amazon-clone/Dockerfile
-              sudo mv cloud/Dockerfile-front cloud/FrontEnd/my-app/Dockerfile
-
-              sudo docker run -d -p 5034:5034 vsevolod0823/booking:backendtest
-              sudo docker run -d -p 81:80 vsevolod0823/booking:frontendtest
+              sudo docker run -d --name backendtest -p 5034:5034 vsevolod0823/booking:backendtest
+              sudo docker run -d --name frontendtest -p 81:80 vsevolod0823/booking:frontendtest
               EOF
   )
 }
@@ -239,6 +247,8 @@ resource "aws_autoscaling_group" "app" {
 
   target_group_arns = [aws_lb_target_group.app_tg.arn]
   health_check_type = "EC2"
+
+  force_delete = "true"
 }
 
 output "alb_dns_name" {
