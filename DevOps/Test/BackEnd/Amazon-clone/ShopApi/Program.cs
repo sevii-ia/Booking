@@ -25,7 +25,12 @@ var builder = WebApplication.CreateBuilder(args);
 
 
 builder.Services.AddDbContext<AppEFContext>(opt =>
-    opt.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    opt.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection"),
+        sqlOptions =>
+        {
+            sqlOptions.EnableRetryOnFailure(5, TimeSpan.FromSeconds(10), null);
+        }));
 
 // Add services to the container.
 
@@ -165,14 +170,14 @@ string[] directoriesToCreate = {
     DirectoriesInProject.CompanyImages
 };
 
-// Создание директорий, если они не существуют
+// Г‘Г®Г§Г¤Г Г­ГЁГҐ Г¤ГЁГ°ГҐГЄГІГ®Г°ГЁГ©, ГҐГ±Г«ГЁ Г®Г­ГЁ Г­ГҐ Г±ГіГ№ГҐГ±ГІГўГіГѕГІ
 foreach (var directoryName in directoriesToCreate)
 {
     var dir = Path.Combine(Directory.GetCurrentDirectory(), directoryName);
     if (!Directory.Exists(dir))
         Directory.CreateDirectory(dir);
 
-    // Настройка статических файлов
+    // ГЌГ Г±ГІГ°Г®Г©ГЄГ  Г±ГІГ ГІГЁГ·ГҐГ±ГЄГЁГµ ГґГ Г©Г«Г®Гў
     app.UseStaticFiles(new StaticFileOptions
     {
         FileProvider = new PhysicalFileProvider(dir),
