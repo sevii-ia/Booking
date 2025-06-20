@@ -40,10 +40,26 @@ sudo systemctl start docker
 sudo systemctl enable docker
 sleep 60
 
-git clone https://github.com/Cyber1993/cloud.git
-sudo sed -i 's/10.10.13.27/192.168.1.60/g' cloud/BackEnd/Amazon-clone/ShopApi/appsettings.json
-sudo mv cloud/Dockerfile-bek cloud/BackEnd/Amazon-clone/Dockerfile
-sudo mv cloud/Dockerfile-front cloud/FrontEnd/my-app/Dockerfile
+sudo docker run -d --name backendtest -p 5034:5034 vsevolod0823/booking:backendtest
+sudo docker run -d --name frontendtest -p 81:80 vsevolod0823/booking:frontendtest
 
-sudo docker run -d -p 5034:5034 vsevolod0823/booking:backendtest
-sudo docker run -d -p 81:80 vsevolod0823/booking:frontendtest
+#sudo docker rm backendtest
+#sudo docker rmi backendtest
+#sudo docker rmi vsevolod0823/booking:backendtest
+#sudo docker build -t backendtest cloud/BackEnd/Amazon-clone/
+#sudo docker tag backendtest vsevolod0823/booking:backendtest
+#sudo docker push vsevolod0823/booking:backendtest
+#sudo docker build -t frontendtest cloud/FrontEnd/my-app/
+#sudo docker tag frontendtest vsevolod0823/booking:frontendtest
+#sudo docker push vsevolod0823/booking:frontendtest
+
+#sudo sed -i 's/10.10.13.27/192.168.1.60/g' cloud/BackEnd/Amazon-clone/ShopApi/appsettings.json
+#sed -i '/builder.Services.AddDbContext<AppEFContext>(opt =>/,+1c\
+#builder.Services.AddDbContext<AppEFContext>(opt => \
+#    opt.UseSqlServer(\
+#        builder.Configuration.GetConnectionString("DefaultConnection"),\
+#        sqlOptions =>\
+#        {\
+#            sqlOptions.EnableRetryOnFailure(5, TimeSpan.FromSeconds(10), null);\
+#        }));' cloud/BackEnd/Amazon-clone/ShopApi/Program.cs
+
