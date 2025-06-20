@@ -12,7 +12,7 @@ pipeline {
         stage('Change files') {
             steps {
                 script {
-                    sh "sudo sed -i 's/10.10.13.27/10.0.1.10/g' /var/lib/jenkins/workspace/Start_System/Booking/DevOps/Test/BackEnd/Amazon-clone/ShopApi/appsettings.json"
+                    sh "sudo sed -i 's/10.10.13.27/192.168.1.60/g' /var/lib/jenkins/workspace/Start_System/Booking/DevOps/Test/BackEnd/Amazon-clone/ShopApi/appsettings.json"
                     sh 'sudo mv /var/lib/jenkins/workspace/Start_System/Booking/Dockerfile-bek /var/lib/jenkins/workspace/Start_System/Booking/DevOps/Test/BackEnd/Amazon-clone/Dockerfile'
                     sh 'sudo mv /var/lib/jenkins/workspace/Start_System/Booking/Dockerfile-front /var/lib/jenkins/workspace/Start_System/Booking/DevOps/Test/FrontEnd/my-app/Dockerfile'
                 }
