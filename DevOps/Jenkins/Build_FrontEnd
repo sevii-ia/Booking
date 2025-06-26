@@ -21,7 +21,7 @@ pipeline {
                 script {
                     sh 'sudo docker rmi frontendtest'
                     sh 'sudo docker rmi vsevolod0823/booking:frontendtest'
-                    sh 'sudo docker build -t frontend /var/lib/jenkins/workspace/Build_FrontEnd/Booking/DevOps/Test/FrontEnd/my-app/'
+                    sh 'sudo docker build -t frontendtest /var/lib/jenkins/workspace/Build_FrontEnd/Booking/DevOps/Test/FrontEnd/my-app/'
                 }
             }
         }
