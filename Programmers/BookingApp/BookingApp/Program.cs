@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+
 namespace BookingApp
 {
     public class Program
@@ -5,6 +7,8 @@ namespace BookingApp
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+            builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("LocalDb")));
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
