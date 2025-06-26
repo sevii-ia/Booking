@@ -12,9 +12,7 @@ pipeline {
         stage('Change files') {
             steps {
                 script {
-                    sh "sudo sed -i 's/10.10.13.27/192.168.1.60/g' /var/lib/jenkins/workspace/Start_System/Booking/DevOps/Test/BackEnd/Amazon-clone/ShopApi/appsettings.json"
-                    sh 'sudo mv /var/lib/jenkins/workspace/Start_System/Booking/DevOps/Docker/Dockerfile-bek /var/lib/jenkins/workspace/Start_System/Booking/DevOps/Test/BackEnd/Amazon-clone/Dockerfile'
-                    sh 'sudo mv /var/lib/jenkins/workspace/Start_System/Booking/DevOps/Docker/Dockerfile-front /var/lib/jenkins/workspace/Start_System/Booking/DevOps/Test/FrontEnd/my-app/Dockerfile'
+                    sh 'sudo mv /var/lib/jenkins/workspace/Build_BackEnd/Booking/DevOps/Docker/Dockerfile-bek /var/lib/jenkins/workspace/Build_BackEnd/Booking/DevOps/Test/BackEnd/Amazon-clone/Dockerfile'
                 }
             }
         }
@@ -30,18 +28,9 @@ pipeline {
         stage('Build and run BackEnd') {
             steps {
                 script {
-                    sh 'sudo docker rm backend --force'
-                    sh 'sudo docker build -t backend /var/lib/jenkins/workspace/Start_System/Booking/DevOps/Test/BackEnd/Amazon-clone/'
-                    sh 'sudo docker run -d -p 5034:5034 --name backend backend'
-                }
-            }
-        }
-        stage('Build and run FrontEnd') {
-            steps {
-                script {
-                    sh 'sudo docker rm frontend --force'
-                    sh 'sudo docker build -t frontend /var/lib/jenkins/workspace/Start_System/Booking/DevOps/Test/FrontEnd/my-app/'
-                    sh 'sudo docker run -d -p 81:80 --name frontend frontend'
+                    sh 'sudo docker rmi backendtest'
+                    sh 'sudo docker rmi vsevolod0823/booking:backendtest'
+                    sh 'sudo docker build -t backend /var/lib/jenkins/workspace/Build_BackEnd/Booking/DevOps/Test/BackEnd/Amazon-clone/'
                 }
             }
         }
@@ -49,7 +38,7 @@ pipeline {
             steps {
                 echo " ============== docker login =================="
                 withCredentials([usernamePassword(credentialsId: '71125b6f-f573-40fe-b113-2c2979385a2f', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
-                    sh 'docker login -u $USERNAME -p $PASSWORD'
+                    sh 'sudo docker login -u $USERNAME -p $PASSWORD'
                 }
             }
         }
@@ -58,8 +47,6 @@ pipeline {
                 script {
                     sh 'sudo docker tag backend vsevolod0823/booking:backendtest'
                     sh 'sudo docker push vsevolod0823/booking:backendtest'
-                    sh 'sudo docker tag frontend vsevolod0823/booking:frontendtest'
-                    sh 'sudo docker push vsevolod0823/booking:frontendtest'
                 }
             }
         }
