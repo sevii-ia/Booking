@@ -30,7 +30,7 @@ pipeline {
                 script {
                     sh 'sudo docker rmi backendtest'
                     sh 'sudo docker rmi vsevolod0823/booking:backendtest'
-                    sh 'sudo docker build -t backend /var/lib/jenkins/workspace/Build_BackEnd/Booking/DevOps/Test/BackEnd/Amazon-clone/'
+                    sh 'sudo docker build -t backendtest /var/lib/jenkins/workspace/Build_BackEnd/Booking/DevOps/Test/BackEnd/Amazon-clone/'
                 }
             }
         }
