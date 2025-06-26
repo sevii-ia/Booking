@@ -7,18 +7,18 @@ resource "aws_s3_bucket" "my_bucket" {
 
 resource "aws_s3_object" "object_folder" {
   bucket = aws_s3_bucket.my_bucket.id
-  key    = "myfolder-test/"
+  key    = "booking/"
   content = ""
   tags = {
-    Name = "My Folder"
+    Name = "Booking"
   }
 }
 
 resource "aws_s3_object" "object_image" {
   bucket = aws_s3_bucket.my_bucket.id
-  key    = "myfolder-test/devops.jpg"
-  source = "Files/devops.jpg"
+  key    = "booking/jenkins_backup.tar.gz"
+  source = "Files/jenkins_backup.tar.gz"
   tags = {
-    Name = "devops.jpg Image"
+    Name = "Jenkins BackUp"
   }
 }
