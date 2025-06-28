@@ -51,8 +51,8 @@ resource "aws_route_table_association" "public_2" {
   route_table_id = aws_route_table.public.id
 }
 
-resource "aws_security_group" "alb_sg" {
-  name        = "alb-sg"
+resource "aws_security_group" "instance_sg" {
+  name        = "instance_sg"
   vpc_id      = aws_vpc.main.id
 
   ingress {
@@ -63,8 +63,15 @@ resource "aws_security_group" "alb_sg" {
   }
 
   ingress {
-    from_port   = 81
-    to_port     = 81
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 1433
+    to_port     = 1433
     protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
   }
@@ -77,41 +84,8 @@ resource "aws_security_group" "alb_sg" {
   }
 
   ingress {
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-}
-
-resource "aws_security_group" "instance_sg" {
-  name        = "instance-sg"
-  vpc_id      = aws_vpc.main.id
-
-  ingress {
-    from_port       = 80
-    to_port         = 80
-    protocol        = "tcp"
-    security_groups = [aws_security_group.alb_sg.id]
-  }
-
-  ingress {
-    from_port       = 81
-    to_port         = 81
-    protocol        = "tcp"
-    security_groups = [aws_security_group.alb_sg.id]
-  }
-
-  ingress {
-    from_port   = 22
-    to_port     = 22
+    from_port   = 52119
+    to_port     = 52119
     protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
   }
@@ -128,24 +102,24 @@ resource "aws_lb" "app" {
   name               = "app-lb"
   internal           = false
   load_balancer_type = "application"
-  security_groups    = [aws_security_group.alb_sg.id]
+  security_groups    = [aws_security_group.instance_sg.id]
   subnets            = [aws_subnet.public_1.id, aws_subnet.public_2.id]
 }
 
 resource "aws_lb_target_group" "app_tg" {
   name     = "app-tg"
-  port     = 81
+  port     = 80
   protocol = "HTTP"
   vpc_id   = aws_vpc.main.id
   health_check {
     path = "/"
-    port = "81"
+    port = "80"
   }
 }
 
 resource "aws_lb_listener" "front_end" {
   load_balancer_arn = aws_lb.app.arn
-  port              = "81"
+  port              = "80"
   protocol          = "HTTP"
 
   default_action {
@@ -229,7 +203,7 @@ resource "aws_launch_template" "app" {
               sleep 60
 
               sudo docker run -d --restart=on-failure --name backendtest -p 5034:5034 vsevolod0823/booking:backendtest
-              sudo docker run -d --restart=on-failure --name frontendtest -p 81:80 vsevolod0823/booking:frontendtest
+              sudo docker run -d --restart=on-failure --name frontendtest -p 80:80 vsevolod0823/booking:frontendtest
               EOF
   )
 }
