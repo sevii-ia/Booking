@@ -17,7 +17,7 @@ resource "aws_s3_object" "object_folder" {
 resource "aws_s3_object" "object_image" {
   bucket = aws_s3_bucket.my_bucket.id
   key    = "booking/jenkins_backup.tar.gz"
-  source = "Files/jenkins_backup.tar.gz"
+  source = "Access/jenkins_backup.tar.gz"
   tags = {
     Name = "Jenkins BackUp"
   }
