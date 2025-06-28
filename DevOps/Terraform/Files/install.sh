@@ -44,6 +44,8 @@ sudo docker run -d --restart=on-failure --name backendtest -p 5034:5034 vsevolod
 sudo docker run -d --restart=on-failure --name frontendtest -p 81:80 vsevolod0823/booking:frontendtest
 
 #sudo docker rm backendtest
+#sudo docker rm sql111
+#sudo docker run --restart=on-failure -v /opt/mssql:/var/opt/mssql -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=Qwerty-1" -p 1433:1433 --name sql111 --hostname sql1 -d mcr.microsoft.com/mssql/server:2022-latest
 #sudo docker rmi backendtest
 #sudo docker rmi vsevolod0823/booking:backendtest
 #sudo docker build -t backendtest cloud/BackEnd/Amazon-clone/
@@ -55,5 +57,6 @@ sudo docker run -d --restart=on-failure --name frontendtest -p 81:80 vsevolod082
 
 #sudo sed -i 's/10.10.13.27/192.168.1.60/g' cloud/BackEnd/Amazon-clone/ShopApi/appsettings.json
 #sudo sed -i 's/localhost/booking.aristomebli.com/g' cloud/BackEnd/Amazon-clone/ShopApi/appsettings.json
+#sudo sed -i 's/localhost/booking.aristomebli.com/g' cloud/FrontEnd/my-app/src/api/axios.js
 #sudo mv cloud/Dockerfile-bek cloud/BackEnd/Amazon-clone/Dockerfile
 #sudo mv cloud/Dockerfile-front cloud/FrontEnd/my-app/Dockerfile
