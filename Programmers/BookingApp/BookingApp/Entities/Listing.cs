@@ -5,10 +5,10 @@ namespace BookingApp.Entities
     public class Listing
     {
         public int Id { get; set; }
-        public string Title { get; set; }
-        public string Description { get; set; }
-        public string City { get; set; }
-        public string Address { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public string City { get; set; } = string.Empty;
+        public string Address { get; set; } = string.Empty;
         public double Latitude { get; set; }
         public double Longitude { get; set; }
         public int GuestsCount { get; set; }
@@ -17,10 +17,10 @@ namespace BookingApp.Entities
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public int RealtorId { get; set; }
-        public ApplicationUser Realtor { get; set; }
+        public ApplicationUser Realtor { get; set; } = null!;
 
-        public ICollection<ListingPhoto> Photos { get; set; }
-        public ICollection<Booking> Bookings { get; set; }
-        public ICollection<Review> Reviews { get; set; }
+        public ICollection<ListingPhoto> Photos { get; set; } = new List<ListingPhoto>();
+        public ICollection<Booking> Bookings { get; set; } = new List<Booking>();
+        public ICollection<Review> Reviews { get; set; } = new List<Review>();
     }
 }
