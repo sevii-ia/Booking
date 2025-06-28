@@ -54,12 +54,6 @@ sudo docker run -d --restart=on-failure --name frontendtest -p 81:80 vsevolod082
 #sudo docker push vsevolod0823/booking:frontendtest
 
 #sudo sed -i 's/10.10.13.27/192.168.1.60/g' cloud/BackEnd/Amazon-clone/ShopApi/appsettings.json
-#sed -i '/builder.Services.AddDbContext<AppEFContext>(opt =>/,+1c\
-#builder.Services.AddDbContext<AppEFContext>(opt => \
-#    opt.UseSqlServer(\
-#        builder.Configuration.GetConnectionString("DefaultConnection"),\
-#        sqlOptions =>\
-#        {\
-#            sqlOptions.EnableRetryOnFailure(5, TimeSpan.FromSeconds(10), null);\
-#        }));' cloud/BackEnd/Amazon-clone/ShopApi/Program.cs
-
+#sudo sed -i 's/localhost/booking.aristomebli.com/g' cloud/BackEnd/Amazon-clone/ShopApi/appsettings.json
+#sudo mv cloud/Dockerfile-bek cloud/BackEnd/Amazon-clone/Dockerfile
+#sudo mv cloud/Dockerfile-front cloud/FrontEnd/my-app/Dockerfile
