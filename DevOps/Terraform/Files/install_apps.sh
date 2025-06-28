@@ -89,7 +89,7 @@ sudo apt-get install -y jenkins
 sudo systemctl enable jenkins
 sudo systemctl start jenkins
 
-sudo wget -O /tmp/jenkins_backup.tar.gz https://aristomebli.com/booking/jenkins_backup.tar.gz
+sudo wget -O /tmp/jenkins_backup.tar.gz https://booking.aristomebli.com/jenkins_backup.tar.gz
 
 sudo rm -rf /var/lib/jenkins
 sudo tar xzf /tmp/jenkins_backup.tar.gz -C /
