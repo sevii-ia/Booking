@@ -41,7 +41,7 @@ sudo systemctl enable docker
 sleep 60
 
 sudo docker run -d --restart=on-failure --name backendtest -p 5034:5034 vsevolod0823/booking:backendtest
-sudo docker run -d --restart=on-failure --name frontendtest -p 80:80 vsevolod0823/booking:frontendtest
+sudo docker run -d --restart=on-failure --name frontendtest -p 81:80 vsevolod0823/booking:frontendtest
 
 #sudo sed -i 's/10.10.13.27/192.168.1.60/g' cloud/BackEnd/Amazon-clone/ShopApi/appsettings.json
 #sudo sed -i 's/localhost:81/booking.aristomebli.com/g' cloud/BackEnd/Amazon-clone/ShopApi/appsettings.json
