@@ -1,11 +1,12 @@
 ﻿using BookingApp.Entities;
+using BookingApp.Configurations;
 using Microsoft.EntityFrameworkCore;
 
 namespace BookingApp
 {
     public class AppDbContext : DbContext
     {
-        public AppDbContext():base() { }
+        public AppDbContext() : base() { }
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
         public DbSet<Listing> Listings { get; set; }
@@ -20,9 +21,29 @@ namespace BookingApp
         {
             base.OnModelCreating(modelBuilder);
 
-           // modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+            modelBuilder.ApplyConfiguration(new BookingConfiguration());
+            modelBuilder.ApplyConfiguration(new ListingConfiguration());
+            modelBuilder.ApplyConfiguration(new ReviewConfiguration());
+            modelBuilder.ApplyConfiguration(new RealtorRatingConfiguration());
+            modelBuilder.ApplyConfiguration(new ListingPhotoConfiguration());
+            modelBuilder.ApplyConfiguration(new AdminLogConfiguration());
+            modelBuilder.ApplyConfiguration(new RefreshTokenConfiguration());
 
-           // modelBuilder.SeedData();
+            modelBuilder.Entity<RealtorRating>()
+    .HasOne(r => r.Realtor)
+    .WithMany(u => u.RealtorRatingsReceived)
+    .HasForeignKey(r => r.RealtorId)
+    .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<RealtorRating>()
+                .HasOne(r => r.Client)
+                .WithMany(u => u.RealtorRatingsGiven)
+                .HasForeignKey(r => r.ClientId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+
+            // modelBuilder.SeedData();
         }
     }
 }
