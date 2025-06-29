@@ -56,8 +56,8 @@ resource "aws_security_group" "instance_sg" {
   vpc_id      = aws_vpc.main.id
 
   ingress {
-    from_port   = 80
-    to_port     = 80
+    from_port   = 81
+    to_port     = 81
     protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
   }
@@ -108,18 +108,18 @@ resource "aws_lb" "app" {
 
 resource "aws_lb_target_group" "app_tg" {
   name     = "app-tg"
-  port     = 80
+  port     = 81
   protocol = "HTTP"
   vpc_id   = aws_vpc.main.id
   health_check {
     path = "/"
-    port = "80"
+    port = "81"
   }
 }
 
 resource "aws_lb_listener" "front_end" {
   load_balancer_arn = aws_lb.app.arn
-  port              = "80"
+  port              = "81"
   protocol          = "HTTP"
 
   default_action {
@@ -203,7 +203,7 @@ resource "aws_launch_template" "app" {
               sleep 60
 
               sudo docker run -d --restart=on-failure --name backendtest -p 5034:5034 vsevolod0823/booking:backendtest
-              sudo docker run -d --restart=on-failure --name frontendtest -p 80:80 vsevolod0823/booking:frontendtest
+              sudo docker run -d --restart=on-failure --name frontendtest -p 81:80 vsevolod0823/booking:frontendtest
               EOF
   )
 }
