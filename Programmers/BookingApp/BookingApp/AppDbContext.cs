@@ -21,27 +21,7 @@ namespace BookingApp
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.ApplyConfiguration(new BookingConfiguration());
-            modelBuilder.ApplyConfiguration(new ListingConfiguration());
-            modelBuilder.ApplyConfiguration(new ReviewConfiguration());
-            modelBuilder.ApplyConfiguration(new RealtorRatingConfiguration());
-            modelBuilder.ApplyConfiguration(new ListingPhotoConfiguration());
-            modelBuilder.ApplyConfiguration(new AdminLogConfiguration());
-            modelBuilder.ApplyConfiguration(new RefreshTokenConfiguration());
-
-            modelBuilder.Entity<RealtorRating>()
-    .HasOne(r => r.Realtor)
-    .WithMany(u => u.RealtorRatingsReceived)
-    .HasForeignKey(r => r.RealtorId)
-    .OnDelete(DeleteBehavior.Restrict);
-
-            modelBuilder.Entity<RealtorRating>()
-                .HasOne(r => r.Client)
-                .WithMany(u => u.RealtorRatingsGiven)
-                .HasForeignKey(r => r.ClientId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            // modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
 
             // modelBuilder.SeedData();
         }

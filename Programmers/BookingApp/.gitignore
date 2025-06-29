@@ -521,9 +521,6 @@ FodyWeavers.xsd
 *.msm
 *.msp
 
-# App settings
-appsettings.json
-appsettings.*.json
 
 # Logs
 logs/
