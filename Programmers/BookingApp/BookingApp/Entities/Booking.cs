@@ -9,15 +9,18 @@
     public class Booking
     {
         public int Id { get; set; }
-        public DateTime StartDate { get; set; }
-        public DateTime EndDate { get; set; }
+
+        public DateTime CheckInDate { get; set; }
+        public DateTime CheckOutDate { get; set; }
+
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public BookingStatus Status { get; set; } = BookingStatus.Pending;
 
         public int ListingId { get; set; }
-        public Listing Listing { get; set; }
+        public Listing Listing { get; set; } = null!;
 
         public int ClientId { get; set; }
-        public ApplicationUser Client { get; set; }
+        public ApplicationUser Client { get; set; } = null!;
+
     }
 }
