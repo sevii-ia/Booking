@@ -1,3 +1,5 @@
+using BookingApp.Entities;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace BookingApp
@@ -17,7 +19,9 @@ namespace BookingApp
             builder.Services.AddSwaggerGen();
 
             var app = builder.Build();
-
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
+            .AddEntityFrameworkStores<AppDbContext>()
+            .AddDefaultTokenProviders();
             app.UseSwagger();
             app.UseSwaggerUI();
 
