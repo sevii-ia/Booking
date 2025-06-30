@@ -1,9 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc.ViewEngines;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.ViewEngines;
 using System.Reflection;
 
 namespace BookingApp.Entities
 {
-    public class ApplicationUser//: IdentityUser<int>
+    public class ApplicationUser: IdentityUser<int>
     {
         public int Id { get; set; }
         public string FullName { get; set; } = string.Empty;
