@@ -11,7 +11,7 @@ namespace BookingApp.Configurations
             builder.HasKey(l => l.Id);
             builder.Property(l => l.Title).IsRequired().HasMaxLength(150);
             builder.Property(l => l.Description).IsRequired();
-            builder.Property(l => l.PricePerNight).HasColumnType("decimal(18,2)");
+            builder.Property(l => l.PricePerDay).HasColumnType("decimal(18,2)");
 
             builder.HasMany(l => l.Photos)
                    .WithOne(p => p.Listing)
