@@ -1,6 +1,9 @@
 using BookingApp.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using FluentValidation;
+using FluentValidation.AspNetCore;
+using BookingApp.Validators;
 
 namespace BookingApp
 {
@@ -10,7 +13,7 @@ namespace BookingApp
         {
             var builder = WebApplication.CreateBuilder(args);
             builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("LocalDb")));
+            options.UseSqlServer(builder.Configuration.GetConnectionString("LocalDb")));
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
@@ -18,13 +21,18 @@ namespace BookingApp
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
 
-            var app = builder.Build();
-            builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
+            builder.Services.AddControllersWithViews()
+    .AddFluentValidation();
+
+            builder.Services.AddValidatorsFromAssemblyContaining<RegisterUserDtoValidator>();
+
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole<int>>()
             .AddEntityFrameworkStores<AppDbContext>()
             .AddDefaultTokenProviders();
+            var app = builder.Build();
+            
             app.UseSwagger();
             app.UseSwaggerUI();
-
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
