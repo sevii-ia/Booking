@@ -12,6 +12,7 @@ pipeline {
         stage('Change files') {
             steps {
                 script {
+                    sh "find /var/lib/jenkins/workspace/Build_FrontEnd/Booking/DevOps/Test/FrontEnd/my-app/ -type f -exec sed  -i 's#http://localhost:5034#http://192.168.1.60:5034#g' {} +"
                     sh 'sudo mv /var/lib/jenkins/workspace/Build_FrontEnd/Booking/DevOps/Docker/Dockerfile-front /var/lib/jenkins/workspace/Build_FrontEnd/Booking/DevOps/Test/FrontEnd/my-app/Dockerfile'
                 }
             }
