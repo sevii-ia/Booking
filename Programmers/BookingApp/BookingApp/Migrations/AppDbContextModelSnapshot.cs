@@ -61,8 +61,20 @@ namespace BookingApp.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("AccessFailedCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("EmailConfirmed")
+                        .HasColumnType("bit");
 
                     b.Property<string>("FullName")
                         .IsRequired()
@@ -71,11 +83,46 @@ namespace BookingApp.Migrations
                     b.Property<bool>("IsBlocked")
                         .HasColumnType("bit");
 
-                    b.Property<string>("Role")
+                    b.Property<bool>("LockoutEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTimeOffset?>("LockoutEnd")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("NormalizedEmail")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NormalizedUserName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PasswordHash")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("PhoneNumberConfirmed")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("RoleId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SecurityStamp")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("TwoFactorEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("UserName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserPhotoUrl")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("RoleId");
 
                     b.ToTable("ApplicationUser");
                 });
@@ -120,6 +167,73 @@ namespace BookingApp.Migrations
                     b.ToTable("Bookings");
                 });
 
+            modelBuilder.Entity("BookingApp.Entities.City", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("float");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("float");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("RegionId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RegionId");
+
+                    b.ToTable("Cities");
+                });
+
+            modelBuilder.Entity("BookingApp.Entities.CityPhoto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CityId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CityId");
+
+                    b.ToTable("CityPhotos");
+                });
+
+            modelBuilder.Entity("BookingApp.Entities.Country", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Country");
+                });
+
             modelBuilder.Entity("BookingApp.Entities.Listing", b =>
                 {
                     b.Property<int>("Id")
@@ -132,9 +246,8 @@ namespace BookingApp.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("City")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("CityId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
@@ -155,7 +268,10 @@ namespace BookingApp.Migrations
                     b.Property<double>("Longitude")
                         .HasColumnType("float");
 
-                    b.Property<decimal>("PricePerNight")
+                    b.Property<int>("PlacementTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("PricePerDay")
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("RealtorId")
@@ -167,6 +283,10 @@ namespace BookingApp.Migrations
                         .HasColumnType("nvarchar(150)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CityId");
+
+                    b.HasIndex("PlacementTypeId");
 
                     b.HasIndex("RealtorId");
 
@@ -193,6 +313,23 @@ namespace BookingApp.Migrations
                     b.HasIndex("ListingId");
 
                     b.ToTable("ListingPhotos");
+                });
+
+            modelBuilder.Entity("BookingApp.Entities.PlacementType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PlacementTypes");
                 });
 
             modelBuilder.Entity("BookingApp.Entities.RealtorRating", b =>
@@ -265,6 +402,28 @@ namespace BookingApp.Migrations
                     b.ToTable("RefreshTokens");
                 });
 
+            modelBuilder.Entity("BookingApp.Entities.Region", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CountryId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CountryId");
+
+                    b.ToTable("Regions");
+                });
+
             modelBuilder.Entity("BookingApp.Entities.Review", b =>
                 {
                     b.Property<int>("Id")
@@ -298,6 +457,23 @@ namespace BookingApp.Migrations
                     b.ToTable("Reviews");
                 });
 
+            modelBuilder.Entity("BookingApp.Entities.Role", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Roles");
+                });
+
             modelBuilder.Entity("BookingApp.Entities.AdminLog", b =>
                 {
                     b.HasOne("BookingApp.Entities.ApplicationUser", "Admin")
@@ -307,6 +483,17 @@ namespace BookingApp.Migrations
                         .IsRequired();
 
                     b.Navigation("Admin");
+                });
+
+            modelBuilder.Entity("BookingApp.Entities.ApplicationUser", b =>
+                {
+                    b.HasOne("BookingApp.Entities.Role", "Role")
+                        .WithMany("Users")
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Role");
                 });
 
             modelBuilder.Entity("BookingApp.Entities.Booking", b =>
@@ -332,13 +519,51 @@ namespace BookingApp.Migrations
                     b.Navigation("Listing");
                 });
 
+            modelBuilder.Entity("BookingApp.Entities.City", b =>
+                {
+                    b.HasOne("BookingApp.Entities.Region", "Region")
+                        .WithMany("Cities")
+                        .HasForeignKey("RegionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Region");
+                });
+
+            modelBuilder.Entity("BookingApp.Entities.CityPhoto", b =>
+                {
+                    b.HasOne("BookingApp.Entities.City", "City")
+                        .WithMany("Photos")
+                        .HasForeignKey("CityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("City");
+                });
+
             modelBuilder.Entity("BookingApp.Entities.Listing", b =>
                 {
+                    b.HasOne("BookingApp.Entities.City", "City")
+                        .WithMany("Listings")
+                        .HasForeignKey("CityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BookingApp.Entities.PlacementType", "PlacementType")
+                        .WithMany("Listings")
+                        .HasForeignKey("PlacementTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("BookingApp.Entities.ApplicationUser", "Realtor")
                         .WithMany("Listings")
                         .HasForeignKey("RealtorId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("City");
+
+                    b.Navigation("PlacementType");
 
                     b.Navigation("Realtor");
                 });
@@ -384,6 +609,17 @@ namespace BookingApp.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("BookingApp.Entities.Region", b =>
+                {
+                    b.HasOne("BookingApp.Entities.Country", "Country")
+                        .WithMany("Regions")
+                        .HasForeignKey("CountryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Country");
+                });
+
             modelBuilder.Entity("BookingApp.Entities.Review", b =>
                 {
                     b.HasOne("BookingApp.Entities.ApplicationUser", "Client")
@@ -420,6 +656,18 @@ namespace BookingApp.Migrations
                     b.Navigation("Reviews");
                 });
 
+            modelBuilder.Entity("BookingApp.Entities.City", b =>
+                {
+                    b.Navigation("Listings");
+
+                    b.Navigation("Photos");
+                });
+
+            modelBuilder.Entity("BookingApp.Entities.Country", b =>
+                {
+                    b.Navigation("Regions");
+                });
+
             modelBuilder.Entity("BookingApp.Entities.Listing", b =>
                 {
                     b.Navigation("Bookings");
@@ -427,6 +675,21 @@ namespace BookingApp.Migrations
                     b.Navigation("Photos");
 
                     b.Navigation("Reviews");
+                });
+
+            modelBuilder.Entity("BookingApp.Entities.PlacementType", b =>
+                {
+                    b.Navigation("Listings");
+                });
+
+            modelBuilder.Entity("BookingApp.Entities.Region", b =>
+                {
+                    b.Navigation("Cities");
+                });
+
+            modelBuilder.Entity("BookingApp.Entities.Role", b =>
+                {
+                    b.Navigation("Users");
                 });
 #pragma warning restore 612, 618
         }

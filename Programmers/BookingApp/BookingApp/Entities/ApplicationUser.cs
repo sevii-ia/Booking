@@ -6,11 +6,12 @@ namespace BookingApp.Entities
 {
     public class ApplicationUser: IdentityUser<int>
     {
-        public int Id { get; set; }
         public string FullName { get; set; } = string.Empty;
-        public string Role { get; set; } = string.Empty;
+        public int RoleId { get; set; }
+        public Role Role { get; set; }
         public bool IsBlocked { get; set; } = false;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public string UserPhotoUrl { get; set; }
 
         public ICollection<Listing> Listings { get; set; } = new List<Listing>();
         public ICollection<Booking> Bookings { get; set; } = new List<Booking>();
