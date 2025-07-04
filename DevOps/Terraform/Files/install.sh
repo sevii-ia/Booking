@@ -57,7 +57,7 @@ sudo docker run -d --restart=on-failure --name frontendtest -p 81:80 vsevolod082
 
 #---------------------------------------------------------------------------------------------------------------------------------
 
-#sudo sed -i 's/http://localhost:5034/192.168.1.60/g' cloud/FrontEnd/my-app/src/api/axios.js
+#sudo sed -i 's/http://localhost:5034/http://192.168.1.60:5034/g' cloud/FrontEnd/my-app/src/api/axios.js
 #sudo mv cloud/Dockerfile-front cloud/FrontEnd/my-app/Dockerfile
 
 #sudo docker rm frontendtest
