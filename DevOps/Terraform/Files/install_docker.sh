@@ -19,14 +19,22 @@ sleep 60
 sudo mkdir -p /opt/mssql
 sudo chown -R 10001:0 /opt/mssql
 sudo chmod -R 770 /opt/mssql
-sudo docker run --restart=on-failure -v /opt/mssql:/var/opt/mssql -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=Qwerty-1" -p 1433:1433 --name sql111 --hostname sql1 -d mcr.microsoft.com/mssql/server:2022-latest
 
-wget -qO- https://packages.microsoft.com/keys/microsoft.asc | sudo tee /etc/apt/trusted.gpg.d/microsoft.asc > /dev/null
+sudo wget -qO- https://packages.microsoft.com/keys/microsoft.asc | sudo tee /etc/apt/trusted.gpg.d/microsoft.asc > /dev/null
 sudo echo "deb [arch=amd64,arm64,armhf signed-by=/etc/apt/trusted.gpg.d/microsoft.asc] https://packages.microsoft.com/ubuntu/24.04/prod noble main" | sudo tee /etc/apt/sources.list.d/mssql-release.list
 sudo apt-get update
 sudo ACCEPT_EULA=Y apt-get install -y mssql-tools18 unixodbc-dev
 
-sudo wget -O /opt/mssql/asdd_backup.bak https://aristomebli.com/booking/asdd_backup.bak
+sudo wget -O /tmp/asdd_backup.bak https://aristomebli.com/booking/asdd_backup.bak
+sudo mv /tmp/asdd_backup.bak /opt/mssql/asdd_backup.bak
+sudo chmod 777 /opt/mssql/asdd_backup.bak
+
+sudo docker run --restart=on-failure -v /opt/mssql:/var/opt/mssql -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=Qwerty-1" -p 1433:1433 --name sql111 --hostname sql1 -d mcr.microsoft.com/mssql/server:2022-latest
+
 sudo /opt/mssql-tools18/bin/sqlcmd -S 192.168.1.60 -U sa -P 'Qwerty-1' -Q "RESTORE DATABASE [asdd] FROM DISK = N'/var/opt/mssql/asdd_backup.bak' WITH REPLACE" -C
 
-#sudo /opt/mssql-tools18/bin/sqlcmd -S 192.168.1.60 -U sa -P 'Qwerty-1' -Q "BACKUP DATABASE [asdd] TO DISK = N'/opt/mssql/asdd_backup.bak' WITH INIT"
+#sudo docker exec -it sql111 bash
+#sudo /opt/mssql-tools18/bin/sqlcmd -S 192.168.1.60 -U sa -P 'Qwerty-1' -Q "BACKUP DATABASE [asdd] TO DISK = N'/var/opt/mssql/asdd_backup.bak' WITH INIT"
+#sudo /opt/mssql-tools18/bin/sqlcmd -S 192.168.1.60 -U sa -P 'Qwerty-1' -Q "SELECT name FROM sys.databases WHERE name = N'asdd';" -C
+#sudo /opt/mssql-tools18/bin/sqlcmd -S 192.168.1.60 -U sa -P 'Qwerty-1' -d asdd -Q "SELECT name FROM sys.tables;" -C
+#sudo /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "Qwerty-1" -Q "ALTER DATABASE asdd SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE asdd;" -C
