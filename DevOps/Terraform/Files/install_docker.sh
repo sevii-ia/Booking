@@ -24,7 +24,7 @@ sudo docker run --restart=on-failure -v /opt/mssql:/var/opt/mssql -e "ACCEPT_EUL
 wget -qO- https://packages.microsoft.com/keys/microsoft.asc | sudo tee /etc/apt/trusted.gpg.d/microsoft.asc > /dev/null
 echo "deb [arch=amd64,arm64,armhf signed-by=/etc/apt/trusted.gpg.d/microsoft.asc] https://packages.microsoft.com/ubuntu/24.04/prod noble main" | sudo tee /etc/apt/sources.list.d/mssql-release.list
 sudo apt-get update
-sudo apt-get install -y mssql-tools18 unixodbc-dev
+sudo ACCEPT_EULA=Y apt-get install -y mssql-tools18 unixodbc-dev
 
 sudo wget -O /opt/mssql/asdd_backup.bak https://aristomebli.com/booking/asdd_backup.bak
 sudo /opt/mssql-tools18/bin/sqlcmd -S 192.168.1.60 -U sa -P '<DATABASE_PASSWORD>' -Q "RESTORE DATABASE [asdd] FROM DISK = N'/var/opt/mssql/asdd_backup.bak' WITH REPLACE" -C
