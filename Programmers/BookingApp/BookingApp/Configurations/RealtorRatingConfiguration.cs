@@ -1,4 +1,4 @@
-﻿using BookingApp.Entities;
+﻿using BookingApp.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using System.Reflection.Emit;

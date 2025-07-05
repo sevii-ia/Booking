@@ -1,9 +1,9 @@
-using BookingApp.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using FluentValidation;
 using FluentValidation.AspNetCore;
 using BookingApp.Validators;
+using BookingApp.Models.Entities;
 
 namespace BookingApp
 {
@@ -22,7 +22,7 @@ namespace BookingApp
             builder.Services.AddSwaggerGen();
 
             builder.Services.AddControllersWithViews()
-    .AddFluentValidation();
+                .AddFluentValidation();
 
             builder.Services.AddValidatorsFromAssemblyContaining<RegisterUserDtoValidator>();
 

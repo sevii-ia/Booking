@@ -1,4 +1,4 @@
-namespace BookingApp.DTOs;
+namespace BookingApp.Models.Dtos;
 
 public class RegisterUserDto
 {

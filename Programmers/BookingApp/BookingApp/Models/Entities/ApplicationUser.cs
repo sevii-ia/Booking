@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc.ViewEngines;
 using System.Reflection;
 
-namespace BookingApp.Entities
+namespace BookingApp.Models.Entities
 {
     public class ApplicationUser: IdentityUser<int>
     {
