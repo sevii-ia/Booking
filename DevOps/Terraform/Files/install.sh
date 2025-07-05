@@ -44,6 +44,8 @@ sudo docker run -d --restart=on-failure --name backendtest -p 5034:5034 vsevolod
 sudo docker run -d --restart=on-failure --name frontendtest -p 81:80 vsevolod0823/booking:frontendtest
 
 #sudo sed -i 's/10.10.13.27/192.168.1.60/g' cloud/BackEnd/Amazon-clone/ShopApi/appsettings.json
+#sudo sed -i 's/localhost/0.0.0.0/g' cloud/BackEnd/Amazon-clone/ShopApi/Properties/launchSettings.json
+#Change cloud/BackEnd/Amazon-clone/ShopApi/Program.cs
 #sudo mv cloud/Dockerfile-bek cloud/BackEnd/Amazon-clone/Dockerfile
 
 #sudo docker rm sql111
@@ -57,7 +59,7 @@ sudo docker run -d --restart=on-failure --name frontendtest -p 81:80 vsevolod082
 
 #---------------------------------------------------------------------------------------------------------------------------------
 
-#sudo sed -i 's/http://localhost:5034/http://192.168.1.60:5034/g' cloud/FrontEnd/my-app/src/api/axios.js
+#sudo sed -i 's/localhost/booking.aristomebli.com/g' cloud/FrontEnd/my-app/src/api/axios.js
 #sudo mv cloud/Dockerfile-front cloud/FrontEnd/my-app/Dockerfile
 
 #sudo docker rm frontendtest
