@@ -1,7 +1,7 @@
-﻿using BookingApp.Entities;
-using BookingApp.Configurations;
+﻿using BookingApp.Configurations;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using BookingApp.Models.Entities;
 
 namespace BookingApp
 {

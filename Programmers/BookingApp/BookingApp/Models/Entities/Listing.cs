@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc.ViewEngines;
 
-namespace BookingApp.Entities
+namespace BookingApp.Models.Entities
 {
     public class Listing
     {

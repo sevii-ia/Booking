@@ -1,4 +1,4 @@
-﻿namespace BookingApp.Entities
+﻿namespace BookingApp.Models.Entities
 {
     public class CityPhoto
     {

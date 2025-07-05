@@ -1,5 +1,5 @@
 using FluentValidation;
-using BookingApp.DTOs;
+using BookingApp.Models.Dtos;
 
 namespace BookingApp.Validators;
 
