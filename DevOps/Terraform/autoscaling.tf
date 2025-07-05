@@ -63,6 +63,13 @@ resource "aws_security_group" "instance_sg" {
   }
 
   ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
     from_port   = 22
     to_port     = 22
     protocol    = "tcp"
@@ -70,22 +77,8 @@ resource "aws_security_group" "instance_sg" {
   }
 
   ingress {
-    from_port   = 1433
-    to_port     = 1433
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  ingress {
     from_port   = 5034
     to_port     = 5034
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  ingress {
-    from_port   = 52119
-    to_port     = 52119
     protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
   }
@@ -119,7 +112,7 @@ resource "aws_lb_target_group" "app_tg" {
 
 resource "aws_lb_listener" "front_end" {
   load_balancer_arn = aws_lb.app.arn
-  port              = "81"
+  port              = "80"
   protocol          = "HTTP"
 
   default_action {

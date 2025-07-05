@@ -25,12 +25,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 
 builder.Services.AddDbContext<AppEFContext>(opt =>
-    opt.UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection"),
-        sqlOptions =>
-        {
-            sqlOptions.EnableRetryOnFailure(5, TimeSpan.FromSeconds(10), null);
-        }));
+    opt.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // Add services to the container.
 
@@ -137,17 +132,17 @@ builder.Services.AddAuthentication(options => {
     jwt.TokenValidationParameters = tokenValidationParameters;
 });
 
-//builder.Services.AddCors(options =>
-//{
-//    options.AddPolicy("AllowAllOrigins",
-//        builder =>
-//        {
-//            builder.AllowAnyOrigin()
-//                   .AllowAnyHeader()
-//                   .AllowAnyMethod()
-//                   .AllowCredentials();
-//        });
-//});
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAllOrigins",
+        builder =>
+        {
+            builder.AllowAnyOrigin()
+                   .AllowAnyHeader()
+                   .AllowAnyMethod()
+                   .AllowCredentials();
+        });
+});
 
 
 var app = builder.Build();
@@ -170,33 +165,20 @@ string[] directoriesToCreate = {
     DirectoriesInProject.CompanyImages
 };
 
-// Ñîçäàíèå äèðåêòîðèé, åñëè îíè íå ñóùåñòâóþò
+// �������� ����������, ���� ��� �� ����������
 foreach (var directoryName in directoriesToCreate)
 {
     var dir = Path.Combine(Directory.GetCurrentDirectory(), directoryName);
     if (!Directory.Exists(dir))
         Directory.CreateDirectory(dir);
 
-    // Íàñòðîéêà ñòàòè÷åñêèõ ôàéëîâ
+    // ��������� ����������� ������
     app.UseStaticFiles(new StaticFileOptions
     {
         FileProvider = new PhysicalFileProvider(dir),
         RequestPath = "/" + directoryName
     });
 }
-
-
-
-
-
-app.UseCors(options => options
-    //.WithOrigins("http://localhost:3000", "http://localhost:4200")
-    .AllowAnyOrigin()
-    .AllowAnyHeader()
-    //.AllowCredentials()
-    .AllowAnyMethod()
-);
-
 
 app.UseCors("AllowAllOrigins");
 
@@ -205,5 +187,3 @@ app.MapControllers();
 app.SeedData();
 
 app.Run();
-
-

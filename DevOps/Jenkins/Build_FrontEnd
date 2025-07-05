@@ -12,7 +12,6 @@ pipeline {
         stage('Change files') {
             steps {
                 script {
-                    sh 'sudo sed -i "s#http://localhost:5034#http://192.168.1.60:5034#g" ./Booking/DevOps/Test/FrontEnd/my-app/src/api/axios.js'
                     sh 'sudo mv ./Booking/DevOps/Docker/Dockerfile-front ./Booking/DevOps/Test/FrontEnd/my-app/Dockerfile'
                 }
             }
