@@ -27,8 +27,9 @@ namespace BookingApp
             builder.Services.AddValidatorsFromAssemblyContaining<RegisterUserDtoValidator>();
 
             builder.Services.AddIdentity<ApplicationUser, IdentityRole<int>>()
-            .AddEntityFrameworkStores<AppDbContext>()
-            .AddDefaultTokenProviders();
+                .AddEntityFrameworkStores<AppDbContext>()
+                .AddDefaultTokenProviders();
+
             var app = builder.Build();
             
             app.UseSwagger();
