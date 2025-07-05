@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BookingApp.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20250704184009_IdentityTry")]
-    partial class IdentityTry
+    [Migration("20250705162431_IdentityTables")]
+    partial class IdentityTables
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -25,7 +25,7 @@ namespace BookingApp.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("BookingApp.Entities.AdminLog", b =>
+            modelBuilder.Entity("BookingApp.Models.Entities.AdminLog", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -56,7 +56,7 @@ namespace BookingApp.Migrations
                     b.ToTable("AdminLogs");
                 });
 
-            modelBuilder.Entity("BookingApp.Entities.ApplicationUser", b =>
+            modelBuilder.Entity("BookingApp.Models.Entities.ApplicationUser", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -68,13 +68,15 @@ namespace BookingApp.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Email")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
 
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("bit");
@@ -93,10 +95,12 @@ namespace BookingApp.Migrations
                         .HasColumnType("datetimeoffset");
 
                     b.Property<string>("NormalizedEmail")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
 
                     b.Property<string>("NormalizedUserName")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
 
                     b.Property<string>("PasswordHash")
                         .HasColumnType("nvarchar(max)");
@@ -107,9 +111,6 @@ namespace BookingApp.Migrations
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("bit");
 
-                    b.Property<int>("RoleId")
-                        .HasColumnType("int");
-
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
 
@@ -117,7 +118,8 @@ namespace BookingApp.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("UserName")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
 
                     b.Property<string>("UserPhotoUrl")
                         .IsRequired()
@@ -125,12 +127,18 @@ namespace BookingApp.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RoleId");
+                    b.HasIndex("NormalizedEmail")
+                        .HasDatabaseName("EmailIndex");
 
-                    b.ToTable("ApplicationUser");
+                    b.HasIndex("NormalizedUserName")
+                        .IsUnique()
+                        .HasDatabaseName("UserNameIndex")
+                        .HasFilter("[NormalizedUserName] IS NOT NULL");
+
+                    b.ToTable("AspNetUsers", (string)null);
                 });
 
-            modelBuilder.Entity("BookingApp.Entities.Booking", b =>
+            modelBuilder.Entity("BookingApp.Models.Entities.Booking", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -170,7 +178,7 @@ namespace BookingApp.Migrations
                     b.ToTable("Bookings");
                 });
 
-            modelBuilder.Entity("BookingApp.Entities.City", b =>
+            modelBuilder.Entity("BookingApp.Models.Entities.City", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -198,7 +206,7 @@ namespace BookingApp.Migrations
                     b.ToTable("Cities");
                 });
 
-            modelBuilder.Entity("BookingApp.Entities.CityPhoto", b =>
+            modelBuilder.Entity("BookingApp.Models.Entities.CityPhoto", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -220,7 +228,7 @@ namespace BookingApp.Migrations
                     b.ToTable("CityPhotos");
                 });
 
-            modelBuilder.Entity("BookingApp.Entities.Country", b =>
+            modelBuilder.Entity("BookingApp.Models.Entities.Country", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -237,7 +245,7 @@ namespace BookingApp.Migrations
                     b.ToTable("Country");
                 });
 
-            modelBuilder.Entity("BookingApp.Entities.Listing", b =>
+            modelBuilder.Entity("BookingApp.Models.Entities.Listing", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -296,7 +304,7 @@ namespace BookingApp.Migrations
                     b.ToTable("Listings");
                 });
 
-            modelBuilder.Entity("BookingApp.Entities.ListingPhoto", b =>
+            modelBuilder.Entity("BookingApp.Models.Entities.ListingPhoto", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -318,7 +326,7 @@ namespace BookingApp.Migrations
                     b.ToTable("ListingPhotos");
                 });
 
-            modelBuilder.Entity("BookingApp.Entities.PlacementType", b =>
+            modelBuilder.Entity("BookingApp.Models.Entities.PlacementType", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -335,7 +343,7 @@ namespace BookingApp.Migrations
                     b.ToTable("PlacementTypes");
                 });
 
-            modelBuilder.Entity("BookingApp.Entities.RealtorRating", b =>
+            modelBuilder.Entity("BookingApp.Models.Entities.RealtorRating", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -368,7 +376,7 @@ namespace BookingApp.Migrations
                     b.ToTable("RealtorRatings");
                 });
 
-            modelBuilder.Entity("BookingApp.Entities.RefreshToken", b =>
+            modelBuilder.Entity("BookingApp.Models.Entities.RefreshToken", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -405,7 +413,7 @@ namespace BookingApp.Migrations
                     b.ToTable("RefreshTokens");
                 });
 
-            modelBuilder.Entity("BookingApp.Entities.Region", b =>
+            modelBuilder.Entity("BookingApp.Models.Entities.Region", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -427,7 +435,7 @@ namespace BookingApp.Migrations
                     b.ToTable("Regions");
                 });
 
-            modelBuilder.Entity("BookingApp.Entities.Review", b =>
+            modelBuilder.Entity("BookingApp.Models.Entities.Review", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -460,7 +468,7 @@ namespace BookingApp.Migrations
                     b.ToTable("Reviews");
                 });
 
-            modelBuilder.Entity("BookingApp.Entities.Role", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<int>", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -468,18 +476,134 @@ namespace BookingApp.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Name")
-                        .IsRequired()
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("NormalizedName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Roles");
+                    b.HasIndex("NormalizedName")
+                        .IsUnique()
+                        .HasDatabaseName("RoleNameIndex")
+                        .HasFilter("[NormalizedName] IS NOT NULL");
+
+                    b.ToTable("AspNetRoles", (string)null);
                 });
 
-            modelBuilder.Entity("BookingApp.Entities.AdminLog", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
                 {
-                    b.HasOne("BookingApp.Entities.ApplicationUser", "Admin")
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ClaimType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ClaimValue")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("RoleId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RoleId");
+
+                    b.ToTable("AspNetRoleClaims", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ClaimType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ClaimValue")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("AspNetUserClaims", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<int>", b =>
+                {
+                    b.Property<string>("LoginProvider")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("ProviderKey")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("ProviderDisplayName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("LoginProvider", "ProviderKey");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("AspNetUserLogins", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<int>", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RoleId")
+                        .HasColumnType("int");
+
+                    b.HasKey("UserId", "RoleId");
+
+                    b.HasIndex("RoleId");
+
+                    b.ToTable("AspNetUserRoles", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<int>", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("LoginProvider")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Value")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("UserId", "LoginProvider", "Name");
+
+                    b.ToTable("AspNetUserTokens", (string)null);
+                });
+
+            modelBuilder.Entity("BookingApp.Models.Entities.AdminLog", b =>
+                {
+                    b.HasOne("BookingApp.Models.Entities.ApplicationUser", "Admin")
                         .WithMany("AdminLogs")
                         .HasForeignKey("AdminId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -488,30 +612,19 @@ namespace BookingApp.Migrations
                     b.Navigation("Admin");
                 });
 
-            modelBuilder.Entity("BookingApp.Entities.ApplicationUser", b =>
+            modelBuilder.Entity("BookingApp.Models.Entities.Booking", b =>
                 {
-                    b.HasOne("BookingApp.Entities.Role", "Role")
-                        .WithMany("Users")
-                        .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Role");
-                });
-
-            modelBuilder.Entity("BookingApp.Entities.Booking", b =>
-                {
-                    b.HasOne("BookingApp.Entities.ApplicationUser", null)
+                    b.HasOne("BookingApp.Models.Entities.ApplicationUser", null)
                         .WithMany("Bookings")
                         .HasForeignKey("ApplicationUserId");
 
-                    b.HasOne("BookingApp.Entities.ApplicationUser", "Client")
+                    b.HasOne("BookingApp.Models.Entities.ApplicationUser", "Client")
                         .WithMany()
                         .HasForeignKey("ClientId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("BookingApp.Entities.Listing", "Listing")
+                    b.HasOne("BookingApp.Models.Entities.Listing", "Listing")
                         .WithMany("Bookings")
                         .HasForeignKey("ListingId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -522,9 +635,9 @@ namespace BookingApp.Migrations
                     b.Navigation("Listing");
                 });
 
-            modelBuilder.Entity("BookingApp.Entities.City", b =>
+            modelBuilder.Entity("BookingApp.Models.Entities.City", b =>
                 {
-                    b.HasOne("BookingApp.Entities.Region", "Region")
+                    b.HasOne("BookingApp.Models.Entities.Region", "Region")
                         .WithMany("Cities")
                         .HasForeignKey("RegionId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -533,9 +646,9 @@ namespace BookingApp.Migrations
                     b.Navigation("Region");
                 });
 
-            modelBuilder.Entity("BookingApp.Entities.CityPhoto", b =>
+            modelBuilder.Entity("BookingApp.Models.Entities.CityPhoto", b =>
                 {
-                    b.HasOne("BookingApp.Entities.City", "City")
+                    b.HasOne("BookingApp.Models.Entities.City", "City")
                         .WithMany("Photos")
                         .HasForeignKey("CityId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -544,21 +657,21 @@ namespace BookingApp.Migrations
                     b.Navigation("City");
                 });
 
-            modelBuilder.Entity("BookingApp.Entities.Listing", b =>
+            modelBuilder.Entity("BookingApp.Models.Entities.Listing", b =>
                 {
-                    b.HasOne("BookingApp.Entities.City", "City")
+                    b.HasOne("BookingApp.Models.Entities.City", "City")
                         .WithMany("Listings")
                         .HasForeignKey("CityId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("BookingApp.Entities.PlacementType", "PlacementType")
+                    b.HasOne("BookingApp.Models.Entities.PlacementType", "PlacementType")
                         .WithMany("Listings")
                         .HasForeignKey("PlacementTypeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("BookingApp.Entities.ApplicationUser", "Realtor")
+                    b.HasOne("BookingApp.Models.Entities.ApplicationUser", "Realtor")
                         .WithMany("Listings")
                         .HasForeignKey("RealtorId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -571,9 +684,9 @@ namespace BookingApp.Migrations
                     b.Navigation("Realtor");
                 });
 
-            modelBuilder.Entity("BookingApp.Entities.ListingPhoto", b =>
+            modelBuilder.Entity("BookingApp.Models.Entities.ListingPhoto", b =>
                 {
-                    b.HasOne("BookingApp.Entities.Listing", "Listing")
+                    b.HasOne("BookingApp.Models.Entities.Listing", "Listing")
                         .WithMany("Photos")
                         .HasForeignKey("ListingId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -582,15 +695,15 @@ namespace BookingApp.Migrations
                     b.Navigation("Listing");
                 });
 
-            modelBuilder.Entity("BookingApp.Entities.RealtorRating", b =>
+            modelBuilder.Entity("BookingApp.Models.Entities.RealtorRating", b =>
                 {
-                    b.HasOne("BookingApp.Entities.ApplicationUser", "Client")
+                    b.HasOne("BookingApp.Models.Entities.ApplicationUser", "Client")
                         .WithMany("RealtorRatingsGiven")
                         .HasForeignKey("ClientId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("BookingApp.Entities.ApplicationUser", "Realtor")
+                    b.HasOne("BookingApp.Models.Entities.ApplicationUser", "Realtor")
                         .WithMany("RealtorRatingsReceived")
                         .HasForeignKey("RealtorId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -601,9 +714,9 @@ namespace BookingApp.Migrations
                     b.Navigation("Realtor");
                 });
 
-            modelBuilder.Entity("BookingApp.Entities.RefreshToken", b =>
+            modelBuilder.Entity("BookingApp.Models.Entities.RefreshToken", b =>
                 {
-                    b.HasOne("BookingApp.Entities.ApplicationUser", "User")
+                    b.HasOne("BookingApp.Models.Entities.ApplicationUser", "User")
                         .WithMany("RefreshTokens")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -612,9 +725,9 @@ namespace BookingApp.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("BookingApp.Entities.Region", b =>
+            modelBuilder.Entity("BookingApp.Models.Entities.Region", b =>
                 {
-                    b.HasOne("BookingApp.Entities.Country", "Country")
+                    b.HasOne("BookingApp.Models.Entities.Country", "Country")
                         .WithMany("Regions")
                         .HasForeignKey("CountryId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -623,15 +736,15 @@ namespace BookingApp.Migrations
                     b.Navigation("Country");
                 });
 
-            modelBuilder.Entity("BookingApp.Entities.Review", b =>
+            modelBuilder.Entity("BookingApp.Models.Entities.Review", b =>
                 {
-                    b.HasOne("BookingApp.Entities.ApplicationUser", "Client")
+                    b.HasOne("BookingApp.Models.Entities.ApplicationUser", "Client")
                         .WithMany("Reviews")
                         .HasForeignKey("ClientId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("BookingApp.Entities.Listing", "Listing")
+                    b.HasOne("BookingApp.Models.Entities.Listing", "Listing")
                         .WithMany("Reviews")
                         .HasForeignKey("ListingId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -642,7 +755,58 @@ namespace BookingApp.Migrations
                     b.Navigation("Listing");
                 });
 
-            modelBuilder.Entity("BookingApp.Entities.ApplicationUser", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<int>", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
+                {
+                    b.HasOne("BookingApp.Models.Entities.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<int>", b =>
+                {
+                    b.HasOne("BookingApp.Models.Entities.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<int>", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<int>", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BookingApp.Models.Entities.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<int>", b =>
+                {
+                    b.HasOne("BookingApp.Models.Entities.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("BookingApp.Models.Entities.ApplicationUser", b =>
                 {
                     b.Navigation("AdminLogs");
 
@@ -659,19 +823,19 @@ namespace BookingApp.Migrations
                     b.Navigation("Reviews");
                 });
 
-            modelBuilder.Entity("BookingApp.Entities.City", b =>
+            modelBuilder.Entity("BookingApp.Models.Entities.City", b =>
                 {
                     b.Navigation("Listings");
 
                     b.Navigation("Photos");
                 });
 
-            modelBuilder.Entity("BookingApp.Entities.Country", b =>
+            modelBuilder.Entity("BookingApp.Models.Entities.Country", b =>
                 {
                     b.Navigation("Regions");
                 });
 
-            modelBuilder.Entity("BookingApp.Entities.Listing", b =>
+            modelBuilder.Entity("BookingApp.Models.Entities.Listing", b =>
                 {
                     b.Navigation("Bookings");
 
@@ -680,19 +844,14 @@ namespace BookingApp.Migrations
                     b.Navigation("Reviews");
                 });
 
-            modelBuilder.Entity("BookingApp.Entities.PlacementType", b =>
+            modelBuilder.Entity("BookingApp.Models.Entities.PlacementType", b =>
                 {
                     b.Navigation("Listings");
                 });
 
-            modelBuilder.Entity("BookingApp.Entities.Region", b =>
+            modelBuilder.Entity("BookingApp.Models.Entities.Region", b =>
                 {
                     b.Navigation("Cities");
-                });
-
-            modelBuilder.Entity("BookingApp.Entities.Role", b =>
-                {
-                    b.Navigation("Users");
                 });
 #pragma warning restore 612, 618
         }
