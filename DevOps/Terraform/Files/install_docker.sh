@@ -42,4 +42,5 @@ sudo /opt/mssql-tools18/bin/sqlcmd -S 192.168.1.60 -U sa -P '<DATABASE_PASSWORD>
 #sudo /opt/mssql-tools18/bin/sqlcmd -S 192.168.1.60 -U sa -P '<DATABASE_PASSWORD>' -d asdd -Q "SELECT name FROM sys.tables;" -C
 #sudo /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "<DATABASE_PASSWORD>" -Q "ALTER DATABASE asdd SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE asdd;" -C
 
-#curl -X POST http://192.168.1.119:5034/api/Account/login -H "Content-Type: application/json" -d '{"email":"admin@gmail.com","password":"123456"}'
+#curl -X POST http://192.168.1.103:5034/api/Account/login -H "Content-Type: application/json" -d '{"email":"admin@gmail.com","password":"123456"}'
+#curl -X POST http://app-lb-647882260.eu-north-1.elb.amazonaws.com:5034/api/Account/login -H "Content-Type: application/json" -d '{"email":"admin@gmail.com","password":"123456"}'

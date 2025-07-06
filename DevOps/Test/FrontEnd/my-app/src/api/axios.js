@@ -1,4 +1,4 @@
 import axios from "axios";
 
 
-export const baseURL ='http://booking.aristomebli.com:5034';
+export const baseURL ='http://DNS:5034';
