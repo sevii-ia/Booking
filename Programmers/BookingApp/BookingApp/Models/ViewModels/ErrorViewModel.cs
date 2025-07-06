@@ -1,4 +1,4 @@
-namespace BookingApp.Models
+namespace BookingApp.Models.ViewModels
 {
     public class ErrorViewModel
     {

@@ -1,5 +1,5 @@
 ﻿using System;
-namespace BookingApp.Models;
+namespace BookingApp.Models.Dtos;
 
 public class ListingCreateDto
 {

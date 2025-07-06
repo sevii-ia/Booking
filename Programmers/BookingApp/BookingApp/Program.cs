@@ -1,9 +1,12 @@
-using BookingApp.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using FluentValidation;
 using FluentValidation.AspNetCore;
 using BookingApp.Validators;
+using BookingApp.Models.Entities;
+using BookingApp.Services;
+using BookingApp.Interfaces;
+using SmartGreenhouse.Repositories;
 
 namespace BookingApp
 {
@@ -21,14 +24,16 @@ namespace BookingApp
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
 
-            builder.Services.AddControllersWithViews()
-    .AddFluentValidation();
+            // services
+            builder.Services.AddScoped<IEmailCodeService, EmailCodeService>();
+            builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 
             builder.Services.AddValidatorsFromAssemblyContaining<RegisterUserDtoValidator>();
 
             builder.Services.AddIdentity<ApplicationUser, IdentityRole<int>>()
-            .AddEntityFrameworkStores<AppDbContext>()
-            .AddDefaultTokenProviders();
+                .AddEntityFrameworkStores<AppDbContext>()
+                .AddDefaultTokenProviders();
+
             var app = builder.Build();
             
             app.UseSwagger();

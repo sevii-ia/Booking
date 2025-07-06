@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using BookingApp.DTOs;
+using BookingApp.Models.Dtos;
 
 namespace BookingApp.Controllers;
 
