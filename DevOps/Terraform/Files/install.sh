@@ -40,12 +40,30 @@ sudo systemctl start docker
 sudo systemctl enable docker
 sleep 60
 
+ALB_DNS="${aws_lb.app.dns_name}"
+echo "ALB DNS: $ALB_DNS" > /tmp/alb_dns.txt
+
+git clone https://github.com/Cyber1993/cloud.git
+
+sudo sed -i 's/localhost/$ALB_DNS/g' cloud/FrontEnd/my-app/src/api/axios.js
+sudo mv cloud/Dockerfile-front cloud/FrontEnd/my-app/Dockerfile
+
+sudo docker login -u vsevolod0823 -p "${var.docker_password}"
+
+sudo docker build -t frontendtest cloud/FrontEnd/my-app/
+sudo docker tag frontendtest vsevolod0823/booking:frontendtest
+sudo docker push vsevolod0823/booking:frontendtest
+
 sudo docker run -d --restart=on-failure --name backendtest -p 5034:5034 vsevolod0823/booking:backendtest
 sudo docker run -d --restart=on-failure --name frontendtest -p 81:80 vsevolod0823/booking:frontendtest
 
+#sudo rm -rf cloud
+#git clone https://github.com/Cyber1993/cloud.git
+
 #sudo sed -i 's/10.10.13.27/192.168.1.60/g' cloud/BackEnd/Amazon-clone/ShopApi/appsettings.json
 #sudo sed -i 's/localhost/0.0.0.0/g' cloud/BackEnd/Amazon-clone/ShopApi/Properties/launchSettings.json
-#Change cloud/BackEnd/Amazon-clone/ShopApi/Program.cs
+#sudo rm cloud/BackEnd/Amazon-clone/ShopApi/Program.cs
+#sudo nano cloud/BackEnd/Amazon-clone/ShopApi/Program.cs
 #sudo mv cloud/Dockerfile-bek cloud/BackEnd/Amazon-clone/Dockerfile
 
 #sudo docker rm sql111
