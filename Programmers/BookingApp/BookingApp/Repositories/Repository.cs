@@ -93,6 +93,11 @@ namespace SmartGreenhouse.Repositories
         {
             await context.SaveChangesAsync();
         }
+        public async Task<TEntity?> GetByIdAsync(object id)
+        {
+            return await dbSet.FindAsync(id);
+        }
+
         public async Task<List<TEntity>> GetAsync(
             Expression<Func<TEntity, bool>>? filter = null,
             Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>>? orderBy = null,

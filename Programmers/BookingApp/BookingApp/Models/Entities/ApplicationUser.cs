@@ -2,13 +2,11 @@
 using Microsoft.AspNetCore.Mvc.ViewEngines;
 using System.Reflection;
 
-namespace BookingApp.Entities
+namespace BookingApp.Models.Entities
 {
     public class ApplicationUser: IdentityUser<int>
     {
         public string FullName { get; set; } = string.Empty;
-        public int RoleId { get; set; }
-        public Role Role { get; set; }
         public bool IsBlocked { get; set; } = false;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public string UserPhotoUrl { get; set; }
