@@ -29,7 +29,6 @@ sudo ACCEPT_EULA=Y apt-get install -y mssql-tools18 unixodbc-dev
 #sudo tar xzf /tmp/mysql_backup.tar.gz -C /
 
 sudo wget -O /opt/mssql/asdd_backup.bak https://my-bucket-vsevolod0823.s3.eu-north-1.amazonaws.com/booking/asdd_backup.bak
-#https://aristomebli.com/booking/asdd_backup.bak
 sudo chmod 777 /opt/mssql/asdd_backup.bak
 
 sudo docker run --restart=on-failure -v /opt/mssql:/var/opt/mssql -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=Qwerty-1" -p 1433:1433 --name sql111 --hostname sql1 -d mcr.microsoft.com/mssql/server:2022-latest
