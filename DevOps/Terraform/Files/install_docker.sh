@@ -25,10 +25,11 @@ sudo echo "deb [arch=amd64,arm64,armhf signed-by=/etc/apt/trusted.gpg.d/microsof
 sudo apt-get update
 sudo ACCEPT_EULA=Y apt-get install -y mssql-tools18 unixodbc-dev
 
-sudo wget -O /tmp/mysql_backup.tar.gz https://aristomebli.com/booking/mysql_backup.tar.gz
-sudo tar xzf /tmp/mysql_backup.tar.gz -C /
+#sudo wget -O /tmp/mysql_backup.tar.gz https://aristomebli.com/booking/mysql_backup.tar.gz
+#sudo tar xzf /tmp/mysql_backup.tar.gz -C /
 
-sudo wget -O /opt/mssql/asdd_backup.bak https://aristomebli.com/booking/asdd_backup.bak
+sudo wget -O /opt/mssql/asdd_backup.bak https://my-bucket-vsevolod0823.s3.eu-north-1.amazonaws.com/booking/asdd_backup.bak
+#https://aristomebli.com/booking/asdd_backup.bak
 sudo chmod 777 /opt/mssql/asdd_backup.bak
 
 sudo docker run --restart=on-failure -v /opt/mssql:/var/opt/mssql -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=<DATABASE_PASSWORD>" -p 1433:1433 --name sql111 --hostname sql1 -d mcr.microsoft.com/mssql/server:2022-latest
@@ -41,6 +42,3 @@ sudo /opt/mssql-tools18/bin/sqlcmd -S 192.168.1.60 -U sa -P '<DATABASE_PASSWORD>
 #sudo /opt/mssql-tools18/bin/sqlcmd -S 192.168.1.60 -U sa -P '<DATABASE_PASSWORD>' -Q "SELECT name FROM sys.databases WHERE name = N'asdd';" -C
 #sudo /opt/mssql-tools18/bin/sqlcmd -S 192.168.1.60 -U sa -P '<DATABASE_PASSWORD>' -d asdd -Q "SELECT name FROM sys.tables;" -C
 #sudo /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "<DATABASE_PASSWORD>" -Q "ALTER DATABASE asdd SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE asdd;" -C
-
-#curl -X POST http://192.168.1.103:5034/api/Account/login -H "Content-Type: application/json" -d '{"email":"admin@gmail.com","password":"123456"}'
-#curl -X POST http://app-lb-647882260.eu-north-1.elb.amazonaws.com:5034/api/Account/login -H "Content-Type: application/json" -d '{"email":"admin@gmail.com","password":"123456"}'
