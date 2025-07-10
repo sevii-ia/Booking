@@ -4,7 +4,8 @@ namespace BookingApp.Interfaces
 {
     public interface IUserService
     {
-        Task SendCodeToEmailAsync(string email);
-        Task<AuthResultDto> VerifyCodeAndRegisterAsync(string email, string code);
+        Task SendVerificationCodeAsync(string email);
+        Task<AuthResultDto> RegisterWithCodeAsync(string email, string code);
+        Task<AuthResultDto> LoginWithCodeAsync(string email, string code);
     }
 }
