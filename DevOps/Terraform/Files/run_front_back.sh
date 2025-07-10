@@ -1,10 +1,14 @@
 #!/bin/bash
+
+# Оновлення системи та встановлення базових інструментів
 sudo apt-get update -y
 sudo apt-get install -y curl unzip software-properties-common
 
+# Встановлення CloudWatch Agent
 sudo wget https://s3.amazonaws.com/amazoncloudwatch-agent/ubuntu/amd64/latest/amazon-cloudwatch-agent.deb
 sudo dpkg -i amazon-cloudwatch-agent.deb
 
+# Налаштування CloudWatch для збору використання памʼяті
 sudo cat <<EOT > /opt/aws/amazon-cloudwatch-agent/bin/config.json
 {
 "metrics": {
@@ -20,15 +24,16 @@ sudo cat <<EOT > /opt/aws/amazon-cloudwatch-agent/bin/config.json
 }
 EOT
 
+# Запуск CloudWatch Agent з локальною конфігурацією
 /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl \
 -a fetch-config -m ec2 -c file:/opt/aws/amazon-cloudwatch-agent/bin/config.json -s
 
+# Встановлення Docker
 sudo apt-get install ca-certificates curl
 sudo install -m 0755 -d /etc/apt/keyrings
 sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
 sudo chmod a+r /etc/apt/keyrings/docker.asc
 
-# Add the repository to Apt sources:
 echo \
   "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu \
   $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}") stable" | \
@@ -40,20 +45,28 @@ sudo systemctl start docker
 sudo systemctl enable docker
 sleep 60
 
+# Зчитування DNS ALB (повинен передаватися через змінну середовища або Terraform)
 ALB_DNS="${aws_lb.app.dns_name}"
 echo "ALB DNS: $ALB_DNS" > /tmp/alb_dns.txt
 
+# Клонування репозиторію з кодом
 git clone https://github.com/Cyber1993/cloud.git
 
+# Замінюємо localhost на ALB DNS у фронтенді
 sudo sed -i 's/localhost/$ALB_DNS/g' cloud/FrontEnd/my-app/src/api/axios.js
+
+# Перенос Dockerfile на потрібне місце
 sudo mv cloud/Dockerfile-front cloud/FrontEnd/my-app/Dockerfile
 
+# Логін у Docker Hub
 sudo docker login -u vsevolod0823 -p "${var.docker_password}"
 
+# Збірка та пуш frontend-образу
 sudo docker build -t frontendtest cloud/FrontEnd/my-app/
 sudo docker tag frontendtest vsevolod0823/booking:frontendtest
 sudo docker push vsevolod0823/booking:frontendtest
 
+# Запуск контейнерів backend та frontend
 sudo docker run -d --restart=on-failure --name backendtest -p 5034:5034 vsevolod0823/booking:backendtest
 sudo docker run -d --restart=on-failure --name frontendtest -p 81:80 vsevolod0823/booking:frontendtest
 
