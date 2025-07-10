@@ -1,0 +1,23 @@
+pipeline {
+    agent any
+    environment {
+        IP = 'localhost'
+        SSH_USER = 'ubuntu'
+    }
+    stages {
+        stage('Run new version FrontEnd') {
+            steps {
+                withCredentials([file(credentialsId: 'aws-pem-file', variable: 'PEM_FILE')]) {
+                    sh '''
+                        chmod 400 $PEM_FILE
+                        ssh -i $PEM_FILE -o StrictHostKeyChecking=no $SSH_USER@$IP "sudo docker stop frontendtest"
+                        ssh -i $PEM_FILE -o StrictHostKeyChecking=no $SSH_USER@$IP "sudo docker rm frontendtest"
+                        ssh -i $PEM_FILE -o StrictHostKeyChecking=no $SSH_USER@$IP "sudo docker rmi frontendtest"
+                        ssh -i $PEM_FILE -o StrictHostKeyChecking=no $SSH_USER@$IP "sudo docker rmi vsevolod0823/booking:frontendtest"
+                        ssh -i $PEM_FILE -o StrictHostKeyChecking=no $SSH_USER@$IP "sudo docker run -d --restart=on-failure --name frontendtest -p 81:80 vsevolod0823/booking:frontendtest"
+                    '''
+                }
+            }
+        }
+    }
+}
