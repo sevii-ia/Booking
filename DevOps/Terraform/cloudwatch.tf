@@ -1,8 +1,10 @@
+# Створюємо групу логів CloudWatch для EC2 додатку з збереженням логів 7 днів
 resource "aws_cloudwatch_log_group" "ec2_log_group" {
   name              = "/ec2/app/logs"
   retention_in_days = 7
 }
 
+# Створюємо фільтр метрик для підрахунку кількості записів з текстом "ERROR"
 resource "aws_cloudwatch_log_metric_filter" "error_count" {
   name           = "ErrorCount"
   log_group_name = aws_cloudwatch_log_group.ec2_log_group.name
@@ -15,6 +17,9 @@ resource "aws_cloudwatch_log_metric_filter" "error_count" {
   }
 }
 
+# Дашборд CloudWatch з двома віджетами:
+# 1. Підрахунок помилок у логах за 5 хвилин
+# 2. Середнє завантаження CPU для EC2 AutoScaling Group за 1 хвилину
 resource "aws_cloudwatch_dashboard" "main" {
   dashboard_name = "EC2AppDashboard"
   dashboard_body = jsonencode({
@@ -55,6 +60,7 @@ resource "aws_cloudwatch_dashboard" "main" {
   })
 }
 
+# Тривога CloudWatch, що спрацьовує, якщо середнє використання пам'яті ASG вище 80% протягом 4 хвилин
 resource "aws_cloudwatch_metric_alarm" "asg_memory_high" {
   alarm_name          = "asg-memory-high"
   comparison_operator = "GreaterThanThreshold"
