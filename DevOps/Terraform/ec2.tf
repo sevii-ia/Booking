@@ -59,8 +59,8 @@ resource "aws_instance" "EC2_Instance_Jenkins" {
     }
 
     provisioner "file" {
-        source      = "Files/install_jenkins.sh"
-        destination = "/tmp/install_jenkins.sh"
+        source      = "Files/install_apps.sh"
+        destination = "/tmp/install_apps.sh"
 
         connection {
             type        = "ssh"
@@ -96,9 +96,9 @@ resource "aws_instance" "EC2_Instance_Jenkins" {
 
     provisioner "remote-exec" {
         inline = [
-            "sudo chmod +x /tmp/install_jenkins.sh",
-            "sudo sed -i 's/\r$//' /tmp/install_jenkins.sh",
-            "sudo sh /tmp/install_jenkins.sh"
+            "sudo chmod +x /tmp/install_apps.sh",
+            "sudo sed -i 's/\r$//' /tmp/install_apps.sh",
+            "sudo sh /tmp/install_apps.sh"
         ]
 
         connection {
