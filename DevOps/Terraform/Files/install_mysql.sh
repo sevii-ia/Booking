@@ -32,9 +32,3 @@ sudo docker run --restart=on-failure -v /opt/mssql:/var/opt/mssql -e "ACCEPT_EUL
 
 sleep 30
 sudo /opt/mssql-tools18/bin/sqlcmd -S 192.168.1.60 -U sa -P 'Qwerty-1' -Q "RESTORE DATABASE [asdd] FROM DISK = N'/var/opt/mssql/asdd_backup.bak' WITH REPLACE" -C
-
-#sudo docker exec -it sql111 bash
-#sudo /opt/mssql-tools18/bin/sqlcmd -S 192.168.1.60 -U sa -P 'Qwerty-1' -Q "BACKUP DATABASE [asdd] TO DISK = N'/var/opt/mssql/asdd_backup.bak' WITH INIT"
-#sudo /opt/mssql-tools18/bin/sqlcmd -S 192.168.1.60 -U sa -P 'Qwerty-1' -Q "SELECT name FROM sys.databases WHERE name = N'asdd';" -C
-#sudo /opt/mssql-tools18/bin/sqlcmd -S 192.168.1.60 -U sa -P 'Qwerty-1' -d asdd -Q "SELECT name FROM sys.tables;" -C
-#sudo /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "Qwerty-1" -Q "ALTER DATABASE asdd SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE asdd;" -C
