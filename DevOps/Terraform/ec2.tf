@@ -59,8 +59,8 @@ resource "aws_instance" "EC2_Instance_Jenkins" {
     }
 
     provisioner "file" {
-        source      = "Files/install_apps.sh"
-        destination = "/tmp/install_apps.sh"
+        source      = "Files/install_jenkins.sh"
+        destination = "/tmp/install_jenkins.sh"
 
         connection {
             type        = "ssh"
@@ -96,9 +96,9 @@ resource "aws_instance" "EC2_Instance_Jenkins" {
 
     provisioner "remote-exec" {
         inline = [
-            "sudo chmod +x /tmp/install_apps.sh",
-            "sudo sed -i 's/\r$//' /tmp/install_apps.sh",
-            "sudo sh /tmp/install_apps.sh"
+            "sudo chmod +x /tmp/install_jenkins.sh",
+            "sudo sed -i 's/\r$//' /tmp/install_jenkins.sh",
+            "sudo sh /tmp/install_jenkins.sh"
         ]
 
         connection {
@@ -133,8 +133,8 @@ resource "aws_instance" "EC2_Instance_MySQL" {
     }
 
     provisioner "file" {
-        source      = "Files/install_docker.sh"
-        destination = "/tmp/install_docker.sh"
+        source      = "Files/install_mysql.sh"
+        destination = "/tmp/install_mysql.sh"
 
         connection {
             type        = "ssh"
@@ -146,9 +146,9 @@ resource "aws_instance" "EC2_Instance_MySQL" {
 
     provisioner "remote-exec" {
         inline = [
-            "sudo chmod +x /tmp/install_docker.sh",
-            "sudo sed -i 's/\r$//' /tmp/install_docker.sh",
-            "sudo sh /tmp/install_docker.sh"
+            "sudo chmod +x /tmp/install_mysql.sh",
+            "sudo sed -i 's/\r$//' /tmp/install_mysql.sh",
+            "sudo sh /tmp/install_mysql.sh"
         ]
 
         connection {
