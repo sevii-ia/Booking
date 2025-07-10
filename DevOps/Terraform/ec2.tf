@@ -43,7 +43,7 @@ resource "aws_instance" "EC2_Instance_Jenkins" {
     }
     availability_zone = "eu-north-1a"
     ami = "ami-09a9858973b288bdd"
-    instance_type = "t3.micro"
+    instance_type = "t3.medium"
     key_name = "Terraform"
     vpc_security_group_ids = [aws_security_group.custom["jenkins"].id]
     subnet_id = aws_subnet.public_1.id

@@ -16,15 +16,6 @@ pipeline {
                 }
             }
         }
-        stage('Create database') {
-            steps {
-                script {
-                    sh 'sudo docker rm sql111 --force'
-                    sh 'sudo docker run -v /opt/mssql:/var/opt/mssql -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=<DATABASE_PASSWORD>" -p 1433:1433 --name sql111 --hostname sql1 -d mcr.microsoft.com/mssql/server:2022-latest'
-                    sh 'sleep 30'
-                }
-            }
-        }
         stage('Build and run BackEnd') {
             steps {
                 script {

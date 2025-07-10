@@ -25,9 +25,6 @@ sudo echo "deb [arch=amd64,arm64,armhf signed-by=/etc/apt/trusted.gpg.d/microsof
 sudo apt-get update
 sudo ACCEPT_EULA=Y apt-get install -y mssql-tools18 unixodbc-dev
 
-#sudo wget -O /tmp/mysql_backup.tar.gz https://aristomebli.com/booking/mysql_backup.tar.gz
-#sudo tar xzf /tmp/mysql_backup.tar.gz -C /
-
 sudo wget -O /opt/mssql/asdd_backup.bak https://my-bucket-vsevolod0823.s3.eu-north-1.amazonaws.com/booking/asdd_backup.bak
 sudo chmod 777 /opt/mssql/asdd_backup.bak
 
