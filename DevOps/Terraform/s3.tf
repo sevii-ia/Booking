@@ -1,11 +1,14 @@
+# Створюємо S3 бакет з унікальним іменем
 resource "aws_s3_bucket" "my_bucket" {
   bucket = "my-bucket-vsevolod0823"
   
   tags = {
     Name = "My Terraform Bucket"
+    Description = "S3 bucket for backups and storage managed by Terraform"
   }
 }
 
+# Налаштовуємо правила публічного доступу до бакету
 resource "aws_s3_bucket_public_access_block" "public_access" {
   bucket                  = aws_s3_bucket.my_bucket.id
   block_public_acls       = false
@@ -14,6 +17,7 @@ resource "aws_s3_bucket_public_access_block" "public_access" {
   restrict_public_buckets = false
 }
 
+# Політика, що дозволяє публічне читання об’єктів бакету
 resource "aws_s3_bucket_policy" "allow_public_read" {
   bucket = aws_s3_bucket.my_bucket.id
 
@@ -33,6 +37,7 @@ resource "aws_s3_bucket_policy" "allow_public_read" {
   depends_on = [aws_s3_bucket_public_access_block.public_access]
 }
 
+# Створюємо порожню папку booking у бакеті для організації файлів
 resource "aws_s3_object" "object_folder" {
   bucket = aws_s3_bucket.my_bucket.id
   key    = "booking/"
@@ -40,9 +45,11 @@ resource "aws_s3_object" "object_folder" {
 
   tags = {
     Name = "Booking"
+    Description = "Empty folder placeholder in S3 bucket"
   }
 }
 
+# Додаємо файл резервної копії Jenkins у папку booking
 resource "aws_s3_object" "jenkins_backup" {
   bucket = aws_s3_bucket.my_bucket.id
   key    = "booking/jenkins_backup.tar.gz"
@@ -50,9 +57,11 @@ resource "aws_s3_object" "jenkins_backup" {
 
   tags = {
     Name = "Jenkins BackUp"
+    Description = "Backup archive of Jenkins data"
   }
 }
 
+# Додаємо файл резервної копії MySQL у папку booking
 resource "aws_s3_object" "mysql_backup" {
   bucket = aws_s3_bucket.my_bucket.id
   key    = "booking/asdd_backup.bak"
@@ -60,5 +69,6 @@ resource "aws_s3_object" "mysql_backup" {
 
   tags = {
     Name = "MySql BackUp"
+    Description = "Backup file for MySQL database"
   }
 }
