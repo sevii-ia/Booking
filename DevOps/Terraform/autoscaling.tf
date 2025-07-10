@@ -1,8 +1,10 @@
+# Створення VPC з CIDR блоком 192.168.1.0/24 для ізольованої мережі додатку
 resource "aws_vpc" "main" {
   cidr_block = "192.168.1.0/24"
   description = "Main VPC for application infrastructure"
 }
 
+# Публічні підмережі у двох зонах доступності з автоматичним призначенням публічних IP
 resource "aws_subnet" "public_1" {
   vpc_id                  = aws_vpc.main.id
   cidr_block              = "192.168.1.0/26"
@@ -27,6 +29,7 @@ resource "aws_subnet" "public_2" {
   }
 }
 
+# Приватні підмережі у двох зонах доступності без публічного IP
 resource "aws_subnet" "private_1" {
   vpc_id            = aws_vpc.main.id
   cidr_block        = "192.168.1.128/26"
@@ -49,6 +52,7 @@ resource "aws_subnet" "private_2" {
   }
 }
 
+# Інтернет-шлюз для надання доступу в інтернет публічним підмережам
 resource "aws_internet_gateway" "gw" {
   vpc_id = aws_vpc.main.id
 
@@ -58,6 +62,7 @@ resource "aws_internet_gateway" "gw" {
   }
 }
 
+# Таблиця маршрутизації для публічних підмереж, яка направляє весь трафік в інтернет через інтернет-шлюз
 resource "aws_route_table" "public" {
   vpc_id = aws_vpc.main.id
 
@@ -72,6 +77,7 @@ resource "aws_route_table" "public" {
   }
 }
 
+# Прив’язка таблиці маршрутизації до публічних підмереж
 resource "aws_route_table_association" "public_1" {
   subnet_id      = aws_subnet.public_1.id
   route_table_id = aws_route_table.public.id
@@ -82,6 +88,7 @@ resource "aws_route_table_association" "public_2" {
   route_table_id = aws_route_table.public.id
 }
 
+# Група безпеки для інстансів з правилами дозволу входячого трафіку на порти 22, 80, 81, 5034 і відкритим виходом
 resource "aws_security_group" "instance_sg" {
   name        = "instance_sg"
   vpc_id      = aws_vpc.main.id
@@ -127,6 +134,7 @@ resource "aws_security_group" "instance_sg" {
   }
 }
 
+# Application Load Balancer, публічний, на публічних підмережах з підключеною групою безпеки
 resource "aws_lb" "app" {
   name               = "app-lb"
   internal           = false
@@ -135,6 +143,7 @@ resource "aws_lb" "app" {
   subnets            = [aws_subnet.public_1.id, aws_subnet.public_2.id]
 }
 
+# Цільова група для фронтенду (порт 81) з перевіркою здоров’я на корені ("/")
 resource "aws_lb_target_group" "app_tg" {
   name     = "app-tg"
   port     = 81
@@ -146,6 +155,7 @@ resource "aws_lb_target_group" "app_tg" {
   }
 }
 
+# Цільова група для бекенду (порт 5034) з перевіркою здоров’я на корені ("/")
 resource "aws_lb_target_group" "backend_tg" {
   name     = "backend-tg"
   port     = 5034
@@ -157,6 +167,7 @@ resource "aws_lb_target_group" "backend_tg" {
   }
 }
 
+# Лістенер для фронтенду (порт 81), що пересилає запити в відповідну цільову групу
 resource "aws_lb_listener" "front_end" {
   load_balancer_arn = aws_lb.app.arn
   port              = "81"
@@ -168,6 +179,7 @@ resource "aws_lb_listener" "front_end" {
   }
 }
 
+# Лістенер для бекенду (порт 5034), що пересилає запити в відповідну цільову групу
 resource "aws_lb_listener" "backend" {
   load_balancer_arn = aws_lb.app.arn
   port              = "5034"
@@ -179,6 +191,7 @@ resource "aws_lb_listener" "backend" {
   }
 }
 
+# Шаблон запуску EC2 інстансів з вказівкою образу, типу, ключа, диска, мережевих налаштувань, та скриптом ініціалізації
 resource "aws_launch_template" "app" {
   name_prefix   = "app-"
   image_id      = "ami-09a9858973b288bdd"
@@ -279,6 +292,7 @@ resource "aws_launch_template" "app" {
   )
 }
 
+# Група автоскейлінгу з мінімум 2 інстансами і максимум 3, що підтримує 1 інстанс при виході з ладу
 resource "aws_autoscaling_group" "app" {
   vpc_zone_identifier = [aws_subnet.public_1.id, aws_subnet.public_2.id]
   desired_capacity    = 1
