@@ -1,10 +1,24 @@
 pipeline {
     agent any
     environment {
-        IP = 'localhost'
         SSH_USER = 'ubuntu'
     }
     stages {
+        stage('Get Private IP') {
+            steps {
+                script {
+                    env.IP = sh(
+                        script: '''
+                            aws ec2 describe-instances \
+                              --filters "Name=tag:Name,Values=app" \
+                              --query "Reservations[*].Instances[*].PrivateIpAddress" \
+                              --output text
+                        ''',
+                        returnStdout: true
+                    ).trim()
+                }
+            }
+        }
         stage('Run new version FrontEnd') {
             steps {
                 withCredentials([file(credentialsId: 'aws-pem-file', variable: 'PEM_FILE')]) {
