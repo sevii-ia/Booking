@@ -23,16 +23,18 @@
 
 ```
 Terraform/
-│── Terraform.pem             # Приватний ключ для доступу до AWS EC2 інстансу
-│── Files/install.sh          # Скрипт для встановлення Terraform на Linux сервери
-│── Files/install_apps.sh     # Скрипт для встановлення Apache2, Docker, Jenkins та іншого ПЗ
-│── variable.tf               # Файл змінних Terraform
-│── provider.tf               # Основний файл конфігурації Terraform
-│── ec2.tf                    # Основний файл конфігурації EC2
-│── s3.tf                     # Основний файл конфігурації S3
-│── iam.tf                    # Основний файл конфігурації IAM
-│── cloudwatch.tf             # Основний файл конфігурації CloudWatch
-│── autoscaling.tf            # Основний файл конфігурації Auto Scaling Group та Load Balancer
+│── Terraform.pem                 # Приватний ключ для доступу до AWS
+│── Files/install_apps.sh         # Скрипт для встановлення Apache2, Openjdk, AWS CLI, AWS CloudWatch Agent, Docker та Jenkins
+│── Files/install_mysql.sh        # Скрипт для встановлення та запуску Microsoft SQL Server 2022 у Docker
+│── Files/install_terraform.sh    # Скрипт для встановлення Terraform на Linux сервер
+│── Files/run_front_back.sh       # Скрипт для розгортання бекенду-контейнера та оновлення і запуск фронтенд-контейнера в Docker
+│── variable.tf                   # Файл змінних Terraform
+│── provider.tf                   # Основний файл конфігурації Terraform
+│── ec2.tf                        # Основний файл конфігурації EC2
+│── s3.tf                         # Основний файл конфігурації S3
+│── iam.tf                        # Основний файл конфігурації IAM
+│── cloudwatch.tf                 # Основний файл конфігурації CloudWatch
+│── autoscaling.tf                # Основний файл конфігурації Auto Scaling Group та Load Balancer
 ```
 
 ## Встановлення Terraform
