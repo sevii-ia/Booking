@@ -1,3 +1,6 @@
+# Створення двох Security Groups:
+# - Для Jenkins (з портами 22, 8080)
+# - Для MySQL (з портами 22, 1433)
 resource "aws_security_group" "custom" {
   for_each = {
     jenkins = "Jenkins SG"
@@ -7,7 +10,7 @@ resource "aws_security_group" "custom" {
   description = "Custom security group for ${each.key}"
   vpc_id      = aws_vpc.main.id
 
-  // Дозволи для Jenkins
+  # Вхідні правила для Jenkins
   dynamic "ingress" {
     for_each = each.key == "jenkins" ? [22, 8080] : []
     content {
@@ -15,10 +18,11 @@ resource "aws_security_group" "custom" {
       to_port     = ingress.value
       protocol    = "tcp"
       cidr_blocks = ["0.0.0.0/0"]
+      description = "Allow ${ingress.value} TCP traffic for Jenkins"
     }
   }
 
-  // Дозволи для MySQL
+  # Вхідні правила для MySQL
   dynamic "ingress" {
     for_each = each.key == "mysql" ? [22, 1433] : []
     content {
@@ -26,17 +30,21 @@ resource "aws_security_group" "custom" {
       to_port     = ingress.value
       protocol    = "tcp"
       cidr_blocks = ["0.0.0.0/0"]
+      description = "Allow ${ingress.value} TCP traffic for MySQL"
     }
   }
 
+  # Вихідні правила — дозволити весь трафік
   egress {
     from_port   = 0
     to_port     = 0
     protocol    = "-1"
     cidr_blocks = ["0.0.0.0/0"]
+    description = "Allow all outbound traffic"
   }
 }
 
+# EC2 інстанс для Jenkins
 resource "aws_instance" "EC2_Instance_Jenkins" {
     tags = {
       Name = "Jenkins"
@@ -49,15 +57,18 @@ resource "aws_instance" "EC2_Instance_Jenkins" {
     subnet_id = aws_subnet.public_1.id
     iam_instance_profile = aws_iam_instance_profile.ec2_cloudwatch_profile.name
 
+    # Залежність — інстанс створюється після SG
     depends_on = [
       aws_security_group.custom
     ]
 
+    # Основний диск
     root_block_device {
         volume_size = 15
         volume_type = "gp3"
     }
 
+    # Завантаження скриптів та SSH ключів
     provisioner "file" {
         source      = "Files/install_apps.sh"
         destination = "/tmp/install_apps.sh"
@@ -94,6 +105,7 @@ resource "aws_instance" "EC2_Instance_Jenkins" {
         }
     }
 
+    # Запуск скрипта встановлення Jenkins і додатків
     provisioner "remote-exec" {
         inline = [
             "sudo chmod +x /tmp/install_apps.sh",
@@ -110,6 +122,7 @@ resource "aws_instance" "EC2_Instance_Jenkins" {
     }
 }
 
+# EC2 інстанс для MySQL
 resource "aws_instance" "EC2_Instance_MySQL" {
     tags = {
       Name = "MySQL"
@@ -123,15 +136,18 @@ resource "aws_instance" "EC2_Instance_MySQL" {
     private_ip = "192.168.1.60"
     iam_instance_profile = aws_iam_instance_profile.ec2_cloudwatch_profile.name
 
+    # Залежність — інстанс створюється після SG
     depends_on = [
       aws_security_group.custom
     ]
 
+    # Основний диск
     root_block_device {
         volume_size = 15
         volume_type = "gp3"
     }
 
+    # Завантаження скрипта встановлення MySQL
     provisioner "file" {
         source      = "Files/install_mysql.sh"
         destination = "/tmp/install_mysql.sh"
@@ -144,6 +160,7 @@ resource "aws_instance" "EC2_Instance_MySQL" {
         }
     }
 
+    # Запуск скрипта встановлення MySQL
     provisioner "remote-exec" {
         inline = [
             "sudo chmod +x /tmp/install_mysql.sh",
