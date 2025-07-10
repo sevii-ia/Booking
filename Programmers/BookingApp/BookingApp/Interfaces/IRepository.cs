@@ -24,5 +24,7 @@ namespace BookingApp.Interfaces
             Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>>? orderBy = null,
             string? includeProperties = null
         );
+        Task<List<TEntity>> FindAsync(Expression<Func<TEntity, bool>> predicate);
+        Task UpdateAsync(TEntity entityToUpdate);
     }
 }

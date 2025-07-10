@@ -22,6 +22,7 @@ namespace BookingApp.Services
         public async Task<string> CreateAndSaveRefreshTokenAsync(ApplicationUser user)
         {
             var token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+
             var refresh = new RefreshToken
             {
                 Token = token,
@@ -46,7 +47,7 @@ namespace BookingApp.Services
             {
                 AccessToken = accessToken,
                 RefreshToken = refreshToken,
-                ExpiresAt = DateTime.UtcNow.AddMinutes(15)
+                ExpiresAt = DateTime.UtcNow.AddDays(15)
             };
         }
 
@@ -60,7 +61,7 @@ namespace BookingApp.Services
                 Subject = new ClaimsIdentity(new[]
                 {
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-                new Claim(JwtRegisteredClaimNames.Email, user.Email)
+                new Claim(JwtRegisteredClaimNames.Email, user.Email ?? "")
             }),
                 Expires = DateTime.UtcNow.AddMinutes(15),
                 SigningCredentials = new SigningCredentials(
@@ -72,6 +73,35 @@ namespace BookingApp.Services
 
             var token = tokenHandler.CreateToken(tokenDescriptor);
             return tokenHandler.WriteToken(token);
+        }
+        public async Task<AuthResultDto> RefreshTokensAsync(string refreshToken)
+        {
+            var tokens = await refreshRepo.FindAsync(r =>
+                r.Token == refreshToken &&
+                r.IsActive &&
+                r.ExpiresAt > DateTime.UtcNow);
+
+            var oldToken = tokens.FirstOrDefault();
+
+            if (oldToken == null)
+                throw new SecurityTokenException("Невалідний або протермінований refresh токен");
+
+            oldToken.IsActive = false;
+            oldToken.RevokedAt = DateTime.UtcNow;
+            await refreshRepo.UpdateAsync(oldToken);
+            await refreshRepo.SaveAsync();
+
+            var user = oldToken.User;
+
+            var newAccessToken = GenerateJwtToken(user);
+            var newRefreshToken = await CreateAndSaveRefreshTokenAsync(user);
+
+            return new AuthResultDto
+            {
+                AccessToken = newAccessToken,
+                RefreshToken = newRefreshToken,
+                ExpiresAt = DateTime.UtcNow.AddMinutes(15)
+            };
         }
     }
 }
