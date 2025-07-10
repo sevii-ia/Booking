@@ -7,6 +7,7 @@ using BookingApp.Models.Entities;
 using BookingApp.Services;
 using BookingApp.Interfaces;
 using SmartGreenhouse.Repositories;
+using BookingApp.Settings;
 
 namespace BookingApp
 {
@@ -25,14 +26,22 @@ namespace BookingApp
             builder.Services.AddSwaggerGen();
 
             // services
-            builder.Services.AddScoped<IEmailCodeService, EmailCodeService>();
             builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
+            builder.Services.AddScoped<IEmailService, EmailService>();
+            builder.Services.AddScoped<IUserService, AuthService>();
+            builder.Services.AddMemoryCache();
+
+
 
             builder.Services.AddValidatorsFromAssemblyContaining<RegisterUserDtoValidator>();
 
             builder.Services.AddIdentity<ApplicationUser, IdentityRole<int>>()
                 .AddEntityFrameworkStores<AppDbContext>()
                 .AddDefaultTokenProviders();
+
+            // Settings
+            builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("SmtpSettings"));
+
 
             var app = builder.Build();
             
