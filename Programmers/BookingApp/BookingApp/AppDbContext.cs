@@ -23,7 +23,6 @@ namespace BookingApp
         public DbSet<RefreshToken> RefreshTokens { get; set; }
         public DbSet<Region> Regions { get; set; }
         public DbSet<Review> Reviews { get; set; }
-        public DbSet<EmailConfirmationCode> EmailConfirmationCodes { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
