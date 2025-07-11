@@ -5,7 +5,7 @@ pipeline {
             steps {
                 script {
                     sh 'sudo rm -rf Booking'
-                    sh 'git clone https://github.com/sevii-ia/Booking.git'
+                    sh 'git clone git@github.com:sevii-ia/Booking.git'
                 }
             }
         }

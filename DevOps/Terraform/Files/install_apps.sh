@@ -1,9 +1,10 @@
 #!/bin/bash
 
-# Оновлення списку пакетів та встановлення базових необхідних пакетів: Apache2, Fontconfig, Java JRE 21
+# Оновлення списку пакетів та встановлення базових необхідних пакетів: Apache2, Fontconfig, Java JRE 21, Unzip
 sudo apt update
 sudo apt install -y apache2
 sudo apt install -y fontconfig openjdk-21-jre
+sudo apt install -y unzip
 
 # Завантаження та встановлення AWS CLI
 curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
@@ -11,12 +12,9 @@ unzip awscliv2.zip
 sudo ./aws/install
 
 # Завантаження змінних середовища з .env
-if [ -f .env ]; then
-  export $(grep -v '^#' .env | xargs)
-else
-  echo ".env файл не знайдено"
-  exit 1
-fi
+set -a
+. /tmp/.env
+set +a
 
 # Встановлення CloudWatch Agent
 sudo wget https://s3.amazonaws.com/amazoncloudwatch-agent/ubuntu/amd64/latest/amazon-cloudwatch-agent.deb
@@ -129,6 +127,7 @@ sudo chmod 644 /var/lib/jenkins/.ssh/id_ed25519.pub
 
 # Додавання github.com до відомих хостів Jenkins (щоб уникнути запитів підтвердження)
 sudo -u jenkins ssh-keyscan -t ed25519 github.com >> /var/lib/jenkins/.ssh/known_hosts
+sudo ssh-keyscan github.com >> ~/.ssh/known_hosts
 
 # Додавання до sudoers файлу права для користувача jenkins виконувати команди без пароля
 sudo bash -c 'echo "jenkins ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers'

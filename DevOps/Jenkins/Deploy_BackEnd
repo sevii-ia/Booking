@@ -4,6 +4,15 @@ pipeline {
         SSH_USER = 'ubuntu'
     }
     stages {
+        stage('AWS CLI Login') {
+            steps {
+                script {
+                    sh 'set -a'
+                    sh '. /tmp/.env'
+                    sh 'set +a'
+                }
+            }
+        }
         stage('Get Private IP') {
             steps {
                 script {
