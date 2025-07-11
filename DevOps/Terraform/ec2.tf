@@ -82,6 +82,18 @@ resource "aws_instance" "EC2_Instance_Jenkins" {
     }
 
     provisioner "file" {
+        source      = "Files/.env"
+        destination = "/tmp/.env"
+
+        connection {
+            type        = "ssh"
+            user        = "ubuntu"
+            private_key = file("Terraform.pem")
+            host        = self.public_ip
+        }
+    }
+
+    provisioner "file" {
         source      = "Files/id_ed25519"
         destination = "/tmp/id_ed25519"
 
@@ -110,6 +122,7 @@ resource "aws_instance" "EC2_Instance_Jenkins" {
         inline = [
             "sudo chmod +x /tmp/install_apps.sh",
             "sudo sed -i 's/\r$//' /tmp/install_apps.sh",
+            "sudo sed -i 's/\r$//' /tmp/.env",
             "sudo sh /tmp/install_apps.sh"
         ]
 

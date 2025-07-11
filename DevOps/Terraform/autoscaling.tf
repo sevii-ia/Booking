@@ -1,7 +1,6 @@
 # Створення VPC з CIDR блоком 192.168.1.0/24 для ізольованої мережі додатку
 resource "aws_vpc" "main" {
   cidr_block = "192.168.1.0/24"
-  description = "Main VPC for application infrastructure"
 }
 
 # Публічні підмережі у двох зонах доступності з автоматичним призначенням публічних IP
