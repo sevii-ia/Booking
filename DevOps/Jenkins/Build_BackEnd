@@ -3,9 +3,11 @@ pipeline {
     stages {
         stage('git clone') {
             steps {
-                script {
-                    sh 'sudo rm -rf Booking'
-                    sh 'git clone git@github.com:sevii-ia/Booking.git'
+                sshagent(credentials: ['837dc70c-fa63-4257-8ddb-a535f4209374']) {
+                sh '''
+                    rm -rf Booking
+                    git clone git@github.com:sevii-ia/Booking.git
+                '''
                 }
             }
         }
