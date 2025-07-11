@@ -26,7 +26,6 @@ pipeline {
                         chmod 400 $PEM_FILE
                         ssh -i $PEM_FILE -o StrictHostKeyChecking=no $SSH_USER@$IP "sudo docker stop backendtest"
                         ssh -i $PEM_FILE -o StrictHostKeyChecking=no $SSH_USER@$IP "sudo docker rm backendtest"
-                        ssh -i $PEM_FILE -o StrictHostKeyChecking=no $SSH_USER@$IP "sudo docker rmi backendtest"
                         ssh -i $PEM_FILE -o StrictHostKeyChecking=no $SSH_USER@$IP "sudo docker rmi vsevolod0823/booking:backendtest"
                         ssh -i $PEM_FILE -o StrictHostKeyChecking=no $SSH_USER@$IP "sudo docker run -d --restart=on-failure --name backendtest -p 5034:5034 vsevolod0823/booking:backendtest"
                     '''
