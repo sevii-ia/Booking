@@ -21,8 +21,8 @@ pipeline {
         stage('Build and run BackEnd') {
             steps {
                 script {
-                    sh 'sudo docker rmi backendtest'
-                    sh 'sudo docker rmi vsevolod0823/booking:backendtest'
+                    sh 'sudo docker rmi backendtest || true'
+                    sh 'sudo docker rmi vsevolod0823/booking:backendtest || true'
                     sh 'sudo docker build -t backendtest ./Booking/DevOps/Test/BackEnd/Amazon-clone/'
                 }
             }
