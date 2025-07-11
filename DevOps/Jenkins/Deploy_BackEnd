@@ -7,9 +7,9 @@ pipeline {
         stage('AWS CLI Login') {
             steps {
                 script {
-                    sh 'set -a'
+                    sh 'sudo set -a'
                     sh '. /tmp/.env'
-                    sh 'set +a'
+                    sh 'sudo set +a'
                 }
             }
         }
@@ -18,10 +18,7 @@ pipeline {
                 script {
                     env.IP = sh(
                         script: '''
-                            aws ec2 describe-instances \
-                              --filters "Name=tag:Name,Values=app" \
-                              --query "Reservations[*].Instances[*].PrivateIpAddress" \
-                              --output text
+                            aws ec2 describe-instances --filters Name=tag:Name,Values=app --query Reservations[*].Instances[*].PrivateIpAddress --output text
                         ''',
                         returnStdout: true
                     ).trim()
