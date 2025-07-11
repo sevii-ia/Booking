@@ -7,9 +7,9 @@ pipeline {
         stage('AWS CLI Login') {
             steps {
                 script {
-                    sh 'sudo set -a'
+                    sh 'set -a'
                     sh '. /tmp/.env'
-                    sh 'sudo set +a'
+                    sh 'set +a'
                 }
             }
         }
