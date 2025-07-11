@@ -4,20 +4,14 @@ pipeline {
         SSH_USER = 'ubuntu'
     }
     stages {
-        stage('AWS CLI Login') {
-            steps {
-                script {
-                    sh 'set -a'
-                    sh '. /tmp/.env'
-                    sh 'set +a'
-                }
-            }
-        }
         stage('Get Private IP') {
             steps {
                 script {
                     env.IP = sh(
                         script: '''
+                            set -a
+                            . /tmp/.env
+                            set +a
                             aws ec2 describe-instances --filters Name=tag:Name,Values=app --query Reservations[*].Instances[*].PrivateIpAddress --output text
                         ''',
                         returnStdout: true
