@@ -21,8 +21,8 @@ pipeline {
         stage('Build and run FrontEnd') {
             steps {
                 script {
-                    sh 'sudo docker rmi frontendtest'
-                    sh 'sudo docker rmi vsevolod0823/booking:frontendtest'
+                    sh 'sudo docker rmi frontendtest || true'
+                    sh 'sudo docker rmi vsevolod0823/booking:frontendtest || true'
                     sh 'sudo docker build -t frontendtest ./Booking/DevOps/Test/FrontEnd/my-app/'
                 }
             }
