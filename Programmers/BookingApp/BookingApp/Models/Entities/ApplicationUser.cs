@@ -6,10 +6,14 @@ namespace BookingApp.Models.Entities
 {
     public class ApplicationUser: IdentityUser<int>
     {
-        public string FullName { get; set; } = string.Empty;
+        public string FirstName { get; set; } = string.Empty;
+        public string LastName { get; set; } = string.Empty;
+        public DateTime Birthday { get; set; } 
         public bool IsBlocked { get; set; } = false;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-        public string UserPhotoUrl { get; set; }
+        public string? UserPhotoUrl { get; set; }
+        public string Citizenship { get; set; } = string.Empty;
+        public string Sex { get; set; } = string.Empty;
 
         public ICollection<Listing> Listings { get; set; } = new List<Listing>();
         public ICollection<Booking> Bookings { get; set; } = new List<Booking>();
