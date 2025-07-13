@@ -172,7 +172,6 @@ namespace BookingApp.Migrations
                         .HasColumnType("nvarchar(256)");
 
                     b.Property<string>("UserPhotoUrl")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
