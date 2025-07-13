@@ -121,6 +121,16 @@ namespace SmartGreenhouse.Repositories
 
             return await query.ToListAsync();
         }
+        public async Task UpdateAsync(TEntity entityToUpdate)
+        {
+            dbSet.Attach(entityToUpdate);
+            context.Entry(entityToUpdate).State = EntityState.Modified;
+            await context.SaveChangesAsync();
+        }
+        public async Task<List<TEntity>> FindAsync(Expression<Func<TEntity, bool>> predicate)
+        {
+            return await dbSet.Where(predicate).ToListAsync();
+        }
 
 
     }
