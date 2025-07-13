@@ -4,9 +4,9 @@ using BookingApp.Interfaces;
 
 namespace BookingApp.Controllers;
 
-[ApiController]
-[Route("api/[controller]")]
-public class AuthController : ControllerBase
+//[ApiController]
+//[Route("api/[controller]")]
+public class AuthController : Controller
 {
     private readonly IUserService _userService;
     private readonly IEmailService _emailService;
@@ -16,35 +16,66 @@ public class AuthController : ControllerBase
         _userService = userService;
         _emailService = emailService;
     }
-    [HttpPost("register")]
-    public IActionResult Register([FromBody] RegisterUserDto dto)
+    [HttpGet]
+    public IActionResult Register()
     {
-        if (!ModelState.IsValid)
-            return BadRequest(ModelState);
-
-        return Ok("Реєстрація успішна");
+        return View();
     }
 
-    [HttpPost("login")]
-    public IActionResult Login([FromBody] LoginUserDto dto)
+    [HttpPost]
+    public async Task<IActionResult> Register(RegisterUserDto dto)
     {
         if (!ModelState.IsValid)
-            return BadRequest(ModelState);
+            return View(dto);
 
-        return Ok("Вхід виконано");
+        try
+        {
+            var tokens = await _userService.RegisterAsync(dto);
+            return RedirectToAction("Index", "Home");
+        }
+        catch (Exception ex)
+        {
+            ModelState.AddModelError("", ex.Message);
+            return View(dto);
+        }
+    }
+
+
+    [HttpGet]
+    public IActionResult Login()
+    {
+        return View();
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Login(LoginUserDto dto)
+    {
+        if (!ModelState.IsValid)
+            return View(dto);
+
+        try
+        {
+            var tokens = await _userService.LoginAsync(dto);
+            return RedirectToAction("Index", "Home");
+        }
+        catch (Exception ex)
+        {
+            ModelState.AddModelError("", ex.Message);
+            return View(dto);
+        }
     }
 
     //--------------------------------------------------------
     // Запит на відправлення коду
-    [HttpGet]
-    public async Task<IActionResult> TestSendCode(string email)
-    {
-        if (string.IsNullOrEmpty(email))
-            return Content("ввести пошту: ?email=test@example.com");
+    //[HttpGet]
+    //public async Task<IActionResult> TestSendCode(string email)
+    //{
+    //    if (string.IsNullOrEmpty(email))
+    //        return Content("ввести пошту: ?email=test@example.com");
 
-        await _userService.SendVerificationCodeAsync(email);
-        return Content($"Код підтвердження надіслано на {email}");
-    }
+    //    await _userService.SendVerificationCodeAsync(email);
+    //    return Content($"Код підтвердження надіслано на {email}");
+    //}
 
 
 }

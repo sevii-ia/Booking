@@ -11,7 +11,7 @@ namespace BookingApp.Models.Entities
         public DateTime Birthday { get; set; } 
         public bool IsBlocked { get; set; } = false;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-        public string UserPhotoUrl { get; set; }
+        public string? UserPhotoUrl { get; set; }
         public string Citizenship { get; set; } = string.Empty;
         public string Sex { get; set; } = string.Empty;
 
