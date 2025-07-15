@@ -54,16 +54,37 @@ namespace BookingApp.Services
         }
 
 
-        public async Task SendVerificationCodeAsync(string email)
+        public async Task SendPasswordResetCodeAsync(string email)
         {
-            var code = await _emailService.GenerateCodeAsync(email);
+            var user = await _userManager.FindByEmailAsync(email);
+            if (user == null)
+                throw new Exception("Користувача з такою поштою не знайдено.");
 
-            var subject = "Код підтвердження для Mandroo";
-            var body = $"Ваш код підтвердження: <b>{code}</b>. Діє 10 хвилин.";
+            var code = await _emailService.GenerateCodeAsync(email);
+            var subject = "Код для підтвердження особи";
+            var body = $"Ваш код: <b>{code}</b>. Діє 10 хвилин.";
 
             await _emailService.SendEmailAsync(new[] { email }, subject, body, isHtml: true);
         }
+        public async Task<bool> ValidatePasswordResetCodeAsync(string email, string code)
+        {
+            return await _emailService.ValidateCodeAsync(email, code);
+        }
+        public async Task ResetPasswordAsync(ResetPasswordDto dto)
+        {
+            var user = await _userManager.FindByEmailAsync(dto.Email);
+            if (user == null)
+                throw new Exception("Користувача не знайдено.");
 
-        
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+            var result = await _userManager.ResetPasswordAsync(user, token, dto.Password);
+
+            if (!result.Succeeded)
+                throw new Exception(string.Join("; ", result.Errors.Select(e => e.Description)));
+        }
+
+
+
+
     }
 }   
