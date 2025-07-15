@@ -65,17 +65,12 @@ public class AuthController : Controller
         }
     }
 
-    //--------------------------------------------------------
-    // Запит на відправлення коду
-    //[HttpGet]
-    //public async Task<IActionResult> TestSendCode(string email)
-    //{
-    //    if (string.IsNullOrEmpty(email))
-    //        return Content("ввести пошту: ?email=test@example.com");
+    [HttpGet]
+    public IActionResult ForgotPassword()
+    {
+        return View();
+    }
 
-    //    await _userService.SendVerificationCodeAsync(email);
-    //    return Content($"Код підтвердження надіслано на {email}");
-    //}
 
 
 }
