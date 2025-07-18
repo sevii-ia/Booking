@@ -70,7 +70,24 @@ public class AuthController : Controller
     {
         return View();
     }
+    [HttpPost]
+    public async Task<IActionResult> SendResetCode(string email)
+    {
+        if (string.IsNullOrEmpty(email))
+        {
+            ModelState.AddModelError(nameof(email), "Введіть email");
+            return View("ForgotPassword");
+        }
 
-
-
+        try
+        {
+            await _userService.SendPasswordResetCodeAsync(email);
+            return RedirectToAction("ConfirmResetCode", new { email });//потім зроблю цю сторінку, поки не готова
+        }
+        catch (Exception ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            return View("ForgotPassword");
+        }
+    }
 }
