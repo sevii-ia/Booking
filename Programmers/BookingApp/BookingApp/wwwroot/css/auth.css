@@ -18,19 +18,28 @@
 
 .image-section {
     flex: 1;
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    background-color: #46818F;
+    position: relative;
     overflow: hidden;
+    background-color: #46818F;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
-.image-section img {
-    max-height: 100%;
-    height: auto;
-    width: auto;
-    object-fit: contain;
+.image-wrapper {
+    width: 100%;
+    height: 100%;
+    position: relative;
 }
+
+.image-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center center;
+    display: block;
+}
+
 
 .form-box {
     width: 539px;
@@ -44,19 +53,24 @@
     gap: 10px;
     box-sizing: border-box;
 }
+/*ForgotPassword*/
 
 .title {
     font-weight: 700;
     font-size: 32px;
     text-align: center;
     margin: 0;
+    margin-bottom:30px;
 }
 
 .subtitle {
-    font-weight: 400;
-    font-size: 16px;
+    font-family: Inter;
+    font-weight: 500;
+    font-style: normal;
+    font-size: 18px;
+    line-height: 100%;
+    letter-spacing: 0px;
     text-align: center;
-    margin: 0;
 }
 
 form {
@@ -64,12 +78,20 @@ form {
     flex-direction: column;
     gap: 10px;
 }
-
+.form-label {
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
+    font-style: normal;
+    font-size: 14px;
+    line-height: 100%;
+    letter-spacing: 0;
+}
 input[type="email"] {
     font-size: 14px;
     padding: 12px;
     border: 1px solid #ccc;
     border-radius: 8px;
+    margin-bottom:24px;
 }
 
 button[type="submit"] {
@@ -77,45 +99,50 @@ button[type="submit"] {
     color: white;
     border: none;
     padding: 12px;
-    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500; 
+    font-style: normal; 
+    font-size: 14px;
+    line-height: 22px;
+    letter-spacing: 0;
+    text-align: center;
     border-radius: 8px;
     cursor: pointer;
     transition: background-color 0.3s ease;
 }
 
+
 button[type="submit"]:hover {
     background-color: #0794a5;
 }
 
-.back-link {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    margin-top: 10px;
-    color: #007180;
-    text-decoration: none;
-    gap: 5px;
-}
 
 .back-link {
     display: inline-flex;
+    font-weight: 400;
     align-items: center;
+    justify-content: flex-start;
     font-size: 14px;
     margin-top: 10px;
     color: #007180;
     text-decoration: none;
+    font-family: 'Roboto', sans-serif;
     gap: 8px;
+    align-self: flex-start;
 }
 
 .back-link::before {
     content: "";
     display: inline-block;
-    width: 20px;
-    height: 20px;
+    width: 39px;
+    height: 39px;
     background-image: url('/images/ui/icons/left-circle.svg');
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
 }
 
+.back-wrapper {
+    width: 100%;
+    text-align: left;
+}
