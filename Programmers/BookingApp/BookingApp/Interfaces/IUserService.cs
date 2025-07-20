@@ -7,5 +7,6 @@ namespace BookingApp.Interfaces
         Task SendPasswordResetCodeAsync(string email);
         Task<AuthResultDto> RegisterAsync(RegisterUserDto dto);
         Task<AuthResultDto> LoginAsync(LoginUserDto dto);
+        Task<bool> ValidatePasswordResetCodeAsync(string email, string code);
     }
 }

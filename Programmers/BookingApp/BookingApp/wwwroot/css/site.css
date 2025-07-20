@@ -20,7 +20,17 @@ html {
 body {
   margin-bottom: 60px;
 }
-.text-danger{
-    color:red;
-    font-size:12px;
+.text-danger {
+    color: red;
+    font-size: 12px;
+    font-family: 'Roboto', sans-serif;
+}
+.no-list-style ul {
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
+}
+
+.no-list-style li {
+    margin-left: 0;
 }
