@@ -31,7 +31,14 @@
             <input type="text" name="CodeDigits" maxlength="1" class="code-input" required />
         }
     </div>
-    @Html.ValidationSummary(false, "", new { @class = "text-danger no-list-style text-center" })
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="validation-wrapper text-danger text-center no-list-style">
+            @Html.ValidationSummary(false, "", new { @class = "" })
+        </div>
+    }
+
+
     @if (TempData["Info"] != null)
     {
         <div class="alert alert-success">@TempData["Info"]</div>

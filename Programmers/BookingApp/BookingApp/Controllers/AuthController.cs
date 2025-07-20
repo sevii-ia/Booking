@@ -1,6 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using BookingApp.Models.Dtos;
 using BookingApp.Interfaces;
+using BookingApp.Services;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication;
 
 namespace BookingApp.Controllers;
 
@@ -106,9 +109,10 @@ public class AuthController : Controller
     public async Task<IActionResult> UserConfirmation(VerifyResetCodeDto dto)
     {
         dto.Code = string.Concat(Request.Form["CodeDigits"]);
+        ModelState.Remove(nameof(dto.Code));
+        TryValidateModel(dto);
         if (!ModelState.IsValid)
             return View(dto);
-
 
         var isValid = await _userService.ValidatePasswordResetCodeAsync(dto.Email, dto.Code);
 
@@ -140,6 +144,41 @@ public class AuthController : Controller
             TempData["Error"] = ex.Message;
             return RedirectToAction("ForgotPassword");
         }
+    }
+    [HttpGet]
+    public IActionResult ResetPassword()
+    {
+        var email =  TempData["ResetEmail"] as string;
+        if (string.IsNullOrEmpty(email))
+            return RedirectToAction("ForgotPassword");
+
+        var model = new ResetPasswordDto { Email = email };
+        return View(model);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> ResetPassword(ResetPasswordDto dto)
+    {
+        if (!ModelState.IsValid)
+            return View(dto);
+
+        try
+        {
+            await _userService.ResetPasswordAsync(dto);
+            TempData["ResetEmail"] = dto.Email;
+            TempData["ResetPassword"] = dto.Password;
+            return RedirectToAction("LoginAfterResetPsw");
+        }
+        catch (Exception ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            return View(dto);
+        }
+    }
+    [HttpGet]
+    public async Task<IActionResult> LoginAfterResetPsw()
+    {
+        return View();
     }
 
 
