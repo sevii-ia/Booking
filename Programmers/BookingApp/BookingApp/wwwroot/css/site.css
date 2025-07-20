@@ -33,4 +33,32 @@ body {
 
 .no-list-style li {
     margin-left: 0;
+    display: block; 
+    margin-bottom: 4px;
+}
+.validation-wrapper {
+    display: inline-block;
+    text-align: center;
+}
+
+.validation-wrapper img.error-icon {
+    width: 16px;
+    height: 16px;
+    vertical-align: middle;
+    margin-right: 4px;
+}
+.error-line {
+    display: flex;
+    /*align-items: center;*/
+    gap: 6px;
+    margin-top: 6px;
+    font-size: 12px;
+    color: #d93025;
+    font-family: 'Roboto', sans-serif;
+    /*justify-content: center;*/
+}
+
+.error-icon {
+    width: 16px;
+    height: 16px;
 }

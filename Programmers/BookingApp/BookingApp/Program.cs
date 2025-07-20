@@ -65,11 +65,19 @@ namespace BookingApp
             builder.Services.AddMemoryCache();
             builder.Services.AddValidatorsFromAssemblyContaining<RegisterUserDtoValidator>();
 
+            //fluent validation
+            builder.Services.AddControllersWithViews()
+                .AddFluentValidation(fv =>
+                {
+                    fv.RegisterValidatorsFromAssemblyContaining<ResetPasswordDtoValidator>();
+                    fv.DisableDataAnnotationsValidation = true;
+                });
 
 
 
             builder.Services.AddIdentity<ApplicationUser, IdentityRole<int>>()
                 .AddEntityFrameworkStores<AppDbContext>()
+                   .AddErrorDescriber<Services.IdentityErrorDescriber>()
                 .AddDefaultTokenProviders();
 
             // Settings
