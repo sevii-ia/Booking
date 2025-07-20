@@ -82,7 +82,7 @@ public class AuthController : Controller
         try
         {
             await _userService.SendPasswordResetCodeAsync(email);
-            return RedirectToAction("ConfirmResetCode", new { email });//потім зроблю цю сторінку, поки не готова
+            return RedirectToAction("UserConfirmation", new { email });
         }
         catch (Exception ex)
         {
@@ -90,4 +90,58 @@ public class AuthController : Controller
             return View("ForgotPassword");
         }
     }
+    [HttpGet]
+    public IActionResult UserConfirmation(string email)
+    {
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            TempData["Error"] = "Email не передано.";
+            return RedirectToAction("ForgotPassword");
+        }
+
+        return View(new VerifyResetCodeDto { Email = email });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> UserConfirmation(VerifyResetCodeDto dto)
+    {
+        dto.Code = string.Concat(Request.Form["CodeDigits"]);
+        if (!ModelState.IsValid)
+            return View(dto);
+
+
+        var isValid = await _userService.ValidatePasswordResetCodeAsync(dto.Email, dto.Code);
+
+        if (!isValid)
+        {
+            ModelState.AddModelError(string.Empty, "Неправильний код підтвердження.");
+            return View(dto);
+        }
+
+        TempData["ResetEmail"] = dto.Email;
+        return RedirectToAction("ResetPassword");
+    }
+    [HttpGet]
+    public async Task<IActionResult> ResendCode(string email)
+    {
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            return BadRequest("Email не вказано");
+        }
+
+        try
+        {
+            await _userService.SendPasswordResetCodeAsync(email);
+            TempData["Info"] = "Код повторно надіслано на вашу пошту.";
+            return RedirectToAction("UserConfirmation", new { email });
+        }
+        catch (Exception ex)
+        {
+            TempData["Error"] = ex.Message;
+            return RedirectToAction("ForgotPassword");
+        }
+    }
+
+
+
 }
