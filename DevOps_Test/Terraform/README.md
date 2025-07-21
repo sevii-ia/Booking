@@ -1,0 +1,72 @@
+# Terraform - Автоматизація Інфраструктури AWS
+
+Цей проєкт використовує Terraform для автоматичного розгортання та управління інфраструктурою в AWS. Він включає створення EC2 інстансу, налаштування правил безпеки, управління IAM користувачами та створення S3 bucket. Також реалізована інтеграція з Amazon CloudWatch для моніторингу ресурсів та логування, а також реалізовано автоматичне масштабування EC2 інстансів за допомогою Auto Scaling Group та балансування навантаження через Application Load Balancer для забезпечення високої доступності та гнучкості інфраструктури.
+
+## Опис
+
+У файлах `.tf` визначено наступні ресурси:
+
+*   **EC2 Instance:** Створення віртуальної машини в регіоні `eu-north-1a`. Скрипт `install_apps.sh` використовується для встановлення необхідного програмного забезпечення (Jenkins, Docker, AWS тощо).
+*   **Security Group:** Налаштування групи безпеки для дозволу трафіку через порти 22, 80, 443, 8080, 1433 та 5034 (SSH, HTTP, HTTPS, Jenkins, MSSQL, Backend).
+*   **IAM Users:** Створення користувачів Sasha, Dima та Vitaliy з відповідними ролями (admins, billing, manager). Згенеровані паролі зберігаються у файлі `user_credentials.txt`.
+*   **S3 Bucket:** **S3 Bucket:** Створення S3 bucket для зберігання бекапів.
+*   **AWS CloudWatch:** 
+    * EC2 інстанс надсилає системні логи (`/var/log/syslog`) у CloudWatch Log Group.
+    * CloudWatch Agent збирає метрики для процесів `apache2`, `dockerd`, `jenkins`.
+    * Автоматично створюється CloudWatch Dashboard з графіком помилок у логах.
+    * Налаштовані CloudWatch Alarms, які спрацьовують, якщо сервіси Apache2, Docker або Jenkins перестають працювати.
+*   **Auto Scaling та Load Balancer:** Реалізовано автоматичне масштабування EC2 інстансів за допомогою Auto Scaling Group, що дозволяє динамічно збільшувати або зменшувати кількість серверів залежно від навантаження. Для розподілу трафіку використовується Application Load Balancer, який забезпечує балансування навантаження між усіма активними інстансами та підвищує
+
+
+## Структура проєкту
+
+
+```
+Terraform/
+│── Terraform.pem                 # Приватний ключ для доступу до AWS
+│── Files/install_apps.sh         # Скрипт для встановлення Apache2, Openjdk, AWS CLI, AWS CloudWatch Agent, Docker та Jenkins
+│── Files/install_mysql.sh        # Скрипт для встановлення та запуску Microsoft SQL Server 2022 у Docker
+│── Files/install_terraform.sh    # Скрипт для встановлення Terraform на Linux сервер
+│── Files/run_front_back.sh       # Скрипт для розгортання бекенду-контейнера та оновлення і запуск фронтенд-контейнера в Docker
+│── variable.tf                   # Файл змінних Terraform
+│── provider.tf                   # Основний файл конфігурації Terraform
+│── ec2.tf                        # Основний файл конфігурації EC2
+│── s3.tf                         # Основний файл конфігурації S3
+│── iam.tf                        # Основний файл конфігурації IAM
+│── cloudwatch.tf                 # Основний файл конфігурації CloudWatch
+│── autoscaling.tf                # Основний файл конфігурації Auto Scaling Group та Load Balancer
+```
+
+## Встановлення Terraform
+
+```cmd
+choco install terraform
+```
+
+## Використання
+
+**Ініціалізація середовища**
+```
+.\terraform.exe init
+```
+
+**Перегляд майбутніх змін**
+```
+.\terraform.exe plan
+```
+
+**Застосування змін**
+```
+.\terraform.exe apply
+```
+```
+.\terraform.exe apply -auto-approve
+```
+
+**Видалення ресурсів**
+```
+.\terraform.exe destroy
+```
+```
+.\terraform.exe destroy -auto-approve
+```
