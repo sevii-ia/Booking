@@ -1,0 +1,106 @@
+﻿@model BookingApp.Models.Dtos.RegisterUserDto
+@{
+    Layout = null;
+}
+<!doctype html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Livo - Реєстрація</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link href="@Url.Content("~/css/register.css")" rel="stylesheet" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="form-section">
+            <div class="form-container">
+                <div class="form-content">
+                    <div class="header-section">
+                        <img src="@Url.Content("~/images/ui/icons/logo.svg")" alt="Livo Logo" class="logo" />
+                        <div class="tagline">
+                            Живи подорожуючи!<br />Бронюй з <span class="bold">Livo</span>
+                        </div>
+                    </div>
+                    <div class="registration-section">
+                        <h1 class="title">Реєстрація</h1>
+                        @using (Html.BeginForm("Register", "Auth", FormMethod.Post, new { @class = "form", id = "registrationForm" })){
+                            <div class="form-fields">
+                                <div class="field-group">
+                                    <label class="field-label" for="Name">Введіть своє ім'я</label>
+                                    @Html.TextBoxFor(m => m.UserName, new { @class = "field-input", placeholder = "Ім'я", required = "required" })
+                                    @Html.ValidationMessageFor(m => m.UserName, "", new { @class = "text-danger" })
+                                </div>
+                                <div class="field-group">
+                                    <label class="field-label" for="Email">Електронна адреса</label>
+                                    @Html.TextBoxFor(m => m.Email, new { @class = "field-input", placeholder = "example@gmail.com", required = "required", type = "email" })
+                                    @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+                                </div>
+                                <div class="field-group">
+                                    <label class="field-label" for="Password">Пароль</label>
+                                    <div class="password-field">
+                                        @Html.PasswordFor(m => m.Password, new { @class = "field-input password-input", placeholder = "ваш пароль", required = "required" })
+                                        <button type="button" class="password-toggle" id="passwordToggle">
+                                            <img src="@Url.Content("~/images/ui/icons/eye.svg")" alt="Show Password" class="eye-icon" />
+                                            <img src="@Url.Content("~/images/ui/icons/eye-off.svg")" alt="Hide Password" class="eye-off-icon" />
+                                        </button>
+                                    </div>
+                                    @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+
+                            <div class="checkbox-group">
+                                <input type="checkbox"
+                                       class="checkbox"
+                                       id="terms"
+                                       name="terms"
+                                       required />
+                                <label class="checkbox-label" for="terms">
+                                    Створюючи новий акаунт, ви погоджуєтеся з нашими
+                                    <a href="#">Правилами й умовами</a> та
+                                    <a href="#">Політики конфідеційності</a>
+                                </label>
+                            </div>
+
+                            <button type="submit" class="register-button">
+                                Зареєструватися
+                            </button>
+
+                            <button type="button" class="google-button" id="googleSignIn">
+                                <img src="@Url.Content("~/images/ui/icons/google-icon.svg")" alt="Google Icon" />
+                                Зареєструватися через Google
+                            </button>
+                            <div class="sign-in-link">
+                                Вже маєте акаунт? <a href="@Url.Action("Login", "Auth")">Увійти</a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-section">
+            <img class="hero-image" src="@Url.Content("~/images/ui/images/hero.png")" alt="Happy woman in pajamas celebrating in bed" />
+        </div>
+    </div>
+    <script>
+        const passwordToggle = document.getElementById("passwordToggle");
+        const passwordInput = document.getElementById("Password");
+        passwordToggle.addEventListener("click", function () {
+          const isPasswordVisible = passwordInput.type === "text";
+          passwordInput.type = isPasswordVisible ? "password" : "text";
+          passwordToggle.classList.toggle("password-visible", !isPasswordVisible);
+        });
+        const form = document.getElementById("registrationForm");
+        const googleButton = document.getElementById("googleSignIn");
+        googleButton.addEventListener("click", function () {
+          console.log("Google sign-in clicked");
+          alert("Google реєстрація (демо)");
+        });
+    </script>
+</body>
+</html>
+

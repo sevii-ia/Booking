@@ -1,0 +1,36 @@
+pipeline {
+    agent any
+    environment {
+        SSH_USER = 'ubuntu'
+    }
+    stages {
+        stage('Get Private IP') {
+            steps {
+                script {
+                    env.IP = sh(
+                        script: '''
+                            set -a
+                            . /tmp/.env
+                            set +a
+                            aws ec2 describe-instances --filters Name=tag:Name,Values=app --query Reservations[*].Instances[*].PrivateIpAddress --output text
+                        ''',
+                        returnStdout: true
+                    ).trim()
+                }
+            }
+        }
+        stage('Run new version Livoapp') {
+            steps {
+                withCredentials([file(credentialsId: 'aws-pem-file', variable: 'PEM_FILE')]) {
+                    sh '''
+                        chmod 400 $PEM_FILE
+                        ssh -i $PEM_FILE -o StrictHostKeyChecking=no $SSH_USER@$IP "sudo docker stop livoapp || true"
+                        ssh -i $PEM_FILE -o StrictHostKeyChecking=no $SSH_USER@$IP "sudo docker rm livoapp || true"
+                        ssh -i $PEM_FILE -o StrictHostKeyChecking=no $SSH_USER@$IP "sudo docker rmi vsevolod0823/livoapp:latest || true"
+                        ssh -i $PEM_FILE -o StrictHostKeyChecking=no $SSH_USER@$IP "sudo docker run -d --restart=on-failure --name livoapp -p 5034:5034 vsevolod0823/livoapp:latest"
+                    '''
+                }
+            }
+        }
+    }
+}
