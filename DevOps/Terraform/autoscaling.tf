@@ -1,6 +1,11 @@
 # Створення VPC з CIDR блоком 192.168.1.0/24 для ізольованої мережі додатку
 resource "aws_vpc" "main" {
   cidr_block = "192.168.1.0/24"
+
+  tags = {
+    Name        = "main-vpc"
+    Description = "VPC for main infrastructure"
+  }
 }
 
 # Публічні підмережі у двох зонах доступності з автоматичним призначенням публічних IP
@@ -291,7 +296,7 @@ resource "aws_launch_template" "app" {
   )
 }
 
-# Група автоскейлінгу з мінімум 2 інстансами і максимум 3, що підтримує 1 інстанс при виході з ладу
+# Група автоскейлінгу з мінімум 1 інстансами і максимум 2, що підтримує 1 інстанс при виході з ладу
 resource "aws_autoscaling_group" "app" {
   vpc_zone_identifier = [aws_subnet.public_1.id, aws_subnet.public_2.id]
   desired_capacity    = 1
@@ -310,6 +315,13 @@ resource "aws_autoscaling_group" "app" {
   health_check_type = "EC2"
 
   force_delete = "true"
+}
+
+resource "aws_autoscaling_policy" "scale_up" {
+  name                   = "scale-up-policy"
+  autoscaling_group_name = aws_autoscaling_group.app.name
+  scaling_adjustment     = 1
+  adjustment_type        = "ChangeInCapacity"
 }
 
 output "alb_dns_name" {
