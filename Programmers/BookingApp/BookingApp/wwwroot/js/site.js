@@ -1,4 +1,14 @@
-﻿// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
-// for details on configuring this project to bundle and minify static web assets.
+﻿document.querySelectorAll(".toggle-password-icon").forEach(icon => {
+    icon.addEventListener("click", () => {
+        const targetId = icon.getAttribute("data-target");
+        const input = document.getElementById(targetId);
 
-// Write your JavaScript code.
+        if (input.type === "password") {
+            input.type = "text";
+            icon.src = "/images/ui/icons/open-eye.svg";
+        } else {
+            input.type = "password";
+            icon.src = "/images/ui/icons/close-eye.svg";
+        }
+    });
+});

@@ -52,12 +52,11 @@ namespace BookingApp.Services
 
         public async Task<string> GenerateCodeAsync(string email)
         {
-            const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+            const string chars = "0123456789";
             var random = new Random();
             var code = new string(Enumerable.Repeat(chars, 4)
                 .Select(s => s[random.Next(s.Length)]).ToArray());
 
-            // Зберігаємо код у пам’яті на 10 хвилин
             var hash = HashCode(code);
             _memoryCache.Set(GetCacheKey(email), hash, TimeSpan.FromMinutes(10));
             return code;

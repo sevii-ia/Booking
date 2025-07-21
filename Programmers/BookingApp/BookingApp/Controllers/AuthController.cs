@@ -1,6 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using BookingApp.Models.Dtos;
 using BookingApp.Interfaces;
+using BookingApp.Services;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication;
 
 namespace BookingApp.Controllers;
 
@@ -82,7 +85,7 @@ public class AuthController : Controller
         try
         {
             await _userService.SendPasswordResetCodeAsync(email);
-            return RedirectToAction("ConfirmResetCode", new { email });//потім зроблю цю сторінку, поки не готова
+            return RedirectToAction("UserConfirmation", new { email });
         }
         catch (Exception ex)
         {
@@ -90,4 +93,94 @@ public class AuthController : Controller
             return View("ForgotPassword");
         }
     }
+    [HttpGet]
+    public IActionResult UserConfirmation(string email)
+    {
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            TempData["Error"] = "Email не передано.";
+            return RedirectToAction("ForgotPassword");
+        }
+
+        return View(new VerifyResetCodeDto { Email = email });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> UserConfirmation(VerifyResetCodeDto dto)
+    {
+        dto.Code = string.Concat(Request.Form["CodeDigits"]);
+        ModelState.Remove(nameof(dto.Code));
+        TryValidateModel(dto);
+        if (!ModelState.IsValid)
+            return View(dto);
+
+        var isValid = await _userService.ValidatePasswordResetCodeAsync(dto.Email, dto.Code);
+
+        if (!isValid)
+        {
+            ModelState.AddModelError(string.Empty, "Неправильний код підтвердження.");
+            return View(dto);
+        }
+
+        TempData["ResetEmail"] = dto.Email;
+        return RedirectToAction("ResetPassword");
+    }
+    [HttpGet]
+    public async Task<IActionResult> ResendCode(string email)
+    {
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            return BadRequest("Email не вказано");
+        }
+
+        try
+        {
+            await _userService.SendPasswordResetCodeAsync(email);
+            TempData["Info"] = "Код повторно надіслано на вашу пошту.";
+            return RedirectToAction("UserConfirmation", new { email });
+        }
+        catch (Exception ex)
+        {
+            TempData["Error"] = ex.Message;
+            return RedirectToAction("ForgotPassword");
+        }
+    }
+    [HttpGet]
+    public IActionResult ResetPassword()
+    {
+        var email =  TempData["ResetEmail"] as string;
+        if (string.IsNullOrEmpty(email))
+            return RedirectToAction("ForgotPassword");
+
+        var model = new ResetPasswordDto { Email = email };
+        return View(model);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> ResetPassword(ResetPasswordDto dto)
+    {
+        if (!ModelState.IsValid)
+            return View(dto);
+
+        try
+        {
+            await _userService.ResetPasswordAsync(dto);
+            TempData["ResetEmail"] = dto.Email;
+            TempData["ResetPassword"] = dto.Password;
+            return RedirectToAction("LoginAfterResetPsw");
+        }
+        catch (Exception ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            return View(dto);
+        }
+    }
+    [HttpGet]
+    public async Task<IActionResult> LoginAfterResetPsw()
+    {
+        return View();
+    }
+
+
+
 }
