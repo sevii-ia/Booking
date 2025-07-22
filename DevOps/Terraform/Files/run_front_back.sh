@@ -43,59 +43,29 @@ sudo apt-get install -y docker-ce
 
 sudo systemctl start docker
 sudo systemctl enable docker
-sleep 60
-
-# Зчитування DNS ALB (повинен передаватися через змінну середовища або Terraform)
-ALB_DNS="${aws_lb.app.dns_name}"
-echo "ALB DNS: $ALB_DNS" > /tmp/alb_dns.txt
 
 # Клонування репозиторію з кодом
-git clone https://github.com/Cyber1993/cloud.git
-
-# Замінюємо localhost на ALB DNS у фронтенді
-sudo sed -i 's/localhost/$ALB_DNS/g' cloud/FrontEnd/my-app/src/api/axios.js
-
-# Перенос Dockerfile на потрібне місце
-sudo mv cloud/Dockerfile-front cloud/FrontEnd/my-app/Dockerfile
+sudo apt install git -y
+git clone https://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@github.com/sevii-ia/Booking.git
 
 # Логін у Docker Hub
 sudo docker login -u vsevolod0823 -p "${var.docker_password}"
 
 # Збірка та пуш frontend-образу
-sudo docker build -t frontendtest cloud/FrontEnd/my-app/
-sudo docker tag frontendtest vsevolod0823/booking:frontendtest
-sudo docker push vsevolod0823/booking:frontendtest
+sudo docker build -t livoapp ./Booking/DevOps/Test/
+sudo docker tag livoapp vsevolod0823/livoapp:latest
+sudo docker push vsevolod0823/livoapp:latest
 
 # Запуск контейнерів backend та frontend
-sudo docker run -d --restart=on-failure --name backendtest -p 5034:5034 vsevolod0823/booking:backendtest
-sudo docker run -d --restart=on-failure --name frontendtest -p 81:80 vsevolod0823/booking:frontendtest
+sudo docker run -d --restart=on-failure -v /Booking/DevOps/Test/BookingApp/wwwroot/images/:/wwwroot/images/ --name livoapp -p 80:8080 vsevolod0823/livoapp:latest
 
-#sudo rm -rf cloud
-#git clone https://github.com/Cyber1993/cloud.git
+#sudo nano ./Booking/DevOps/Test/
+#sudo docker stop livoapp
+#sudo docker rm livoapp
+#sudo docker rmi livoapp
+#sudo docker build -t livoapp ./Booking/DevOps/Test/
+#sudo docker build --no-cache -t ./Booking/DevOps/Test/
+#sudo docker logs livoapp
 
-#sudo sed -i 's/10.10.13.27/192.168.1.60/g' cloud/BackEnd/Amazon-clone/ShopApi/appsettings.json
-#sudo sed -i 's/localhost/0.0.0.0/g' cloud/BackEnd/Amazon-clone/ShopApi/Properties/launchSettings.json
-#sudo rm cloud/BackEnd/Amazon-clone/ShopApi/Program.cs
-#sudo nano cloud/BackEnd/Amazon-clone/ShopApi/Program.cs
-#sudo mv cloud/Dockerfile-bek cloud/BackEnd/Amazon-clone/Dockerfile
-
-#sudo docker rm sql111
-#sudo docker run --restart=on-failure -v /opt/mssql:/var/opt/mssql -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=Qwerty-1" -p 1433:1433 --name sql111 --hostname sql1 -d mcr.microsoft.com/mssql/server:2022-latest
-#sudo docker rm backendtest
-#sudo docker rmi backendtest
-#sudo docker rmi vsevolod0823/booking:backendtest
-#sudo docker build -t backendtest cloud/BackEnd/Amazon-clone/
-#sudo docker tag backendtest vsevolod0823/booking:backendtest
-#sudo docker push vsevolod0823/booking:backendtest
-
-#---------------------------------------------------------------------------------------------------------------------------------
-
-#sudo sed -i 's/localhost/booking.aristomebli.com/g' cloud/FrontEnd/my-app/src/api/axios.js
-#sudo mv cloud/Dockerfile-front cloud/FrontEnd/my-app/Dockerfile
-
-#sudo docker rm frontendtest
-#sudo docker rmi frontendtest
-#sudo docker rmi vsevolod0823/booking:frontendtest
-#sudo docker build -t frontendtest cloud/FrontEnd/my-app/
-#sudo docker tag frontendtest vsevolod0823/booking:frontendtest
-#sudo docker push vsevolod0823/booking:frontendtest
+#/auth/login
+#/auth/register

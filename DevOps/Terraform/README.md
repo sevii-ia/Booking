@@ -7,7 +7,7 @@
 У файлах `.tf` визначено наступні ресурси:
 
 *   **EC2 Instance:** Створення віртуальної машини в регіоні `eu-north-1a`. Скрипт `install_apps.sh` використовується для встановлення необхідного програмного забезпечення (Jenkins, Docker, AWS тощо).
-*   **Security Group:** Налаштування групи безпеки для дозволу трафіку через порти 22, 80, 443, 8080, 1433 та 5034 (SSH, HTTP, HTTPS, Jenkins, MSSQL, Backend).
+*   **Security Group:** Налаштування групи безпеки для дозволу трафіку через порти 22, 80 (SSH, HTTP).
 *   **IAM Users:** Створення користувачів Sasha, Dima та Vitaliy з відповідними ролями (admins, billing, manager). Згенеровані паролі зберігаються у файлі `user_credentials.txt`.
 *   **S3 Bucket:** **S3 Bucket:** Створення S3 bucket для зберігання бекапів.
 *   **AWS CloudWatch:** 
