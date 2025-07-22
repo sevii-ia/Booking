@@ -45,6 +45,19 @@ sudo systemctl start docker
 sudo systemctl enable docker
 sleep 60
 
+# Клонування репозиторію з кодом
+sudo apt install git -y
+git clone --branch dev --single-branch https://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@github.com/sevii-ia/Booking.git
+
+# Логін у Docker Hub
+sudo docker login -u vsevolod0823 -p "${var.docker_password}"
+
+# Збірка та пуш frontend-образу
+sudo mv ./Booking/DevOps/Docker/Dockerfile ./Booking/DevOps/Test/Dockerfile
+sudo docker build -t livoapp ./Booking/DevOps/Test/
+sudo docker tag livoapp vsevolod0823/livoapp:latest
+sudo docker push vsevolod0823/livoapp:latest
+
 # Запуск контейнерів backend та frontend
 sudo docker run -d --restart=on-failure -v /Booking/DevOps/Test/BookingApp/wwwroot/images/:/wwwroot/images/ --name livoapp -p 80:8080 vsevolod0823/livoapp:latest
 
