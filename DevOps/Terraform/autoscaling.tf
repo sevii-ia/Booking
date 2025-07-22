@@ -230,18 +230,6 @@ resource "aws_launch_template" "app" {
               sudo systemctl enable docker
               sleep 60
 
-              echo "Git clone status: $?" >> /tmp/install.log
-              sudo apt install git -y >> /tmp/install.log 2>&1
-              git clone https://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@github.com/sevii-ia/Booking.git >> /tmp/install.log 2>&1
-
-              echo "Docker login status: $?" >> /tmp/install.log
-              sudo docker login -u vsevolod0823 -p "${var.docker_password}" >> /tmp/install.log 2>&1
-
-              echo "Docker build status: $?" >> /tmp/install.log
-              sudo docker build -t livoapp ./Booking/DevOps/Test/ >> /tmp/install.log 2>&1
-              sudo docker tag livoapp vsevolod0823/livoapp:latest >> /tmp/install.log 2>&1
-              sudo docker push vsevolod0823/livoapp:latest >> /tmp/install.log 2>&1
-
               echo "Docker run status: $?" >> /tmp/install.log
               sudo docker run -d --restart=on-failure -v /Booking/DevOps/Test/BookingApp/wwwroot/images/:/wwwroot/images/ --name livoapp -p 80:8080 vsevolod0823/livoapp:latest >> /tmp/install.log 2>&1
               EOF
