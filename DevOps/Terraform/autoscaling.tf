@@ -106,6 +106,14 @@ resource "aws_security_group" "instance_sg" {
   }
 
   ingress {
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+    description = "Default HTTPS access"
+  }
+
+  ingress {
     from_port   = 22
     to_port     = 22
     protocol    = "tcp"
@@ -230,6 +238,19 @@ resource "aws_launch_template" "app" {
               sudo systemctl enable docker
               sleep 60
 
+              echo "Git clone status: $?" >> /tmp/install.log
+              sudo apt install git -y >> /tmp/install.log 2>&1
+              git clone --branch dev --single-branch https://<GITHUB_TOKEN>@github.com/sevii-ia/Booking.git >> /tmp/install.log 2>&1
+
+              echo "Docker login status: $?" >> /tmp/install.log
+              sudo docker login -u vsevolod0823 -p "${var.docker_password}" >> /tmp/install.log 2>&1
+
+              echo "Docker build status: $?" >> /tmp/install.log
+              sudo mv ./Booking/DevOps/Docker/Dockerfile ./Booking/DevOps/Test/Dockerfile 2>&1
+              sudo docker build -t livoapp ./Booking/DevOps/Test/ >> /tmp/install.log 2>&1
+              sudo docker tag livoapp vsevolod0823/livoapp:latest >> /tmp/install.log 2>&1
+              sudo docker push vsevolod0823/livoapp:latest >> /tmp/install.log 2>&1
+
               echo "Docker run status: $?" >> /tmp/install.log
               sudo docker run -d --restart=on-failure -v /Booking/DevOps/Test/BookingApp/wwwroot/images/:/wwwroot/images/ --name livoapp -p 80:8080 vsevolod0823/livoapp:latest >> /tmp/install.log 2>&1
               EOF
@@ -249,8 +270,7 @@ resource "aws_autoscaling_group" "app" {
   }
 
   target_group_arns = [
-    aws_lb_target_group.app_tg.arn,
-    aws_lb_target_group.backend_tg.arn
+    aws_lb_target_group.app_tg.arn
   ]
   health_check_type = "EC2"
 
