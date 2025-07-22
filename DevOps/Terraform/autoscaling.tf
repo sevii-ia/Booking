@@ -98,14 +98,6 @@ resource "aws_security_group" "instance_sg" {
   vpc_id      = aws_vpc.main.id
 
   ingress {
-    from_port   = 81
-    to_port     = 81
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-    description = "Frontend HTTP access"
-  }
-
-  ingress {
     from_port   = 80
     to_port     = 80
     protocol    = "tcp"
@@ -119,14 +111,6 @@ resource "aws_security_group" "instance_sg" {
     protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
     description = "SSH access"
-  }
-
-  ingress {
-    from_port   = 5034
-    to_port     = 5034
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-    description = "Backend HTTP access"
   }
 
   egress {
@@ -147,51 +131,27 @@ resource "aws_lb" "app" {
   subnets            = [aws_subnet.public_1.id, aws_subnet.public_2.id]
 }
 
-# Цільова група для фронтенду (порт 81) з перевіркою здоров’я на корені ("/")
+# Цільова група для фронтенду (порт 80) з перевіркою здоров’я на корені ("/")
 resource "aws_lb_target_group" "app_tg" {
   name     = "app-tg"
-  port     = 81
+  port     = 80
   protocol = "HTTP"
   vpc_id   = aws_vpc.main.id
   health_check {
     path = "/"
-    port = "81"
+    port = "80"
   }
 }
 
-# Цільова група для бекенду (порт 5034) з перевіркою здоров’я на корені ("/")
-resource "aws_lb_target_group" "backend_tg" {
-  name     = "backend-tg"
-  port     = 5034
-  protocol = "HTTP"
-  vpc_id   = aws_vpc.main.id
-  health_check {
-    path = "/"
-    port = "5034"
-  }
-}
-
-# Лістенер для фронтенду (порт 81), що пересилає запити в відповідну цільову групу
+# Лістенер для фронтенду (порт 80), що пересилає запити в відповідну цільову групу
 resource "aws_lb_listener" "front_end" {
   load_balancer_arn = aws_lb.app.arn
-  port              = "81"
+  port              = "80"
   protocol          = "HTTP"
 
   default_action {
     type             = "forward"
     target_group_arn = aws_lb_target_group.app_tg.arn
-  }
-}
-
-# Лістенер для бекенду (порт 5034), що пересилає запити в відповідну цільову групу
-resource "aws_lb_listener" "backend" {
-  load_balancer_arn = aws_lb.app.arn
-  port              = "5034"
-  protocol          = "HTTP"
-
-  default_action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.backend_tg.arn
   }
 }
 
@@ -270,28 +230,20 @@ resource "aws_launch_template" "app" {
               sudo systemctl enable docker
               sleep 60
 
-              echo "DNS status: $?" >> /tmp/install.log
-              ALB_DNS="${aws_lb.app.dns_name}"
-              echo "ALB DNS: $ALB_DNS" > /tmp/alb_dns.txt >> /tmp/install.log 2>&1
-
               echo "Git clone status: $?" >> /tmp/install.log
-              git clone https://github.com/Cyber1993/cloud.git >> /tmp/install.log 2>&1
-
-              echo "Change frontend status: $?" >> /tmp/install.log
-              sudo sed -i "s/localhost/$ALB_DNS/g" ./cloud/FrontEnd/my-app/src/api/axios.js >> /tmp/install.log 2>&1
-              sudo mv ./cloud/Dockerfile-front ./cloud/FrontEnd/my-app/Dockerfile >> /tmp/install.log 2>&1
+              sudo apt install git -y >> /tmp/install.log 2>&1
+              git clone https://<GITHUB_TOKEN>@github.com/sevii-ia/Booking.git >> /tmp/install.log 2>&1
 
               echo "Docker login status: $?" >> /tmp/install.log
               sudo docker login -u vsevolod0823 -p "${var.docker_password}" >> /tmp/install.log 2>&1
 
               echo "Docker build status: $?" >> /tmp/install.log
-              sudo docker build -t frontendtest ./cloud/FrontEnd/my-app/ >> /tmp/install.log 2>&1
-              sudo docker tag frontendtest vsevolod0823/booking:frontendtest >> /tmp/install.log 2>&1
-              sudo docker push vsevolod0823/booking:frontendtest >> /tmp/install.log 2>&1
+              sudo docker build -t livoapp ./Booking/DevOps/Test/ >> /tmp/install.log 2>&1
+              sudo docker tag livoapp vsevolod0823/livoapp:latest >> /tmp/install.log 2>&1
+              sudo docker push vsevolod0823/livoapp:latest >> /tmp/install.log 2>&1
 
               echo "Docker run status: $?" >> /tmp/install.log
-              sudo docker run -d --restart=on-failure --name backendtest -p 5034:5034 vsevolod0823/booking:backendtest >> /tmp/install.log 2>&1
-              sudo docker run -d --restart=on-failure --name frontendtest -p 81:80 vsevolod0823/booking:frontendtest >> /tmp/install.log 2>&1
+              sudo docker run -d --restart=on-failure -v /Booking/DevOps/Test/BookingApp/wwwroot/images/:/wwwroot/images/ --name livoapp -p 80:8080 vsevolod0823/livoapp:latest >> /tmp/install.log 2>&1
               EOF
   )
 }
