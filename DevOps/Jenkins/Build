@@ -1,0 +1,41 @@
+pipeline {
+    agent any
+    stages {
+        stage('git clone') {
+            steps {
+                sshagent(credentials: ['837dc70c-fa63-4257-8ddb-a535f4209374']) {
+                sh '''
+                    rm -rf Booking
+                    git clone git@github.com:sevii-ia/Booking.git
+                '''
+                }
+            }
+        }
+        stage('Build Livoapp') {
+            steps {
+                script {
+                    sh 'sudo docker rmi livoapp || true'
+                    sh 'sudo docker rmi vsevolod0823/livoapp:latest || true'
+                    sh 'sudo mv ./Booking/DevOps/Docker/Dockerfile ./Booking/DevOps/Test/Dockerfile'
+                    sh 'sudo docker build -t livoapp ./Booking/DevOps/Test/'
+                }
+            }
+        }
+        stage("Docker login") {
+            steps {
+                echo " ============== docker login =================="
+                withCredentials([usernamePassword(credentialsId: '71125b6f-f573-40fe-b113-2c2979385a2f', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
+                    sh 'sudo docker login -u $USERNAME -p $PASSWORD'
+                }
+            }
+        }
+        stage('Docker push') {
+            steps {
+                script {
+                    sh 'sudo docker tag livoapp vsevolod0823/livoapp:latest'
+                    sh 'sudo docker push vsevolod0823/livoapp:latest'
+                }
+            }
+        }
+    }
+}
