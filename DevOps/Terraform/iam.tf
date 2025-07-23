@@ -1,3 +1,4 @@
+# Оголошення змінної для користувачів та їхніх ролей
 variable "users" {
   description = "Map of users and their roles"
   type = map(string)
@@ -8,6 +9,7 @@ variable "users" {
   }
 }
 
+# Локальна змінна з відповідністю ролей і політик AWS
 locals {
   role_policies = {
     admins  = "arn:aws:iam::aws:policy/AdministratorAccess"
