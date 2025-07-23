@@ -1,6 +1,10 @@
 ﻿@model BookingApp.Models.Dtos.LoginUserDto
 @{
     Layout = null;
+    var emailHasError = ViewData.ModelState["Email"]?.Errors.Any() == true;
+    var passwordHasError = ViewData.ModelState["Password"]?.Errors.Any() == true;
+    var passwordErrorText = ViewData.ModelState["Password"]?.Errors.FirstOrDefault()?.ErrorMessage;
+    var emailErrorText = ViewData.ModelState["Email"]?.Errors.FirstOrDefault()?.ErrorMessage;
 }
 
 <!DOCTYPE html>
@@ -28,15 +32,25 @@
                 <form asp-action="Login" method="post">
 
                     <label asp-for="Email" class="form-label">Електронна адреса</label>
-                    <input asp-for="Email" type="email" class="form-control" placeholder="example@gmail.com" required />
-                    <span asp-validation-for="Email" class="text-danger small"></span>
+                    <input asp-for="Email"
+                           type="email"
+                           class="form-control @(emailHasError ? "input-error" : "")"
+                           placeholder="example@gmail.com"
+                           required />
 
+                    @if (!string.IsNullOrEmpty(emailErrorText))
+                    {
+                        <div class="form-error">
+                            <img src="~/images/ui/icons/ExclamationCircle.svg" alt="Error" class="error-icon" />
+                            <span class="text-danger">@emailErrorText</span>
+                        </div>
+                    }
 
                     <label asp-for="Password" class="form-label">Пароль</label>
                     <div class="password-field">
                         @Html.PasswordFor(m => m.Password, new
                             {
-                                @class = "form-control password-input",
+                                @class = passwordHasError ? "form-control password-input input-error" : "form-control password-input",
                                 @id = "loginPassword",
                                 placeholder = "Ваш пароль",
                                 required = "required"
@@ -46,8 +60,14 @@
                             <img src="~/images/ui/icons/eye-off.svg" alt="Hide" class="eye-off-icon" />
                         </button>
                     </div>
-                    <span asp-validation-for="Password" class="text-danger small"></span>
 
+                    @if (!string.IsNullOrEmpty(passwordErrorText))
+                    {
+                        <div class="form-error">
+                            <img src="~/images/ui/icons/ExclamationCircle.svg" alt="Error" class="error-icon" />
+                            <span class="text-danger">@passwordErrorText</span>
+                        </div>
+                    }
 
                     <div class="login-options">
                         <div class="form-check remember-me">
@@ -60,11 +80,9 @@
                     <button type="submit" class="btn login-button">Увійти</button>
                 </form>
 
-
                 <div class="register-line">
                     Не маєте акаунту? <a href="/Auth/Register">Зареєструватися</a>
                 </div>
-
 
                 <button class="btn google-btn">
                     <img src="~/images/ui/icons/google-icon.svg" alt="Google" />
@@ -72,7 +90,6 @@
                 </button>
             </div>
         </div>
-
 
         <div class="image-section">
             <div class="image-wrapper">
