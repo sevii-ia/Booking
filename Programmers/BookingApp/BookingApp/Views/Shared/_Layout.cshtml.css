@@ -40,9 +40,17 @@ button.accept-policy {
 }
 
 .footer {
-  position: absolute;
-  bottom: 0;
-  width: 100%;
-  white-space: nowrap;
-  line-height: 60px;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    white-space: nowrap;
+    line-height: 60px;
+    background: linear-gradient(to right, #000000, #111111);
+    color: #ffffff;
+    font-size: 24px;
+    font-weight: bold;
+    font-family: 'Anton', sans-serif;
+    text-shadow: 2px 2px 4px #ff00ff;
+    z-index: 9999;
 }

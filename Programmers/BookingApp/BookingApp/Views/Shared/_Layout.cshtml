@@ -11,27 +11,27 @@
 
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+    <header class="ugly-navbar">
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm">
             <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">BookingApp</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                <a class="navbar-brand ugly-brand" href="videos/3.mp4" target="_blank">🚨BookingApp🚨</a>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between ugly-collapse">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link ugly-link" href="videos/2.mp4" target="_blank" class="ugly-link">💥 HOME 💥</a
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                            <a class="nav-link ugly-link" href="videos/1.mp4" target="_blank" class="ugly-link">🤯 DIPLOMA DEAL 🤯</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link ugly-link" href="videos/3.mp4" target="_blank" class="ugly-link">💸 PRIVACY??? 💸</a>
+                           </li>
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
+
     <div class="container">
         <main role="main" class="pb-3">
             @RenderBody()
@@ -40,9 +40,10 @@
 
     <footer class="border-top footer text-muted">
         <div class="container">
-            &copy; 2025 - BookingApp - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            Artem Minyaylo and Vsevolod Zyabkin &copy; 2025 All rights reserved.
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
