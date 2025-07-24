@@ -246,13 +246,14 @@ resource "aws_launch_template" "app" {
               sudo docker login -u vsevolod0823 -p "${var.docker_password}" >> /tmp/install.log 2>&1
 
               echo "Docker build status: $?" >> /tmp/install.log
-              sudo mv ./Booking/DevOps/Docker/Dockerfile ./Booking/DevOps/Test/Dockerfile 2>&1
-              sudo docker build -t livoapp ./Booking/DevOps/Test/ >> /tmp/install.log 2>&1
+              sudo mv ./Booking/DevOps/Docker/Dockerfile ./Booking/Programmers/BookingApp/Dockerfile 2>&1
+              sudo docker build -t livoapp ./Booking/Programmers/BookingApp/ >> /tmp/install.log 2>&1
               sudo docker tag livoapp vsevolod0823/livoapp:latest >> /tmp/install.log 2>&1
               sudo docker push vsevolod0823/livoapp:latest >> /tmp/install.log 2>&1
+              sleep 30
 
               echo "Docker run status: $?" >> /tmp/install.log
-              sudo docker run -d --restart=on-failure -v /Booking/DevOps/Test/BookingApp/wwwroot/images/:/wwwroot/images/ --name livoapp -p 80:8080 vsevolod0823/livoapp:latest >> /tmp/install.log 2>&1
+              sudo docker run -d --restart=on-failure -v /Programmers/BookingApp/BookingApp/wwwroot:/wwwroot --name livoapp -p 80:8080 vsevolod0823/livoapp:latest >> /tmp/install.log 2>&1
               EOF
   )
 }
