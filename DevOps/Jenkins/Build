@@ -16,8 +16,8 @@ pipeline {
                 script {
                     sh 'sudo docker rmi livoapp || true'
                     sh 'sudo docker rmi vsevolod0823/livoapp:latest || true'
-                    sh 'sudo mv ./Booking/DevOps/Docker/Dockerfile ./Booking/DevOps/Test/Dockerfile'
-                    sh 'sudo docker build -t livoapp ./Booking/DevOps/Test/'
+                    sh 'sudo mv ./Booking/DevOps/Docker/Dockerfile ./Booking/Programmers/BookingApp/Dockerfile'
+                    sh 'sudo docker build -t livoapp ./Booking/Programmers/BookingApp/'
                 }
             }
         }
