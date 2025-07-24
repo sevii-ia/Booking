@@ -59,11 +59,18 @@ public class AuthController : Controller
         try
         {
             var tokens = await _userService.LoginAsync(dto);
+
+            if (tokens == null)
+            {
+                ModelState.AddModelError("Password", "Неправильно введений пароль");
+                return View(dto);
+            }
+
             return RedirectToAction("Index", "Home");
         }
         catch (Exception ex)
         {
-            ModelState.AddModelError("", ex.Message);
+            ModelState.AddModelError("Password", ex.Message);
             return View(dto);
         }
     }
