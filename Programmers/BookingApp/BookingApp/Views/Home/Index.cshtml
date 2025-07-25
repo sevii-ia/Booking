@@ -1,39 +1,22 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Livo - Живи подорожуючи";
+    Layout = "_Layout";
 }
-<link rel="stylesheet" href="~/css/SellingDiploms.css" />
 
-<div class="ugly-background text-center">
-    <div class="ugly-ad">
-        <h2 class="super-fat-text">🔥 MyStat — We can sell you a diploma for ONLY $300 🔥</h2>
-        <p class="super-fat-text">Diplomas with glitter, no questions asked. 🤡</p>
-        <button class="super-fat-text" onclick="window.open('videos/4.mp4', '_blank')">BUY NOW!!!</button>
-        <div id="video-box" style="margin-top: 20px;"></div>
-    </div>
-</div>
+@await Html.PartialAsync("HomeSection/_HeaderSection")
+@await Html.PartialAsync("HomeSection/_OffersSection")
+@await Html.PartialAsync("HomeSection/_BookingCountrysideSection")
+@await Html.PartialAsync("HomeSection/_PlanTripSection")
+@await Html.PartialAsync("HomeSection/_WorkingTogetherSection")
+@await Html.PartialAsync("HomeSection/_SearchByTypeSection")
+@await Html.PartialAsync("HomeSection/_HotOffersSection")
+@await Html.PartialAsync("HomeSection/_TravelSmartSection")
+@await Html.PartialAsync("HomeSection/_PopularDestinationsSection")
+@await Html.PartialAsync("HomeSection/_FooterSection")
 
-<audio id="background-music" loop>
-    <source src="music/music.mp3" type="audio/mpeg">
-    No soporta audio.
-</audio>
 
-<script>
-    document.body.addEventListener("click", () => {
-        const music = document.getElementById("background-music");
-        if (music.paused) {
-            music.play();
-        }
-    }, { once: true });
-</script>
 
-<script>
-    function showVideo(filePath) {
-        const box = document.getElementById("video-box");
-        box.innerHTML = `
-                <video width="640" controls autoplay style="box-shadow: 0 0 20px hotpink; border: 5px solid yellow;">
-                    <source src="/${filePath}" type="video/mp4">
-                    Ваш браузер не підтримує відео.
-                </video>
-            `;
-    }
-</script>
+
+
+
+
