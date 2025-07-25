@@ -1,52 +1,62 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="uk">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - BookingApp</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/BookingApp.styles.css" asp-append-version="true" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>@ViewData["Title"] - Livo</title>
 
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'livo-teal': '#09B3C8',
+                        'livo-teal-light': '#4AE9F0',
+                        'livo-teal-border': '#5BC8CD',
+                        'livo-teal-600': '#0A696D',
+                        'livo-teal-700': '#00717F',
+                        'livo-gray-text': '#484E27',
+                        'livo-gray-light': '#575C58',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .line-clamp-1 {
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 1;
+        }
+
+        .line-clamp-2 {
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+        }
+
+        .line-clamp-3 {
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 3;
+        }
+    </style>
 </head>
-<body>
-    <header class="ugly-navbar">
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm">
-            <div class="container-fluid">
-                <a class="navbar-brand ugly-brand" href="videos/3.mp4" target="_blank">🚨BookingApp🚨</a>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between ugly-collapse">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link ugly-link" href="videos/2.mp4" target="_blank" class="ugly-link">💥 HOME 💥</a
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link ugly-link" href="videos/1.mp4" target="_blank" class="ugly-link">🤯 DIPLOMA DEAL 🤯</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link ugly-link" href="videos/3.mp4" target="_blank" class="ugly-link">💸 PRIVACY??? 💸</a>
-                           </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    </header>
 
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
+<body class="bg-[#F3F3F3]">
+    <div class="min-h-screen">
+        @RenderBody()
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            Artem Minyaylo and Vsevolod Zyabkin &copy; 2025 All rights reserved.
-        </div>
-    </footer>
 
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
