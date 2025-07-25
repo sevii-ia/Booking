@@ -1,8 +1,21 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Livo - Живи подорожуючи";
+    Layout = "_Layout";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+@await Html.PartialAsync("HomeSection/_HeaderSection")
+@await Html.PartialAsync("HomeSection/_OffersSection")
+@await Html.PartialAsync("HomeSection/_BookingCountrysideSection")
+@await Html.PartialAsync("HomeSection/_PlanTripSection")
+@await Html.PartialAsync("HomeSection/_WorkingTogetherSection")
+@await Html.PartialAsync("HomeSection/_SearchByTypeSection")
+@await Html.PartialAsync("HomeSection/_HotOffersSection")
+@await Html.PartialAsync("HomeSection/_TravelSmartSection")
+@await Html.PartialAsync("HomeSection/_PopularDestinationsSection")
+@await Html.PartialAsync("HomeSection/_FooterSection")
+
+
+
+
+
+
