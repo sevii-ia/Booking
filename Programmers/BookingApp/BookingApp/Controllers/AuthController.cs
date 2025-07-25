@@ -34,6 +34,8 @@ public class AuthController : Controller
         try
         {
             var tokens = await _userService.RegisterAsync(dto);
+            _userService.SetTokens(Response, tokens);
+
             return RedirectToAction("Index", "Home");
         }
         catch (Exception ex)
@@ -60,12 +62,7 @@ public class AuthController : Controller
         {
             var tokens = await _userService.LoginAsync(dto);
 
-            if (tokens == null)
-            {
-                ModelState.AddModelError("Password", "Неправильно введений пароль");
-                return View(dto);
-            }
-
+            _userService.SetTokens(Response, tokens);
             return RedirectToAction("Index", "Home");
         }
         catch (Exception ex)
