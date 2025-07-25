@@ -260,3 +260,236 @@ button[type="submit"]:hover {
     font-family: 'Inter', sans-serif;
 
 }
+<<<<<<< Updated upstream
+body {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    background-color: #F5F9F9;
+}
+
+.auth-container {
+    display: flex;
+    height: 100vh;
+}
+
+.form-section {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.image-section {
+    flex: 1;
+    overflow: hidden;
+}
+
+.image-wrapper {
+    width: 100%;
+    height: 100%;
+}
+
+    .image-wrapper img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        display: block;
+    }
+
+.form-box {
+    width: 600px;
+    background: white;
+    border-radius: 20px;
+    padding: 60px 40px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.logo-img {
+    width: 180px;
+    margin: 0 auto 16px;
+}
+
+.subtitle-group {
+    text-align: center;
+}
+
+.subtitle {
+    font-size: 18px;
+    font-weight: 500;
+    color: #444;
+    margin: 0;
+}
+
+.brand-line {
+    margin-top: 4px;
+}
+
+.livo {
+    font-weight: 700;
+}
+
+.title {
+    font-weight: 700;
+    font-size: 32px;
+    text-align: center;
+    color: #000;
+    margin-bottom: 16px;
+}
+
+.form-label {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+input.form-control {
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.login-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.forgot-link {
+    font-size: 14px;
+    color: #007180;
+    text-decoration: none;
+}
+
+    .forgot-link:hover {
+        text-decoration: underline;
+    }
+
+.login-button {
+    background-color: #FFD361;
+    color: #000;
+    border: none;
+    padding: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+    .login-button:hover {
+        background-color: #f4c74d;
+    }
+
+.register-line {
+    font-size: 14px;
+    text-align: center;
+    margin-bottom: 16px;
+}
+
+    .register-line a {
+        color: #007180;
+        font-weight: 500;
+        text-decoration: none;
+    }
+
+        .register-line a:hover {
+            text-decoration: underline;
+        }
+
+.google-btn {
+    background: white;
+    border: 1px solid #ccc;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 12px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+    .google-btn img {
+        width: 20px;
+        height: 20px;
+    }
+.password-field {
+    position: relative;
+}
+
+.password-input {
+    padding-right: 44px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+}
+
+.eye-icon,
+.eye-off-icon {
+    width: 20px;
+    height: 20px;
+    transition: opacity 0.2s ease;
+}
+
+.password-toggle .eye-icon {
+    display: none;
+}
+
+.password-toggle.password-visible .eye-icon {
+    display: block;
+}
+
+.password-toggle.password-visible .eye-off-icon {
+    display: none;
+}
+
+.text-danger {
+    display: block;
+    color: #FF4D4F;
+    font-size: 14px;
+    font-weight: 500;
+    margin-top: 6px;
+    margin-bottom: 8px;
+    line-height: normal;
+    font-family: 'Inter', sans-serif;
+}
+.form-error {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    margin-bottom: 8px;
+}
+
+    .form-error .error-icon {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+    }
+
+    .form-error span {
+        color: #FF4D4F;
+        font-size: 14px;
+        font-weight: 500;
+        font-family: 'Inter', sans-serif;
+    }
+.input-error {
+    border: 1px solid #FF4D4F !important;
+    box-shadow: 0 0 0 2px rgba(255, 77, 79, 0.3);
+}

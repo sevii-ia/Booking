@@ -1,13 +1,18 @@
-# Налаштування та Конфігурація Docker
+# Налаштування та використання Docker
 
-У цьому проєкті описано налаштування та конфігурацію Docker. Docker встановлюється за допомогою скрипта `install_apps.sh` у межах Terraform.
+У цьому каталозі знаходиться Dockerfile для створення образу застосунку.
 
-## Dockerfiles
+## Інструкція
 
-Цей каталог містить Dockerfile-файли для фронтенду та бекенду.
+1. Зберіть Docker-образ:
+   ```sh
+   sudo docker build -t livoapp BookingApp/BookingApp/
+   sudo docker tag livoapp vsevolod0823/livoapp:latest
+   sudo docker push vsevolod0823/livoapp:latest
+   ```
+2. Запустіть контейнер:
+   ```sh
+   sudo docker run -d --restart=on-failure -v /Booking/Programmers/BookingApp/BookingApp/wwwroot:/wwwroot --name livoapp -p 80:8080 vsevolod0823/livoapp:latest
+   ```
 
-### Використання
-
-1. Перемістіть потрібний Dockerfile у відповідний каталог на сервері.
-2. Перейменуйте файл у `Dockerfile`.
-3. Зберіть Docker-образ.
+> **Примітка:** Docker встановлюється автоматично скриптом у межах Terraform.
