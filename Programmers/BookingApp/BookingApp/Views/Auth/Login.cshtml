@@ -84,10 +84,11 @@
                     Не маєте акаунту? <a href="/Auth/Register">Зареєструватися</a>
                 </div>
 
-                <button class="btn google-btn">
-                    <img src="~/images/ui/icons/google-icon.svg" alt="Google" />
+                <button type="button" class="btn google-btn" onclick="location.href='@Url.Action("GoogleLogin", "Auth")'">
+                    <img src="@Url.Content("~/images/ui/icons/google-icon.svg")" alt="Google" />
                     Увійти через Google
                 </button>
+
             </div>
         </div>
 

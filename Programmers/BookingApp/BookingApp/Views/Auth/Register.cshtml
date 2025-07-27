@@ -69,10 +69,11 @@
                                 Зареєструватися
                             </button>
 
-                            <button type="button" class="google-button" id="googleSignIn">
+                            <button type="button" class="google-button" onclick="location.href='@Url.Action("GoogleLogin", "Auth")'">
                                 <img src="@Url.Content("~/images/ui/icons/google-icon.svg")" alt="Google Icon" />
                                 Зареєструватися через Google
                             </button>
+
                             <div class="sign-in-link">
                                 Вже маєте акаунт? <a href="@Url.Action("Login", "Auth")">Увійти</a>
                             </div>
