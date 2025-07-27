@@ -91,18 +91,21 @@ namespace BookingApp.Services
             {
                 HttpOnly = true,
                 Secure = secure,
-                SameSite = secure ? SameSiteMode.Strict : SameSiteMode.Lax,
-                Expires = tokens.ExpiresAt
+                SameSite = secure ? SameSiteMode.None : SameSiteMode.Lax,
+                Expires = tokens.ExpiresAt,
+                Path = "/"
             });
 
             response.Cookies.Append("refresh_token", tokens.RefreshToken, new CookieOptions
             {
                 HttpOnly = true,
                 Secure = secure,
-                SameSite = secure ? SameSiteMode.Strict : SameSiteMode.Lax,
-                Expires = DateTime.UtcNow.AddDays(7)
+                SameSite = secure ? SameSiteMode.None : SameSiteMode.Lax,
+                Expires = DateTime.UtcNow.AddDays(7),
+                Path = "/"
             });
         }
+
 
 
 
