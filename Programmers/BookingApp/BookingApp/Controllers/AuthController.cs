@@ -4,6 +4,10 @@ using BookingApp.Interfaces;
 using BookingApp.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Identity;
+using System.IdentityModel.Tokens.Jwt;
+using BookingApp.Models.Entities;
+using System.Security.Claims;
 
 namespace BookingApp.Controllers;
 
@@ -13,11 +17,17 @@ public class AuthController : Controller
 {
     private readonly IUserService _userService;
     private readonly IEmailService _emailService;
+    private readonly IConfiguration _config;
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IWebHostEnvironment _env;
 
-    public AuthController(IUserService userService, IEmailService emailService)
+    public AuthController(IUserService userService, IEmailService emailService, IConfiguration config, UserManager<ApplicationUser> userManager, IWebHostEnvironment env)
     {
         _userService = userService;
         _emailService = emailService;
+        _config = config;
+        _userManager = userManager;
+        _env = env;
     }
     [HttpGet]
     public IActionResult Register()
@@ -34,7 +44,26 @@ public class AuthController : Controller
         try
         {
             var tokens = await _userService.RegisterAsync(dto);
-            _userService.SetTokens(Response, tokens);
+
+            var user = await _userManager.FindByEmailAsync(dto.Email); 
+
+            var identity = new ClaimsIdentity(new[]
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(ClaimTypes.Name, user.Email)
+            }, CookieAuthenticationDefaults.AuthenticationScheme);
+
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                new ClaimsPrincipal(identity),
+                new AuthenticationProperties
+                {
+                    IsPersistent = true,
+                    ExpiresUtc = tokens.ExpiresAt
+                });
+
+
+            _userService.SetTokens(Response, tokens, _env);
 
             return RedirectToAction("Index", "Home");
         }
@@ -62,7 +91,27 @@ public class AuthController : Controller
         {
             var tokens = await _userService.LoginAsync(dto);
 
-            _userService.SetTokens(Response, tokens);
+            var handler = new JwtSecurityTokenHandler();
+            var jwt = handler.ReadJwtToken(tokens.AccessToken);
+            var email = jwt.Claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Email)?.Value;
+            var userId = jwt.Claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Sub)?.Value;
+
+            var identity = new ClaimsIdentity(new[]
+            {
+                new Claim(ClaimTypes.NameIdentifier, userId ?? ""),
+                new Claim(ClaimTypes.Name, email ?? "")
+            }, CookieAuthenticationDefaults.AuthenticationScheme);
+
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                new ClaimsPrincipal(identity),
+                new AuthenticationProperties
+                {
+                    IsPersistent = true,
+                    ExpiresUtc = tokens.ExpiresAt
+                });
+
+            _userService.SetTokens(Response, tokens, _env);
             return RedirectToAction("Index", "Home");
         }
         catch (Exception ex)
@@ -184,7 +233,55 @@ public class AuthController : Controller
     {
         return View();
     }
+    [HttpGet]
+    public IActionResult GoogleLogin()
+    {
+        var redirectUri = _config["GoogleOAuth:RedirectUri"];
+        var clientId = _config["GoogleOAuth:ClientId"];
 
+        var url = $"https://accounts.google.com/o/oauth2/v2/auth?" +
+                  $"client_id={clientId}&" +
+                  $"redirect_uri={redirectUri}&" +
+                  $"response_type=code&" +
+                  $"scope=email%20profile&" +
+                  $"access_type=offline&" +
+                  $"prompt=consent";
 
+        return Redirect(url);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> GoogleCallback([FromQuery] string code, [FromServices] IGoogleAuthService googleOAuthService, [FromServices] IUserService userService, [FromServices] UserManager<ApplicationUser> userManager)
+    {
+        if (string.IsNullOrEmpty(code))
+            return BadRequest("Code is missing");
+
+        var tokens = await googleOAuthService.ExternalLoginAsync(code);
+
+        var handler = new JwtSecurityTokenHandler();
+        var jwt = handler.ReadJwtToken(tokens.AccessToken);
+        var email = jwt.Claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Email)?.Value;
+
+        var user = await userManager.FindByEmailAsync(email);
+
+        var identity = new ClaimsIdentity(new[]
+        {
+            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new Claim(ClaimTypes.Name, user.Email)
+        }, CookieAuthenticationDefaults.AuthenticationScheme);
+
+        await HttpContext.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            new ClaimsPrincipal(identity),
+            new AuthenticationProperties
+            {
+                IsPersistent = true,
+                ExpiresUtc = tokens.ExpiresAt
+            });
+
+        _userService.SetTokens(Response, tokens, _env);
+
+        return RedirectToAction("Index", "Home"); 
+    }
 
 }
