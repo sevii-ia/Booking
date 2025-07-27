@@ -83,24 +83,30 @@ namespace BookingApp.Services
                 throw new Exception(string.Join("; ", result.Errors.Select(e => e.Description)));
         }
 
-        public void SetTokens(HttpResponse response, AuthResultDto tokens)
+        public void SetTokens(HttpResponse response, AuthResultDto tokens, IWebHostEnvironment env)
         {
+            var secure = !env.IsDevelopment();
+
             response.Cookies.Append("access_token", tokens.AccessToken, new CookieOptions
             {
-                HttpOnly = false,
-                Secure = true,
-                SameSite = SameSiteMode.Strict,
-                Expires = tokens.ExpiresAt
+                HttpOnly = true,
+                Secure = secure,
+                SameSite = secure ? SameSiteMode.None : SameSiteMode.Lax,
+                Expires = tokens.ExpiresAt,
+                Path = "/"
             });
 
             response.Cookies.Append("refresh_token", tokens.RefreshToken, new CookieOptions
             {
                 HttpOnly = true,
-                Secure = true,
-                SameSite = SameSiteMode.Strict,
-                Expires = DateTime.UtcNow.AddDays(7)
+                Secure = secure,
+                SameSite = secure ? SameSiteMode.None : SameSiteMode.Lax,
+                Expires = DateTime.UtcNow.AddDays(7),
+                Path = "/"
             });
         }
+
+
 
 
     }

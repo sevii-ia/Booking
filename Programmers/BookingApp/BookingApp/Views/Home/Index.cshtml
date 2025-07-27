@@ -4,6 +4,24 @@
 }
 
 @await Html.PartialAsync("HomeSection/_HeaderSection")
+<p><b>IsAuthenticated:</b> @User.Identity.IsAuthenticated</p>
+<p><b>User:</b> @User.Identity.Name</p>
+@if (User.Identity.IsAuthenticated)
+{
+    <p><b>Claims:</b></p>
+    <ul>
+        @foreach (var claim in User.Claims)
+        {
+            <li>@claim.Type: @claim.Value</li>
+        }
+    </ul>
+}
+else
+{
+    <p>Користувач не аутентифікований</p>
+}
+
+
 @await Html.PartialAsync("HomeSection/_OffersSection")
 @await Html.PartialAsync("HomeSection/_BookingCountrysideSection")
 @await Html.PartialAsync("HomeSection/_PlanTripSection")
