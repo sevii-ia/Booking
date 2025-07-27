@@ -525,3 +525,5 @@ FodyWeavers.xsd
 # Logs
 logs/
 *.log
+
+.vs/

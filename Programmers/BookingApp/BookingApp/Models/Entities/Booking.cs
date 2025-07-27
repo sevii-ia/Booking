@@ -10,8 +10,8 @@
     {
         public int Id { get; set; }
 
-        public DateTime CheckInDate { get; set; }
-        public DateTime CheckOutDate { get; set; }
+        public TimeSpan CheckInDate { get; set; }
+        public TimeSpan CheckOutDate { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public BookingStatus Status { get; set; } = BookingStatus.Pending;

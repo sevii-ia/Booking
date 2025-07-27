@@ -4,10 +4,11 @@
     {
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
-        public string Latitude { get; set; } = string.Empty;
-        public string Longitude { get; set; } = string.Empty;
+        public float Latitude { get; set; } 
+        public float Longitude { get; set; }
         public string Street { get; set; } = string.Empty ;
         public string ZipCode { get; set; } = string.Empty;
+        public string ApartmentInfo {  get; set; } = string.Empty;//поверх, номер тд
 
         public int CityId { get; set; }
         public City City { get; set; }
