@@ -11,6 +11,7 @@ using SmartGreenhouse.Repositories;
 using BookingApp.Settings;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.AspNetCore.Authentication.Cookies;
 
 namespace BookingApp
 {
@@ -37,8 +38,15 @@ namespace BookingApp
 
             builder.Services.AddAuthentication(options =>
             {
-                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultAuthenticateScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+                options.DefaultSignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+            })
+            .AddCookie(options =>
+            {
+                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+                options.Cookie.SameSite = SameSiteMode.Lax;
+                options.LoginPath = "/Auth/Login";
             })
             .AddJwtBearer(options =>
             {
@@ -46,23 +54,23 @@ namespace BookingApp
                 {
                     ValidateIssuer = true,
                     ValidIssuer = jwtSettings["Issuer"],
-
                     ValidateAudience = true,
                     ValidAudience = jwtSettings["Audience"],
-
                     ValidateLifetime = true,
-
                     ValidateIssuerSigningKey = true,
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey!))
                 };
             });
+
 
             // services
             builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
             builder.Services.AddScoped<IEmailService, EmailService>();
             builder.Services.AddScoped<IAuthService, AuthService>();
             builder.Services.AddScoped<IUserService, UserService>();
+            builder.Services.AddScoped<IGoogleAuthService, GoogleAuthService>();
             builder.Services.AddMemoryCache();
+            builder.Services.AddHttpClient();
             builder.Services.AddValidatorsFromAssemblyContaining<RegisterUserDtoValidator>();
 
             //fluent validation
@@ -82,6 +90,7 @@ namespace BookingApp
 
             // Settings
             builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("SmtpSettings"));
+            builder.Logging.AddConsole();
 
 
             var app = builder.Build();
