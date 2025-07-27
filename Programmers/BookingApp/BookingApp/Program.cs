@@ -44,10 +44,8 @@ namespace BookingApp
             })
             .AddCookie(options =>
             {
-                options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
-                   ? CookieSecurePolicy.None
-                   : CookieSecurePolicy.Always;
-                options.Cookie.SameSite = SameSiteMode.None;
+                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+                options.Cookie.SameSite = SameSiteMode.Lax;
                 options.LoginPath = "/Auth/Login";
             })
             .AddJwtBearer(options =>

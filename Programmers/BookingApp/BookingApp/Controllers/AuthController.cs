@@ -21,7 +21,12 @@ public class AuthController : Controller
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IWebHostEnvironment _env;
 
-    public AuthController(IUserService userService, IEmailService emailService, IConfiguration config, UserManager<ApplicationUser> userManager, IWebHostEnvironment env)
+    public AuthController(
+        IUserService userService,
+        IEmailService emailService,
+        IConfiguration config,
+        UserManager<ApplicationUser> userManager,
+        IWebHostEnvironment env)
     {
         _userService = userService;
         _emailService = emailService;
@@ -44,8 +49,7 @@ public class AuthController : Controller
         try
         {
             var tokens = await _userService.RegisterAsync(dto);
-
-            var user = await _userManager.FindByEmailAsync(dto.Email); 
+            var user = await _userManager.FindByEmailAsync(dto.Email);
 
             var identity = new ClaimsIdentity(new[]
             {
@@ -62,8 +66,7 @@ public class AuthController : Controller
                     ExpiresUtc = tokens.ExpiresAt
                 });
 
-
-            _userService.SetTokens(Response, tokens, _env);
+            SetTokensToResponse(tokens);
 
             return RedirectToAction("Index", "Home");
         }
@@ -283,5 +286,24 @@ public class AuthController : Controller
 
         return RedirectToAction("Index", "Home"); 
     }
+    private void SetTokensToResponse(AuthResultDto tokens)
+    {
+        bool secure = true; // !_env.IsDevelopment();
 
+        Response.Cookies.Append("access_token", tokens.AccessToken, new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = secure,
+            SameSite = SameSiteMode.Lax, 
+            Expires = tokens.ExpiresAt
+        });
+
+        Response.Cookies.Append("refresh_token", tokens.RefreshToken, new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = secure,
+            SameSite = SameSiteMode.Lax,
+            Expires = DateTime.UtcNow.AddDays(7)
+        });
+    }
 }
