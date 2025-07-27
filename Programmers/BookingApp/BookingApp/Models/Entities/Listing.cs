@@ -11,9 +11,12 @@ namespace BookingApp.Models.Entities
         public int CityId { get; set; }
         public City City { get; set; }
 
-        public string Address { get; set; } = string.Empty;
+        public int AddressId { get; set; }
+        public Address Address { get; set; }
+
         public double Latitude { get; set; }
         public double Longitude { get; set; }
+        public float Size { get; set; }
 
         public int GuestsCount { get; set; }
         public decimal PricePerDay { get; set; }
@@ -22,8 +25,27 @@ namespace BookingApp.Models.Entities
 
         public int RealtorId { get; set; }
         public ApplicationUser Realtor { get; set; } = null!;
-        public int PlacementTypeId { get; set; }
-        public PlacementType PlacementType { get; set; } = null!;
+
+        public int StayTypeId { get; set; }
+        public StayTypes StayType { get; set; }
+
+        public int PropertyTypeId { get; set; }
+        public PropertyTypes PropertyType { get; set; }
+
+        public int CategoryId { get; set; }
+        public ListingCategories Category { get; set; }
+        public bool AllowsChildren { get; set; }
+        public bool ProvidesCribs { get; set; }
+        public bool AllowsPets { get; set; }
+        public int BathroomsCount { get; set; }
+
+        public TimeSpan CheckInFrom { get; set; }
+        public TimeSpan CheckInTo { get; set; }
+        public TimeSpan CheckOutFrom { get; set; }
+        public TimeSpan CheckOutTo { get; set; }
+
+        public bool AcceptLongBookings { get; set; }
+        public DateTime AvailableFrom { get; set; }
 
 
 
