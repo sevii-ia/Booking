@@ -5,7 +5,7 @@ namespace BookingApp.Interfaces
 {
     public interface IAuthService
     {
-        string GenerateJwtToken(ApplicationUser user);
+        Task<string> GenerateJwtToken(ApplicationUser user);
         Task<string> CreateAndSaveRefreshTokenAsync(ApplicationUser user);
         Task<AuthResultDto> GenerateAuthTokensAsync(ApplicationUser user);
     }
