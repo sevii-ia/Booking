@@ -10,5 +10,6 @@ namespace BookingApp.Interfaces
         Task<bool> ValidatePasswordResetCodeAsync(string email, string code);
         Task ResetPasswordAsync(ResetPasswordDto dto);
         void SetTokens(HttpResponse response, AuthResultDto tokens, IWebHostEnvironment env);
+        Task<AuthResultDto> RegisterHostAsync(RegisterUserDto dto);
     }
 }
