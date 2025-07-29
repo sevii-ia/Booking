@@ -204,7 +204,7 @@ public class AuthController : Controller
     [HttpGet]
     public IActionResult ResetPassword()
     {
-        var email =  TempData["ResetEmail"] as string;
+        var email = TempData["ResetEmail"] as string;
         if (string.IsNullOrEmpty(email))
             return RedirectToAction("ForgotPassword");
 
@@ -284,7 +284,7 @@ public class AuthController : Controller
 
         _userService.SetTokens(Response, tokens, _env);
 
-        return RedirectToAction("Index", "Home"); 
+        return RedirectToAction("Index", "Home");
     }
     private void SetTokensToResponse(AuthResultDto tokens)
     {
@@ -294,7 +294,7 @@ public class AuthController : Controller
         {
             HttpOnly = true,
             Secure = secure,
-            SameSite = SameSiteMode.Lax, 
+            SameSite = SameSiteMode.Lax,
             Expires = tokens.ExpiresAt
         });
 
