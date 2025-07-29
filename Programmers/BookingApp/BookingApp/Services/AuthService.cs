@@ -1,6 +1,7 @@
 ﻿using BookingApp.Interfaces;
 using BookingApp.Models.Dtos;
 using BookingApp.Models.Entities;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -13,11 +14,14 @@ namespace BookingApp.Services
     {
         private readonly IRepository<RefreshToken> refreshRepo;
         private readonly IConfiguration _config;
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        public AuthService(IRepository<RefreshToken> refreshRepo, IConfiguration config)
+        public AuthService(IRepository<RefreshToken> refreshRepo, IConfiguration config, UserManager<ApplicationUser> userManager)
         {
             this.refreshRepo = refreshRepo;
             _config = config;
+            _userManager = userManager;
+
         }
         public async Task<string> CreateAndSaveRefreshTokenAsync(ApplicationUser user)
         {
@@ -40,7 +44,7 @@ namespace BookingApp.Services
 
         public async Task<AuthResultDto> GenerateAuthTokensAsync(ApplicationUser user)
         {
-            var accessToken = GenerateJwtToken(user);
+            var accessToken = await GenerateJwtToken(user);
             var refreshToken = await CreateAndSaveRefreshTokenAsync(user);
 
             return new AuthResultDto
@@ -51,18 +55,27 @@ namespace BookingApp.Services
             };
         }
 
-        public string GenerateJwtToken(ApplicationUser user)
+        public async Task<string> GenerateJwtToken(ApplicationUser user)
         {
             var tokenHandler = new JwtSecurityTokenHandler();
             var key = Encoding.UTF8.GetBytes(_config["Jwt:Key"]);
 
+            var claims = new List<Claim>
+    {
+        new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
+        new Claim(JwtRegisteredClaimNames.Email, user.Email ?? "")
+    };
+
+            // Додати ролі до claim'ів
+            var roles = await _userManager.GetRolesAsync(user);
+            foreach (var role in roles)
+            {
+                claims.Add(new Claim(ClaimTypes.Role, role));
+            }
+
             var tokenDescriptor = new SecurityTokenDescriptor
             {
-                Subject = new ClaimsIdentity(new[]
-                {
-                new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-                new Claim(JwtRegisteredClaimNames.Email, user.Email ?? "")
-            }),
+                Subject = new ClaimsIdentity(claims),
                 Expires = DateTime.UtcNow.AddMinutes(15),
                 SigningCredentials = new SigningCredentials(
                     new SymmetricSecurityKey(key),
@@ -93,7 +106,7 @@ namespace BookingApp.Services
 
             var user = oldToken.User;
 
-            var newAccessToken = GenerateJwtToken(user);
+            var newAccessToken = await GenerateJwtToken(user);
             var newRefreshToken = await CreateAndSaveRefreshTokenAsync(user);
 
             return new AuthResultDto
