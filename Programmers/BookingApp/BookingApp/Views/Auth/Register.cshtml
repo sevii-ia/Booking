@@ -27,7 +27,8 @@
                     </div>
                     <div class="registration-section">
                         <h1 class="title">Реєстрація</h1>
-                        @using (Html.BeginForm("Register", "Auth", FormMethod.Post, new { @class = "form", id = "registrationForm" })){
+                        @using (Html.BeginForm("Register", "Auth", FormMethod.Post, new { @class = "form", id = "registrationForm" }))
+                        {
                             <div class="form-fields">
                                 <div class="field-group">
                                     <label class="field-label" for="Name">Введіть своє ім'я</label>
@@ -104,4 +105,3 @@
     </script>
 </body>
 </html>
-
