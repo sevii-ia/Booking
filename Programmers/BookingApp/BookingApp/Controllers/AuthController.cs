@@ -34,6 +34,31 @@ public class AuthController : Controller
         _userManager = userManager;
         _env = env;
     }
+
+    [HttpGet]
+    public IActionResult RegisterHost()
+    {
+        return View();
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> RegisterHost(RegisterUserDto dto)
+    {
+        if (!ModelState.IsValid)
+            return View(dto);
+
+        try
+        {
+            var tokens = await _userService.RegisterHostAsync(dto);
+            return RedirectToAction("Index", "Home");
+        }
+        catch (Exception ex)
+        {
+            ModelState.AddModelError("", ex.Message);
+            return View(dto);
+        }
+    }
+
     [HttpGet]
     public IActionResult Register()
     {

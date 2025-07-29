@@ -21,6 +21,28 @@ namespace BookingApp.Services
             _emailService = emailService;
             _authService = authService;
         }
+        public async Task<AuthResultDto> RegisterHostAsync(RegisterUserDto dto)
+        {
+            var existingUser = await _userManager.FindByEmailAsync(dto.Email);
+            if (existingUser != null)
+                throw new Exception("Користувач з таким email вже існує.");
+
+            var user = new ApplicationUser
+            {
+                UserName = dto.UserName,
+                Email = dto.Email,
+                EmailConfirmed = true
+            };
+
+            var result = await _userManager.CreateAsync(user, dto.Password);
+            if (!result.Succeeded)
+                throw new Exception(string.Join("; ", result.Errors.Select(e => e.Description)));
+
+            await _userManager.AddToRoleAsync(user, "Host");
+
+            return await _authService.GenerateAuthTokensAsync(user);
+        }
+
         public async Task<AuthResultDto> RegisterAsync(RegisterUserDto dto)
         {
             var existingUser = await _userManager.FindByEmailAsync(dto.Email);
@@ -31,12 +53,14 @@ namespace BookingApp.Services
             {
                 UserName = dto.UserName,
                 Email = dto.Email,
-                EmailConfirmed = true 
+                EmailConfirmed = true
             };
 
             var result = await _userManager.CreateAsync(user, dto.Password);
             if (!result.Succeeded)
                 throw new Exception(string.Join("; ", result.Errors.Select(e => e.Description)));
+
+            await _userManager.AddToRoleAsync(user, "User");
 
             return await _authService.GenerateAuthTokensAsync(user);
         }

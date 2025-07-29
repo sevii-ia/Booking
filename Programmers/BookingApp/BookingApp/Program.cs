@@ -17,7 +17,7 @@ namespace BookingApp
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
             builder.Services.AddDbContext<AppDbContext>(options =>
@@ -66,7 +66,11 @@ namespace BookingApp
             // services
             builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
             builder.Services.AddScoped<IEmailService, EmailService>();
-            builder.Services.AddScoped<IAuthService, AuthService>();
+            builder.Services.AddScoped<IAuthService, AuthService>(sp =>
+                new AuthService(
+                    sp.GetRequiredService<IRepository<RefreshToken>>(),
+                    sp.GetRequiredService<IConfiguration>(),
+                    sp.GetRequiredService<UserManager<ApplicationUser>>()));
             builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.AddScoped<IGoogleAuthService, GoogleAuthService>();
             builder.Services.AddMemoryCache();
@@ -94,7 +98,20 @@ namespace BookingApp
 
 
             var app = builder.Build();
-            
+
+            using (var scope = app.Services.CreateScope())
+            {
+                var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<int>>>();
+                string[] roleNames = { "User", "Host" };
+                foreach (var roleName in roleNames)
+                {
+                    if (!await roleManager.RoleExistsAsync(roleName))
+                    {
+                        await roleManager.CreateAsync(new IdentityRole<int> { Name = roleName });
+                    }
+                }
+            }
+
             app.UseSwagger();
             app.UseSwaggerUI();
 
