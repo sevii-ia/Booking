@@ -1,9 +1,10 @@
 ﻿using BookingApp.Models.Dtos;
+using BookingApp.Models.Entities;
 
 namespace BookingApp.Interfaces
 {
     public interface IGoogleAuthService
     {
-        Task<AuthResultDto> ExternalLoginAsync(string code);
+        Task<ApplicationUser> ExternalLoginUserAsync(string code);
     }
 }

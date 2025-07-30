@@ -12,6 +12,7 @@ using BookingApp.Settings;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 
 namespace BookingApp
 {
@@ -20,64 +21,11 @@ namespace BookingApp
         public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+            // Database
             builder.Services.AddDbContext<AppDbContext>(options =>
             options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-            // Add services to the container.
-            builder.Services.AddControllersWithViews();
-
-            builder.Services.AddEndpointsApiExplorer();
-            builder.Services.AddSwaggerGen();
-
-            var jwtSettings = builder.Configuration.GetSection("Jwt");
-            var secretKey = jwtSettings.GetValue<string>("Key");
-            if (string.IsNullOrEmpty(secretKey))
-            {
-                throw new InvalidOperationException("JWT Secret Key is missing or empty in appsettings.json.");
-            }
-
-            builder.Services.AddAuthentication(options =>
-            {
-                options.DefaultAuthenticateScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-                options.DefaultChallengeScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-                options.DefaultSignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-            })
-            .AddCookie(options =>
-            {
-                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
-                options.Cookie.SameSite = SameSiteMode.Lax;
-                options.LoginPath = "/Auth/Login";
-            })
-            .AddJwtBearer(options =>
-            {
-                options.TokenValidationParameters = new TokenValidationParameters
-                {
-                    ValidateIssuer = true,
-                    ValidIssuer = jwtSettings["Issuer"],
-                    ValidateAudience = true,
-                    ValidAudience = jwtSettings["Audience"],
-                    ValidateLifetime = true,
-                    ValidateIssuerSigningKey = true,
-                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey!))
-                };
-            });
-
-
-            // services
-            builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
-            builder.Services.AddScoped<IEmailService, EmailService>();
-            builder.Services.AddScoped<IAuthService, AuthService>(sp =>
-                new AuthService(
-                    sp.GetRequiredService<IRepository<RefreshToken>>(),
-                    sp.GetRequiredService<IConfiguration>(),
-                    sp.GetRequiredService<UserManager<ApplicationUser>>()));
-            builder.Services.AddScoped<IUserService, UserService>();
-            builder.Services.AddScoped<IGoogleAuthService, GoogleAuthService>();
-            builder.Services.AddMemoryCache();
-            builder.Services.AddHttpClient();
-            builder.Services.AddValidatorsFromAssemblyContaining<RegisterUserDtoValidator>();
-
-            //fluent validation
+            // MVC + FluentValidation
             builder.Services.AddControllersWithViews()
                 .AddFluentValidation(fv =>
                 {
@@ -85,19 +33,69 @@ namespace BookingApp
                     fv.DisableDataAnnotationsValidation = true;
                 });
 
-
-
+            // Add services to the container.
+            // Identity
             builder.Services.AddIdentity<ApplicationUser, IdentityRole<int>>()
                 .AddEntityFrameworkStores<AppDbContext>()
-                   .AddErrorDescriber<Services.IdentityErrorDescriber>()
-                .AddDefaultTokenProviders();
+                .AddDefaultTokenProviders()
+                .AddErrorDescriber<Services.IdentityErrorDescriber>();
 
-            // Settings
+
+            // Cookie settings
+            builder.Services.ConfigureApplicationCookie(options =>
+            {
+                options.LoginPath = "/Auth/Login";
+                options.LogoutPath = "/Auth/Logout";
+                options.AccessDeniedPath = "/Auth/AccessDenied";
+                options.Cookie.HttpOnly = true;
+                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+                options.ExpireTimeSpan = TimeSpan.FromDays(15);
+                options.SlidingExpiration = true;
+            });
+            // Authorization
+            builder.Services.AddAuthorization();
+
+            // DI services
+            builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
+            builder.Services.AddScoped<IEmailService, EmailService>();
+            //builder.Services.AddScoped<IAuthService, AuthService>();
+            builder.Services.AddScoped<IUserService, UserService>();
+            builder.Services.AddScoped<IGoogleAuthService, GoogleAuthService>();
+            builder.Services.AddMemoryCache();
+            builder.Services.AddHttpClient();
             builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("SmtpSettings"));
             builder.Logging.AddConsole();
 
+          
+
+            builder.Logging.AddConsole();
 
             var app = builder.Build();
+
+            // Seeder roles
+            using (var scope = app.Services.CreateScope())
+            {
+                var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<int>>>();
+                string[] roleNames = { "User", "Host" };
+                foreach (var roleName in roleNames)
+                {
+                    if (!await roleManager.RoleExistsAsync(roleName))
+                    {
+                        await roleManager.CreateAsync(new IdentityRole<int> { Name = roleName });
+                    }
+                }
+            }
+            // Middlewares
+            if (!app.Environment.IsDevelopment())
+            {
+                app.UseExceptionHandler("/Home/Error");
+                app.UseHsts();
+            }
+            if (app.Environment.IsDevelopment() &&
+            builder.Configuration["BROWSERLINK_ENABLED"] != "false")
+            {
+                
+            }
 
             using (var scope = app.Services.CreateScope())
             {
@@ -112,14 +110,10 @@ namespace BookingApp
                 }
             }
 
-            app.UseSwagger();
-            app.UseSwaggerUI();
 
-            // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
             {
                 app.UseExceptionHandler("/Home/Error");
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
                 app.UseHsts();
             }
 
@@ -127,7 +121,7 @@ namespace BookingApp
             app.UseStaticFiles();
 
             app.UseRouting();
-
+          
             app.UseAuthentication();
             app.UseAuthorization();
 

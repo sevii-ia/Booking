@@ -43,7 +43,7 @@
                                 <div class="field-group">
                                     <label class="field-label" for="Password">Пароль</label>
                                     <div class="password-field">
-                                        @Html.PasswordFor(m => m.Password, new { @class = "field-input password-input", placeholder = "ваш пароль", required = "required" })
+                                        @Html.PasswordFor(m => m.Password, new { @class = "field-input password-input", id = "Password", placeholder = "ваш пароль", required = "required" })
                                         <button type="button" class="password-toggle" id="passwordToggle">
                                             <img src="@Url.Content("~/images/ui/icons/eye.svg")" alt="Show Password" class="eye-icon" />
                                             <img src="@Url.Content("~/images/ui/icons/eye-off.svg")" alt="Hide Password" class="eye-off-icon" />
@@ -97,11 +97,11 @@
           passwordToggle.classList.toggle("password-visible", !isPasswordVisible);
         });
         const form = document.getElementById("registrationForm");
-        const googleButton = document.getElementById("googleSignIn");
-        googleButton.addEventListener("click", function () {
-          console.log("Google sign-in clicked");
-          alert("Google реєстрація (демо)");
-        });
+        // const googleButton = document.getElementById("googleSignIn");
+        // googleButton.addEventListener("click", function () {
+        //   console.log("Google sign-in clicked");
+        //   alert("Google реєстрація (демо)");
+        // });
     </script>
 </body>
 </html>
