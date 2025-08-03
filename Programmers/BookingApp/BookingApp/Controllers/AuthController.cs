@@ -32,6 +32,7 @@ public class AuthController : Controller
         _userManager = userManager;
         _env = env;
     }
+  
 
     [HttpGet]
     public IActionResult RegisterHost()
@@ -109,11 +110,10 @@ public class AuthController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
-        await _userService.LogoutAsync(); 
-        return RedirectToAction("Login");
+        await _userService.LogoutAsync();
+        return RedirectToAction("Index", "Home");
     }
-
-
+  
     [HttpGet]
     public IActionResult ForgotPassword()
     {
