@@ -51,9 +51,12 @@
             }
             else
             {
-                <a asp-controller="Auth" asp-action="Logout" class="px-4 py-3 bg-white rounded-lg text-black text-xl font-normal hover:bg-red-100 transition">
-                    Вийти
-                </a>
+                <form asp-controller="Auth" asp-action="Logout" method="post" class="inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="px-4 py-3 bg-white rounded-lg text-black text-xl font-normal hover:bg-red-100 transition">
+                        Вийти
+                    </button>
+                </form>
             }
         </div>
     </nav>
