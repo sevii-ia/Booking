@@ -1,0 +1,49 @@
+﻿@{
+    Layout = null;
+    ViewData["Title"] = "Реєстрація помешкання – Крок 1";
+}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Roboto:wght@400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/RegisterHousing.css" />
+</head>
+<body>
+    <div class="layout-left"></div>
+    <div class="layout-right"></div>
+
+    <div class="container">
+        <div class="progress">1/30</div>
+        <div class="section-title">
+            <h1>Що можуть забронювати гості?</h1>
+            <p>Виберіть будь ласка один варіант</p>
+        </div>
+
+        <div class="card-block">
+            <div class="card">
+                <img src="/images/ui/icons/House.svg" alt="Помешкання" class="card-icon" />
+                <h2>Помешкання цілком</h2>
+                <p>Гість може користуватися всім помешканням і не має ділити його з іншими гостями або господарем.</p>
+                <a asp-action="StartFullPropertyFlow" class="button">Зареєструйте своє помешкання</a>
+            </div>
+
+            <div class="card">
+                <img src="/images/ui/icons/House2.svg" alt="Кімната" class="card-icon" />
+                <h2>Окрема кімната</h2>
+                <p>Гість орендує кімнату в помешканні. Зони спільного користування він ділитиме з господарем або іншими гостями.</p>
+                <a asp-action="StartRoomFlow" class="button">Зареєструйте своє помешкання</a>
+            </div>
+        </div>
+
+        <div class="back-button">
+            <a href="/" class="back-link">
+                <img src="/images/ui/icons/left-circle.svg" alt="Назад" class="back-icon" />
+                <span>Повернутися назад</span>
+            </a>
+        </div>
+    </div>
+</body>
+</html>
