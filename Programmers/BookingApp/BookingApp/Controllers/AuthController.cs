@@ -11,8 +11,6 @@ using System.Security.Claims;
 
 namespace BookingApp.Controllers;
 
-//[ApiController]
-//[Route("api/[controller]")]
 public class AuthController : Controller
 {
     private readonly IUserService _userService;
@@ -49,7 +47,7 @@ public class AuthController : Controller
 
         try
         {
-            var tokens = await _userService.RegisterHostAsync(dto);
+            await _userService.RegisterHostAsync(dto);
             return RedirectToAction("Index", "Home");
         }
         catch (Exception ex)
@@ -73,26 +71,7 @@ public class AuthController : Controller
 
         try
         {
-            var tokens = await _userService.RegisterAsync(dto);
-            var user = await _userManager.FindByEmailAsync(dto.Email);
-
-            var identity = new ClaimsIdentity(new[]
-            {
-                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new Claim(ClaimTypes.Name, user.Email)
-            }, CookieAuthenticationDefaults.AuthenticationScheme);
-
-            await HttpContext.SignInAsync(
-                CookieAuthenticationDefaults.AuthenticationScheme,
-                new ClaimsPrincipal(identity),
-                new AuthenticationProperties
-                {
-                    IsPersistent = true,
-                    ExpiresUtc = tokens.ExpiresAt
-                });
-
-            SetTokensToResponse(tokens);
-
+            await _userService.RegisterAsync(dto);
             return RedirectToAction("Index", "Home");
         }
         catch (Exception ex)
@@ -117,29 +96,7 @@ public class AuthController : Controller
 
         try
         {
-            var tokens = await _userService.LoginAsync(dto);
-
-            var handler = new JwtSecurityTokenHandler();
-            var jwt = handler.ReadJwtToken(tokens.AccessToken);
-            var email = jwt.Claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Email)?.Value;
-            var userId = jwt.Claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Sub)?.Value;
-
-            var identity = new ClaimsIdentity(new[]
-            {
-                new Claim(ClaimTypes.NameIdentifier, userId ?? ""),
-                new Claim(ClaimTypes.Name, email ?? "")
-            }, CookieAuthenticationDefaults.AuthenticationScheme);
-
-            await HttpContext.SignInAsync(
-                CookieAuthenticationDefaults.AuthenticationScheme,
-                new ClaimsPrincipal(identity),
-                new AuthenticationProperties
-                {
-                    IsPersistent = true,
-                    ExpiresUtc = tokens.ExpiresAt
-                });
-
-            _userService.SetTokens(Response, tokens, _env);
+            await _userService.LoginAsync(dto);
             return RedirectToAction("Index", "Home");
         }
         catch (Exception ex)
@@ -148,6 +105,14 @@ public class AuthController : Controller
             return View(dto);
         }
     }
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Logout()
+    {
+        await _userService.LogoutAsync(); 
+        return RedirectToAction("Login");
+    }
+
 
     [HttpGet]
     public IActionResult ForgotPassword()
@@ -229,7 +194,7 @@ public class AuthController : Controller
     [HttpGet]
     public IActionResult ResetPassword()
     {
-        var email =  TempData["ResetEmail"] as string;
+        var email = TempData["ResetEmail"] as string;
         if (string.IsNullOrEmpty(email))
             return RedirectToAction("ForgotPassword");
 
@@ -279,56 +244,21 @@ public class AuthController : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> GoogleCallback([FromQuery] string code, [FromServices] IGoogleAuthService googleOAuthService, [FromServices] IUserService userService, [FromServices] UserManager<ApplicationUser> userManager)
+    public async Task<IActionResult> GoogleCallback(
+    [FromQuery] string code,
+    [FromServices] IGoogleAuthService googleOAuthService,
+    [FromServices] SignInManager<ApplicationUser> signInManager)
     {
         if (string.IsNullOrEmpty(code))
             return BadRequest("Code is missing");
 
-        var tokens = await googleOAuthService.ExternalLoginAsync(code);
+        var user = await googleOAuthService.ExternalLoginUserAsync(code);
+        if (user == null)
+            return BadRequest("Google login failed");
 
-        var handler = new JwtSecurityTokenHandler();
-        var jwt = handler.ReadJwtToken(tokens.AccessToken);
-        var email = jwt.Claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Email)?.Value;
-
-        var user = await userManager.FindByEmailAsync(email);
-
-        var identity = new ClaimsIdentity(new[]
-        {
-            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new Claim(ClaimTypes.Name, user.Email)
-        }, CookieAuthenticationDefaults.AuthenticationScheme);
-
-        await HttpContext.SignInAsync(
-            CookieAuthenticationDefaults.AuthenticationScheme,
-            new ClaimsPrincipal(identity),
-            new AuthenticationProperties
-            {
-                IsPersistent = true,
-                ExpiresUtc = tokens.ExpiresAt
-            });
-
-        _userService.SetTokens(Response, tokens, _env);
-
-        return RedirectToAction("Index", "Home"); 
+        await signInManager.SignInAsync(user, isPersistent: false);
+        return RedirectToAction("Index", "Home");
     }
-    private void SetTokensToResponse(AuthResultDto tokens)
-    {
-        bool secure = true; // !_env.IsDevelopment();
 
-        Response.Cookies.Append("access_token", tokens.AccessToken, new CookieOptions
-        {
-            HttpOnly = true,
-            Secure = secure,
-            SameSite = SameSiteMode.Lax, 
-            Expires = tokens.ExpiresAt
-        });
 
-        Response.Cookies.Append("refresh_token", tokens.RefreshToken, new CookieOptions
-        {
-            HttpOnly = true,
-            Secure = secure,
-            SameSite = SameSiteMode.Lax,
-            Expires = DateTime.UtcNow.AddDays(7)
-        });
-    }
 }
