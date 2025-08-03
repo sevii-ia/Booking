@@ -13,6 +13,8 @@ using System.Text;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
+using System.Net.NetworkInformation;
+using Microsoft.Extensions.FileProviders;
 
 namespace BookingApp
 {
@@ -119,6 +121,13 @@ namespace BookingApp
 
             app.UseHttpsRedirection();
             app.UseStaticFiles();
+
+            //string imagesPath = Path.Combine(builder.Environment.WebRootPath, "images");
+            //app.UseStaticFiles(new StaticFileOptions
+            //{
+            //    FileProvider = new PhysicalFileProvider("imagesPath"),
+            //    RequestPath = "/images/listings"
+            //});
 
             app.UseRouting();
           
