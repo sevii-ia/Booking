@@ -1,6 +1,8 @@
-﻿namespace BookingApp.Services
+﻿using BookingApp.Interfaces;
+
+namespace BookingApp.Services
 {
-    public class ImageService
+    public class ImageService:IImageService
     {
         private readonly IWebHostEnvironment environment;
         private string imagesPath;
