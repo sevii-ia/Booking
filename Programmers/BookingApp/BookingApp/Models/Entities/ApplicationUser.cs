@@ -14,6 +14,7 @@ namespace BookingApp.Models.Entities
         public string? UserPhotoUrl { get; set; }
         public string Citizenship { get; set; } = string.Empty;
         public string Sex { get; set; } = string.Empty;
+        public string? OwnerType { get; set; }
 
         public ICollection<Listing> Listings { get; set; } = new List<Listing>();
         public ICollection<Booking> Bookings { get; set; } = new List<Booking>();

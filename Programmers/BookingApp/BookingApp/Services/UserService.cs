@@ -21,22 +21,38 @@ namespace BookingApp.Services
             _signInManager = signInManager;
             _emailService = emailService;
         }
-        public async Task RegisterHostAsync(RegisterUserDto dto)
+        public async Task UpdateHostProfileAsync(int userId, UpdateUserProfileDto dto)
         {
-            var existingUser = await _userManager.FindByEmailAsync(dto.Email);
-            if (existingUser != null)
-                throw new Exception("Користувач з таким email вже існує.");
+            var user = await _userManager.FindByIdAsync(userId.ToString());
+            if (user == null)
+                throw new Exception("Користувача не знайдено");
+
+            user.OwnerType = dto.OwnerType;
+            user.LastName = dto.LastName;
+            user.Birthday = dto.Birthday;
+
+            var result = await _userManager.UpdateAsync(user);
+            if (!result.Succeeded)
+                throw new Exception(string.Join("; ", result.Errors.Select(e => e.Description)));
+        }
+
+        public async Task RegisterHostAsync(RegisterHostDto dto)
+        {
+            //var existingUser = await _userManager.FindByEmailAsync(dto.Email);
+            //if (existingUser != null)
+            //    throw new Exception("Користувач з таким email вже існує.");
 
             var user = new ApplicationUser
             {
-                UserName = dto.UserName,
+                FirstName = dto.FirstName,
+                UserName = dto.FirstName,
                 Email = dto.Email,
-                EmailConfirmed = true
+                EmailConfirmed = false
             };
 
             var result = await _userManager.CreateAsync(user, dto.Password);
             if (!result.Succeeded)
-                throw new Exception(string.Join("; ", result.Errors.Select(e => e.Description)));
+                Console.WriteLine(string.Join("; ", result.Errors.Select(e => e.Description)));
 
             await _userManager.AddToRoleAsync(user, "Host");
 
@@ -110,7 +126,14 @@ namespace BookingApp.Services
                 throw new Exception(string.Join("; ", result.Errors.Select(e => e.Description)));
         }
 
-        
+        public async Task SendVerificationCodeAsync(string email)
+        {
+            var code = await _emailService.GenerateCodeAsync(email);
+            var subject = "Код підтвердження реєстрації";
+            var body = $"Ваш код: <b>{code}</b>. Діє 10 хвилин.";
+            await _emailService.SendEmailAsync(new[] { email }, subject, body, isHtml: true);
+        }
+
 
 
 

@@ -1,4 +1,4 @@
-﻿@model BookingApp.Models.Dtos.RegisterUserDto
+﻿@model BookingApp.Models.Dtos.RegisterHostDto
 @{
     Layout = null;
 }
@@ -10,9 +10,6 @@
     <title>Livo - Реєстрація</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet" />
     <link href="@Url.Content("~/css/register.css")" rel="stylesheet" />
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
 </head>
 <body>
     <div class="container">
@@ -27,22 +24,23 @@
                         <div class="tagline">
                             Створіть акаунт, щоб зареєструвати та керувати своїм помешканням
                         </div>
-                        @using (Html.BeginForm("RegisterHost", "Auth", FormMethod.Post, new { @class = "form", id = "registrationForm" })){
+                        @using (Html.BeginForm("RegisterHost", "Auth", FormMethod.Post, new { @class = "form", id = "registrationForm" }))
+                        {
                             <div class="form-fields">
                                 <div class="field-group">
-                                    <label class="field-label" for="Name">Введіть своє ім'я</label>
-                                    @Html.TextBoxFor(m => m.UserName, new { @class = "field-input", placeholder = "Ім'я", required = "required" })
-                                    @Html.ValidationMessageFor(m => m.UserName, "", new { @class = "text-danger" })
+                                    <label class="field-label" for="FirstName">Введіть своє ім'я</label>
+                                    @Html.TextBoxFor(m => m.FirstName, new { id = "FirstName", @class = "field-input", placeholder = "Ім'я", required = "required", autocomplete = "name" })
+                                    @Html.ValidationMessageFor(m => m.FirstName, "", new { @class = "text-danger" })
                                 </div>
                                 <div class="field-group">
                                     <label class="field-label" for="Email">Електронна адреса</label>
-                                    @Html.TextBoxFor(m => m.Email, new { @class = "field-input", placeholder = "example@gmail.com", required = "required", type = "email" })
+                                    @Html.TextBoxFor(m => m.Email, new { id = "Email", @class = "field-input", placeholder = "example@gmail.com", required = "required", type = "email", autocomplete = "email" })
                                     @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
                                 </div>
                                 <div class="field-group">
                                     <label class="field-label" for="Password">Пароль</label>
                                     <div class="password-field">
-                                        @Html.PasswordFor(m => m.Password, new { @class = "field-input password-input", placeholder = "ваш пароль", required = "required" })
+                                        @Html.PasswordFor(m => m.Password, new { id = "Password", @class = "field-input password-input", placeholder = "ваш пароль", required = "required", autocomplete = "new-password" })
                                         <button type="button" class="password-toggle" id="passwordToggle">
                                             <img src="@Url.Content("~/images/ui/icons/eye.svg")" alt="Show Password" class="eye-icon" />
                                             <img src="@Url.Content("~/images/ui/icons/eye-off.svg")" alt="Hide Password" class="eye-off-icon" />
@@ -51,13 +49,10 @@
                                     @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger" })
                                 </div>
                             </div>
+                           
 
                             <div class="checkbox-group">
-                                <input type="checkbox"
-                                       class="checkbox"
-                                       id="terms"
-                                       name="terms"
-                                       required />
+                                <input type="checkbox" class="checkbox" id="terms" name="terms" required />
                                 <label class="checkbox-label" for="terms">
                                     Створюючи новий акаунт, ви погоджуєтеся з нашими
                                     <a href="#">Правилами й умовами</a> та
@@ -65,11 +60,7 @@
                                 </label>
                             </div>
 
-                            <button type="submit" class="register-button">
-                                Зареєструватися
-                            </button>
-
-                            <div style="width: 336px; text-align: center"><span style="color: black; font-size: 13px; font-family: Inter; font-weight: 400; word-wrap: break-word">Є питання щодо вашого помешкання або Екстранету? Відвідайте </span><span style="color: #46818F; font-size: 13px; font-family: Inter; font-weight: 400; word-wrap: break-word">центр допомоги партнерам</span><span style="color: black; font-size: 13px; font-family: Inter; font-weight: 400; word-wrap: break-word">, щоб дізнатися більше. </span></div>
+                            <button type="submit" class="register-button">Зареєструватися</button>
 
                             <div class="sign-in-link">
                                 Вже маєте акаунт? <a href="@Url.Action("Login", "Auth")">Увійти</a>
@@ -79,26 +70,24 @@
                 </div>
             </div>
         </div>
-
         <div class="hero-section">
             <img class="hero-image" src="@Url.Content("~/images/ui/images/45e969eb9fe883b021fe3e97851adaeeb38ca99c.jpg")" />
         </div>
     </div>
+
     <script>
-        const passwordToggle = document.getElementById("passwordToggle");
-        const passwordInput = document.getElementById("Password");
-        passwordToggle.addEventListener("click", function () {
-          const isPasswordVisible = passwordInput.type === "text";
-          passwordInput.type = isPasswordVisible ? "password" : "text";
-          passwordToggle.classList.toggle("password-visible", !isPasswordVisible);
-        });
-        const form = document.getElementById("registrationForm");
-        const googleButton = document.getElementById("googleSignIn");
-        googleButton.addEventListener("click", function () {
-          console.log("Google sign-in clicked");
-          alert("Google реєстрація (демо)");
+        document.addEventListener("DOMContentLoaded", () => {
+            const passwordToggle = document.getElementById("passwordToggle");
+            const passwordInput = document.getElementById("Password");
+
+            if (passwordToggle && passwordInput) {
+                passwordToggle.addEventListener("click", () => {
+                    const isPasswordVisible = passwordInput.type === "text";
+                    passwordInput.type = isPasswordVisible ? "password" : "text";
+                    passwordToggle.classList.toggle("password-visible", !isPasswordVisible);
+                });
+            }
         });
     </script>
 </body>
 </html>
-
