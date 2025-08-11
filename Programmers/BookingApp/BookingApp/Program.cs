@@ -12,6 +12,7 @@ using BookingApp.Settings;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using BookingApp.Configurations;
 
 namespace BookingApp
 {
@@ -20,8 +21,12 @@ namespace BookingApp
         public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+
             builder.Services.AddDbContext<AppDbContext>(options =>
-            options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
+                       .ConfigureWarnings(warnings =>
+                           warnings.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning))
+            );
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
@@ -62,7 +67,6 @@ namespace BookingApp
                 };
             });
 
-
             // services
             builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
             builder.Services.AddScoped<IEmailService, EmailService>();
@@ -85,23 +89,22 @@ namespace BookingApp
                     fv.DisableDataAnnotationsValidation = true;
                 });
 
-
-
             builder.Services.AddIdentity<ApplicationUser, IdentityRole<int>>()
                 .AddEntityFrameworkStores<AppDbContext>()
-                   .AddErrorDescriber<Services.IdentityErrorDescriber>()
+                .AddErrorDescriber<Services.IdentityErrorDescriber>()
                 .AddDefaultTokenProviders();
 
             // Settings
             builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("SmtpSettings"));
             builder.Logging.AddConsole();
 
-
             var app = builder.Build();
 
             using (var scope = app.Services.CreateScope())
             {
-                var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<int>>>();
+                var services = scope.ServiceProvider;
+
+                var roleManager = services.GetRequiredService<RoleManager<IdentityRole<int>>>();
                 string[] roleNames = { "User", "Host" };
                 foreach (var roleName in roleNames)
                 {
@@ -110,16 +113,18 @@ namespace BookingApp
                         await roleManager.CreateAsync(new IdentityRole<int> { Name = roleName });
                     }
                 }
+
+                await DbSeeder.SeedUsersAsync(services);  // Call your user seeding here
             }
+
+
 
             app.UseSwagger();
             app.UseSwaggerUI();
 
-            // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
             {
                 app.UseExceptionHandler("/Home/Error");
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
                 app.UseHsts();
             }
 
