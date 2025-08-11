@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BookingApp.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20250810192541_UpdateRemoteDb")]
-    partial class UpdateRemoteDb
+    [Migration("20250811085745_Initial")]
+    partial class Initial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -63,6 +63,85 @@ namespace BookingApp.Migrations
                     b.HasIndex("CityId");
 
                     b.ToTable("Addresses");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            ApartmentInfo = "1 поверх",
+                            CityId = 1,
+                            Latitude = 49.8419f,
+                            Longitude = 24.0315f,
+                            Name = "Площа Ринок, 1",
+                            Street = "Площа Ринок",
+                            ZipCode = "79000"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            ApartmentInfo = "3 поверх",
+                            CityId = 1,
+                            Latitude = 49.8413f,
+                            Longitude = 24.0307f,
+                            Name = "вул. Валова, 10",
+                            Street = "Валова",
+                            ZipCode = "79000"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            ApartmentInfo = "2 поверх",
+                            CityId = 1,
+                            Latitude = 49.8431f,
+                            Longitude = 24.0284f,
+                            Name = "вул. Друкарська, 7",
+                            Street = "Друкарська",
+                            ZipCode = "79000"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            ApartmentInfo = "4 поверх",
+                            CityId = 3,
+                            Latitude = 48.922f,
+                            Longitude = 24.71f,
+                            Name = "вул. Незалежності, 15",
+                            Street = "Незалежності",
+                            ZipCode = "76000"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            ApartmentInfo = "1 поверх",
+                            CityId = 3,
+                            Latitude = 48.9235f,
+                            Longitude = 24.7087f,
+                            Name = "вул. Мазепи, 22",
+                            Street = "Мазепи",
+                            ZipCode = "76000"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            ApartmentInfo = "5 поверх",
+                            CityId = 5,
+                            Latitude = 50.4477f,
+                            Longitude = 30.5196f,
+                            Name = "Хрещатик, 22",
+                            Street = "Хрещатик",
+                            ZipCode = "01001"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            ApartmentInfo = "10 поверх",
+                            CityId = 5,
+                            Latitude = 50.449f,
+                            Longitude = 30.5169f,
+                            Name = "вул. Сагайдачного, 10",
+                            Street = "Сагайдачного",
+                            ZipCode = "01002"
+                        });
                 });
 
             modelBuilder.Entity("BookingApp.Models.Entities.AdminLog", b =>
@@ -111,6 +190,48 @@ namespace BookingApp.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Amenities");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Кондиціонер"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Опалення"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Безкоштовний Wi-Fi"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Кухня"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Name = "Пральна машина"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Name = "Телевізор"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Name = "Сніданок включено"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Name = "Парковка для гостей"
+                        });
                 });
 
             modelBuilder.Entity("BookingApp.Models.Entities.ApplicationUser", b =>
@@ -210,6 +331,88 @@ namespace BookingApp.Migrations
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
 
                     b.ToTable("AspNetUsers", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            AccessFailedCount = 0,
+                            Birthday = new DateTime(1985, 3, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Citizenship = "Україна",
+                            ConcurrencyStamp = "5fa20159-2e0e-4861-8f28-26c5ff83ecc7",
+                            CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "realtor.lviv@example.com",
+                            EmailConfirmed = true,
+                            FirstName = "Іван",
+                            IsBlocked = false,
+                            LastName = "Львівський",
+                            LockoutEnabled = false,
+                            PhoneNumber = "+380501112233",
+                            PhoneNumberConfirmed = false,
+                            Sex = "Чоловік",
+                            TwoFactorEnabled = false,
+                            UserName = "realtor_lviv"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            AccessFailedCount = 0,
+                            Birthday = new DateTime(1990, 7, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Citizenship = "Україна",
+                            ConcurrencyStamp = "d5514a34-cb2f-4ae3-810c-6ec502de7c9c",
+                            CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "realtor.kyiv@example.com",
+                            EmailConfirmed = true,
+                            FirstName = "Олена",
+                            IsBlocked = false,
+                            LastName = "Київська",
+                            LockoutEnabled = false,
+                            PhoneNumber = "+380672223344",
+                            PhoneNumberConfirmed = false,
+                            Sex = "Жінка",
+                            TwoFactorEnabled = false,
+                            UserName = "realtor_kyiv"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            AccessFailedCount = 0,
+                            Birthday = new DateTime(1995, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Citizenship = "Україна",
+                            ConcurrencyStamp = "1d50e3f1-7b51-4b6d-94b5-6d957a7ce6c4",
+                            CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "client1@example.com",
+                            EmailConfirmed = true,
+                            FirstName = "Петро",
+                            IsBlocked = false,
+                            LastName = "Клієнт",
+                            LockoutEnabled = false,
+                            PhoneNumber = "+380931112233",
+                            PhoneNumberConfirmed = false,
+                            Sex = "Чоловік",
+                            TwoFactorEnabled = false,
+                            UserName = "client1"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            AccessFailedCount = 0,
+                            Birthday = new DateTime(1993, 5, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Citizenship = "Україна",
+                            ConcurrencyStamp = "ac19ebb6-1091-40cd-ab9f-99a429718198",
+                            CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "client2@example.com",
+                            EmailConfirmed = true,
+                            FirstName = "Анна",
+                            IsBlocked = false,
+                            LastName = "Клієнтка",
+                            LockoutEnabled = false,
+                            PhoneNumber = "+380991234567",
+                            PhoneNumberConfirmed = false,
+                            Sex = "Жінка",
+                            TwoFactorEnabled = false,
+                            UserName = "client2"
+                        });
                 });
 
             modelBuilder.Entity("BookingApp.Models.Entities.Booking", b =>
@@ -250,6 +453,28 @@ namespace BookingApp.Migrations
                     b.HasIndex("ListingId");
 
                     b.ToTable("Bookings");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CheckInDate = new TimeSpan(0, 0, 0, 14, 0),
+                            CheckOutDate = new TimeSpan(0, 0, 0, 11, 0),
+                            ClientId = 3,
+                            CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            ListingId = 1,
+                            Status = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CheckInDate = new TimeSpan(0, 0, 0, 14, 0),
+                            CheckOutDate = new TimeSpan(0, 0, 0, 11, 0),
+                            ClientId = 4,
+                            CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            ListingId = 2,
+                            Status = 0
+                        });
                 });
 
             modelBuilder.Entity("BookingApp.Models.Entities.City", b =>
@@ -278,6 +503,56 @@ namespace BookingApp.Migrations
                     b.HasIndex("RegionId");
 
                     b.ToTable("Cities");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Latitude = 49.839700000000001,
+                            Longitude = 24.029699999999998,
+                            Name = "Львів",
+                            RegionId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Latitude = 49.352800000000002,
+                            Longitude = 23.501200000000001,
+                            Name = "Дрогобич",
+                            RegionId = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Latitude = 48.921500000000002,
+                            Longitude = 24.709700000000002,
+                            Name = "Івано-Франківськ",
+                            RegionId = 2
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Latitude = 48.533700000000003,
+                            Longitude = 25.0334,
+                            Name = "Коломия",
+                            RegionId = 2
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Latitude = 50.450099999999999,
+                            Longitude = 30.523399999999999,
+                            Name = "Київ",
+                            RegionId = 3
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Latitude = 49.796500000000002,
+                            Longitude = 30.115600000000001,
+                            Name = "Біла Церква",
+                            RegionId = 3
+                        });
                 });
 
             modelBuilder.Entity("BookingApp.Models.Entities.CityPhoto", b =>
@@ -300,6 +575,44 @@ namespace BookingApp.Migrations
                     b.HasIndex("CityId");
 
                     b.ToTable("CityPhotos");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CityId = 1,
+                            Url = "images/ui/images/cities/lviv.jpg"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CityId = 2,
+                            Url = "images/ui/images/cities/drohobych.jpg"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CityId = 3,
+                            Url = "images/ui/images/cities/ivano-frankivsk.jpg"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CityId = 4,
+                            Url = "images/ui/images/cities/kolomyia.jpg"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CityId = 5,
+                            Url = "images/ui/images/cities/kyiv.jpg"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CityId = 6,
+                            Url = "images/ui/images/cities/bila-tserkva.jpg"
+                        });
                 });
 
             modelBuilder.Entity("BookingApp.Models.Entities.Country", b =>
@@ -317,6 +630,13 @@ namespace BookingApp.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Country");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Україна"
+                        });
                 });
 
             modelBuilder.Entity("BookingApp.Models.Entities.Listing", b =>
@@ -430,6 +750,211 @@ namespace BookingApp.Migrations
                     b.HasIndex("StayTypeId");
 
                     b.ToTable("Listings");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            AcceptLongBookings = true,
+                            AddressId = 1,
+                            AllowsChildren = true,
+                            AllowsPets = false,
+                            AvailableFrom = new DateTime(2025, 8, 17, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            BathroomsCount = 1,
+                            CategoryId = 3,
+                            CheckInFrom = new TimeSpan(0, 14, 0, 0, 0),
+                            CheckInTo = new TimeSpan(0, 22, 0, 0, 0),
+                            CheckOutFrom = new TimeSpan(0, 7, 0, 0, 0),
+                            CheckOutTo = new TimeSpan(0, 11, 0, 0, 0),
+                            CityId = 1,
+                            CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "Комфортний готель у центрі Львова",
+                            GuestsCount = 2,
+                            IsActive = true,
+                            Latitude = 49.841900000000003,
+                            Longitude = 24.031500000000001,
+                            PricePerDay = 1200m,
+                            PropertyTypeId = 3,
+                            ProvidesCribs = true,
+                            RealtorId = 1,
+                            Size = 40f,
+                            StayTypeId = 4,
+                            Title = "Готель Львівський"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            AcceptLongBookings = false,
+                            AddressId = 2,
+                            AllowsChildren = true,
+                            AllowsPets = true,
+                            AvailableFrom = new DateTime(2025, 8, 17, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            BathroomsCount = 2,
+                            CategoryId = 1,
+                            CheckInFrom = new TimeSpan(0, 15, 0, 0, 0),
+                            CheckInTo = new TimeSpan(0, 21, 0, 0, 0),
+                            CheckOutFrom = new TimeSpan(0, 7, 0, 0, 0),
+                            CheckOutTo = new TimeSpan(0, 11, 0, 0, 0),
+                            CityId = 1,
+                            CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "Затишні апартаменти з усіма зручностями",
+                            GuestsCount = 4,
+                            IsActive = true,
+                            Latitude = 49.841299999999997,
+                            Longitude = 24.0307,
+                            PricePerDay = 1800m,
+                            PropertyTypeId = 2,
+                            ProvidesCribs = false,
+                            RealtorId = 1,
+                            Size = 55f,
+                            StayTypeId = 1,
+                            Title = "Апартаменти на Валова"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            AcceptLongBookings = true,
+                            AddressId = 3,
+                            AllowsChildren = true,
+                            AllowsPets = true,
+                            AvailableFrom = new DateTime(2025, 8, 17, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            BathroomsCount = 3,
+                            CategoryId = 1,
+                            CheckInFrom = new TimeSpan(0, 13, 0, 0, 0),
+                            CheckInTo = new TimeSpan(0, 20, 0, 0, 0),
+                            CheckOutFrom = new TimeSpan(0, 8, 0, 0, 0),
+                            CheckOutTo = new TimeSpan(0, 12, 0, 0, 0),
+                            CityId = 1,
+                            CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "Простора вілла з приватним двором",
+                            GuestsCount = 8,
+                            IsActive = true,
+                            Latitude = 49.8431,
+                            Longitude = 24.028400000000001,
+                            PricePerDay = 4000m,
+                            PropertyTypeId = 1,
+                            ProvidesCribs = true,
+                            RealtorId = 1,
+                            Size = 120f,
+                            StayTypeId = 1,
+                            Title = "Вілла біля Площі Ринок"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            AcceptLongBookings = false,
+                            AddressId = 4,
+                            AllowsChildren = true,
+                            AllowsPets = false,
+                            AvailableFrom = new DateTime(2025, 8, 17, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            BathroomsCount = 1,
+                            CategoryId = 3,
+                            CheckInFrom = new TimeSpan(0, 14, 0, 0, 0),
+                            CheckInTo = new TimeSpan(0, 22, 0, 0, 0),
+                            CheckOutFrom = new TimeSpan(0, 7, 0, 0, 0),
+                            CheckOutTo = new TimeSpan(0, 11, 0, 0, 0),
+                            CityId = 3,
+                            CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "Зручний готель біля центру міста",
+                            GuestsCount = 2,
+                            IsActive = true,
+                            Latitude = 48.921999999999997,
+                            Longitude = 24.710000000000001,
+                            PricePerDay = 900m,
+                            PropertyTypeId = 3,
+                            ProvidesCribs = false,
+                            RealtorId = 2,
+                            Size = 35f,
+                            StayTypeId = 4,
+                            Title = "Готель Івано-Франківськ"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            AcceptLongBookings = true,
+                            AddressId = 5,
+                            AllowsChildren = true,
+                            AllowsPets = true,
+                            AvailableFrom = new DateTime(2025, 8, 17, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            BathroomsCount = 1,
+                            CategoryId = 2,
+                            CheckInFrom = new TimeSpan(0, 15, 0, 0, 0),
+                            CheckInTo = new TimeSpan(0, 21, 0, 0, 0),
+                            CheckOutFrom = new TimeSpan(0, 7, 0, 0, 0),
+                            CheckOutTo = new TimeSpan(0, 11, 0, 0, 0),
+                            CityId = 3,
+                            CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "Сучасні апартаменти з видом на парк",
+                            GuestsCount = 3,
+                            IsActive = true,
+                            Latitude = 48.923499999999997,
+                            Longitude = 24.7087,
+                            PricePerDay = 1200m,
+                            PropertyTypeId = 2,
+                            ProvidesCribs = false,
+                            RealtorId = 2,
+                            Size = 50f,
+                            StayTypeId = 1,
+                            Title = "Апартаменти на Незалежності"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            AcceptLongBookings = false,
+                            AddressId = 6,
+                            AllowsChildren = true,
+                            AllowsPets = false,
+                            AvailableFrom = new DateTime(2025, 8, 17, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            BathroomsCount = 1,
+                            CategoryId = 3,
+                            CheckInFrom = new TimeSpan(0, 14, 0, 0, 0),
+                            CheckInTo = new TimeSpan(0, 23, 0, 0, 0),
+                            CheckOutFrom = new TimeSpan(0, 7, 0, 0, 0),
+                            CheckOutTo = new TimeSpan(0, 11, 0, 0, 0),
+                            CityId = 5,
+                            CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "Стильний готель у центрі Києва",
+                            GuestsCount = 2,
+                            IsActive = true,
+                            Latitude = 50.447699999999998,
+                            Longitude = 30.519600000000001,
+                            PricePerDay = 2200m,
+                            PropertyTypeId = 3,
+                            ProvidesCribs = true,
+                            RealtorId = 2,
+                            Size = 45f,
+                            StayTypeId = 4,
+                            Title = "Готель Київ Плаза"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            AcceptLongBookings = true,
+                            AddressId = 7,
+                            AllowsChildren = true,
+                            AllowsPets = true,
+                            AvailableFrom = new DateTime(2025, 8, 17, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            BathroomsCount = 2,
+                            CategoryId = 1,
+                            CheckInFrom = new TimeSpan(0, 15, 0, 0, 0),
+                            CheckInTo = new TimeSpan(0, 22, 0, 0, 0),
+                            CheckOutFrom = new TimeSpan(0, 7, 0, 0, 0),
+                            CheckOutTo = new TimeSpan(0, 11, 0, 0, 0),
+                            CityId = 5,
+                            CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "Затишні апартаменти в центрі Києва",
+                            GuestsCount = 4,
+                            IsActive = true,
+                            Latitude = 50.448999999999998,
+                            Longitude = 30.5169,
+                            PricePerDay = 1800m,
+                            PropertyTypeId = 2,
+                            ProvidesCribs = false,
+                            RealtorId = 2,
+                            Size = 60f,
+                            StayTypeId = 1,
+                            Title = "Апартаменти на Сагайдачного"
+                        });
                 });
 
             modelBuilder.Entity("BookingApp.Models.Entities.ListingAmenities", b =>
@@ -453,6 +978,68 @@ namespace BookingApp.Migrations
                     b.HasIndex("ListingId");
 
                     b.ToTable("ListingAmenities");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            AmenitiesId = 1,
+                            ListingId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            AmenitiesId = 3,
+                            ListingId = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            AmenitiesId = 2,
+                            ListingId = 2
+                        },
+                        new
+                        {
+                            Id = 4,
+                            AmenitiesId = 4,
+                            ListingId = 2
+                        },
+                        new
+                        {
+                            Id = 5,
+                            AmenitiesId = 5,
+                            ListingId = 3
+                        },
+                        new
+                        {
+                            Id = 6,
+                            AmenitiesId = 6,
+                            ListingId = 3
+                        },
+                        new
+                        {
+                            Id = 7,
+                            AmenitiesId = 1,
+                            ListingId = 4
+                        },
+                        new
+                        {
+                            Id = 8,
+                            AmenitiesId = 3,
+                            ListingId = 5
+                        },
+                        new
+                        {
+                            Id = 9,
+                            AmenitiesId = 2,
+                            ListingId = 6
+                        },
+                        new
+                        {
+                            Id = 10,
+                            AmenitiesId = 4,
+                            ListingId = 7
+                        });
                 });
 
             modelBuilder.Entity("BookingApp.Models.Entities.ListingAvailability", b =>
@@ -477,6 +1064,57 @@ namespace BookingApp.Migrations
                     b.HasIndex("ListingId");
 
                     b.ToTable("ListingAvailability");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            AvailableFrom = new DateTime(2025, 8, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            AvailableTo = new DateTime(2026, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            ListingId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            AvailableFrom = new DateTime(2025, 8, 16, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            AvailableTo = new DateTime(2026, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            ListingId = 2
+                        },
+                        new
+                        {
+                            Id = 3,
+                            AvailableFrom = new DateTime(2025, 8, 21, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            AvailableTo = new DateTime(2026, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            ListingId = 3
+                        },
+                        new
+                        {
+                            Id = 4,
+                            AvailableFrom = new DateTime(2025, 8, 14, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            AvailableTo = new DateTime(2026, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            ListingId = 4
+                        },
+                        new
+                        {
+                            Id = 5,
+                            AvailableFrom = new DateTime(2025, 8, 18, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            AvailableTo = new DateTime(2026, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            ListingId = 5
+                        },
+                        new
+                        {
+                            Id = 6,
+                            AvailableFrom = new DateTime(2025, 8, 13, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            AvailableTo = new DateTime(2026, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            ListingId = 6
+                        },
+                        new
+                        {
+                            Id = 7,
+                            AvailableFrom = new DateTime(2025, 8, 17, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            AvailableTo = new DateTime(2026, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            ListingId = 7
+                        });
                 });
 
             modelBuilder.Entity("BookingApp.Models.Entities.ListingBedrooms", b =>
@@ -502,6 +1140,71 @@ namespace BookingApp.Migrations
                     b.HasIndex("ListingId");
 
                     b.ToTable("listingBedrooms");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            BedsCount = 1,
+                            ListingId = 1,
+                            RoomType = "Вітальня"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            BedsCount = 1,
+                            ListingId = 1,
+                            RoomType = "Спальня"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            BedsCount = 2,
+                            ListingId = 2,
+                            RoomType = "Спальня"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            BedsCount = 3,
+                            ListingId = 3,
+                            RoomType = "Спальня"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            BedsCount = 1,
+                            ListingId = 3,
+                            RoomType = "Вітальня"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            BedsCount = 1,
+                            ListingId = 4,
+                            RoomType = "Спальня"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            BedsCount = 2,
+                            ListingId = 5,
+                            RoomType = "Спальня"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            BedsCount = 1,
+                            ListingId = 6,
+                            RoomType = "Вітальня"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            BedsCount = 2,
+                            ListingId = 7,
+                            RoomType = "Спальня"
+                        });
                 });
 
             modelBuilder.Entity("BookingApp.Models.Entities.ListingCategories", b =>
@@ -523,6 +1226,26 @@ namespace BookingApp.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("listingCategories");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Description = "Розкішна окрема будівля",
+                            Name = "Вілла"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Description = "Гірський будинок",
+                            Name = "Шале"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Description = "Готель для відпочинку",
+                            Name = "Курортний готель"
+                        });
                 });
 
             modelBuilder.Entity("BookingApp.Models.Entities.ListingPhoto", b =>
@@ -545,6 +1268,50 @@ namespace BookingApp.Migrations
                     b.HasIndex("ListingId");
 
                     b.ToTable("ListingPhotos");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            ListingId = 1,
+                            Url = "images/listings/lviv-hotel.jpg"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            ListingId = 2,
+                            Url = "images/listings/lviv-apartment.jpg"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            ListingId = 3,
+                            Url = "images/listings/lviv-villa.jpg"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            ListingId = 4,
+                            Url = "images/listings/if-hotel.jpg"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            ListingId = 5,
+                            Url = "images/listings/if-apartment.jpg"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            ListingId = 6,
+                            Url = "images/listings/kyiv-hotel.jpg"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            ListingId = 7,
+                            Url = "images/listings/kyiv-apartment.jpg"
+                        });
                 });
 
             modelBuilder.Entity("BookingApp.Models.Entities.PropertyTypes", b =>
@@ -566,6 +1333,32 @@ namespace BookingApp.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("PropertyTypes");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Description = "Окрема будівля",
+                            Name = "Будинок"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Description = "Квартира в будинку",
+                            Name = "Апартаменти"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Description = "Готельний номер",
+                            Name = "Готель"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Description = "Хостел",
+                            Name = "Хостел"
+                        });
                 });
 
             modelBuilder.Entity("BookingApp.Models.Entities.RealtorRating", b =>
@@ -599,6 +1392,26 @@ namespace BookingApp.Migrations
                     b.HasIndex("RealtorId");
 
                     b.ToTable("RealtorRatings");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            ClientId = 3,
+                            Comment = "Дуже професійно!",
+                            CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Rating = 5,
+                            RealtorId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            ClientId = 4,
+                            Comment = "Все було добре.",
+                            CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Rating = 4,
+                            RealtorId = 2
+                        });
                 });
 
             modelBuilder.Entity("BookingApp.Models.Entities.RefreshToken", b =>
@@ -658,6 +1471,26 @@ namespace BookingApp.Migrations
                     b.HasIndex("CountryId");
 
                     b.ToTable("Regions");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CountryId = 1,
+                            Name = "Львівська обл"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CountryId = 1,
+                            Name = "Івано-Франківська обл"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CountryId = 1,
+                            Name = "Київська обл"
+                        });
                 });
 
             modelBuilder.Entity("BookingApp.Models.Entities.Review", b =>
@@ -691,6 +1524,26 @@ namespace BookingApp.Migrations
                     b.HasIndex("ListingId");
 
                     b.ToTable("Reviews");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            ClientId = 3,
+                            Comment = "Неймовірний відпочинок!",
+                            CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            ListingId = 1,
+                            Rating = 5
+                        },
+                        new
+                        {
+                            Id = 2,
+                            ClientId = 4,
+                            Comment = "Зручно та чисто.",
+                            CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            ListingId = 2,
+                            Rating = 4
+                        });
                 });
 
             modelBuilder.Entity("BookingApp.Models.Entities.StayTypes", b =>
@@ -708,6 +1561,28 @@ namespace BookingApp.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("StayTypes");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Помешкання повністю"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Приватна кімната"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Спільна кімната"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Кімната в готелі"
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<int>", b =>
