@@ -12,9 +12,13 @@ using BookingApp.Settings;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.Authentication.Cookies;
+
+using BookingApp.Configurations;
+
 using Microsoft.AspNetCore.Authorization;
 using System.Net.NetworkInformation;
 using Microsoft.Extensions.FileProviders;
+
 
 namespace BookingApp
 {
@@ -23,21 +27,27 @@ namespace BookingApp
         public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+
             // Database
+
             builder.Services.AddDbContext<AppDbContext>(options =>
-            options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
+                       .ConfigureWarnings(warnings =>
+                           warnings.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning))
+            );
 
             // MVC + FluentValidation
             builder.Services.AddControllersWithViews()
                 .AddFluentValidation(fv =>
                 {
                     fv.RegisterValidatorsFromAssemblyContaining<ResetPasswordDtoValidator>();
+                    fv.RegisterValidatorsFromAssemblyContaining<RegisterUserDtoValidator>();
                     fv.DisableDataAnnotationsValidation = true;
                 });
 
             // Add services to the container.
             // Identity
-            builder.Services.AddIdentity<ApplicationUser, IdentityRole<int>>()
+            builder.Services.<ApplicationUser, IdentityRole<int>>()
                 .AddEntityFrameworkStores<AppDbContext>()
                 .AddDefaultTokenProviders()
                 .AddErrorDescriber<Services.IdentityErrorDescriber>();
@@ -57,7 +67,9 @@ namespace BookingApp
             // Authorization
             builder.Services.AddAuthorization();
 
+
             // DI services
+
             builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
             builder.Services.AddScoped<IEmailService, EmailService>();
             //builder.Services.AddScoped<IAuthService, AuthService>();
@@ -65,13 +77,16 @@ namespace BookingApp
             builder.Services.AddScoped<IGoogleAuthService, GoogleAuthService>();
             builder.Services.AddMemoryCache();
             builder.Services.AddHttpClient();
+
+
+            // Settings
             builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("SmtpSettings"));
             builder.Logging.AddConsole();
 
+
           
 
-            builder.Logging.AddConsole();
-
+    
             var app = builder.Build();
 
             // Seeder roles
@@ -101,7 +116,9 @@ namespace BookingApp
 
             using (var scope = app.Services.CreateScope())
             {
-                var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<int>>>();
+                var services = scope.ServiceProvider;
+
+                var roleManager = services.GetRequiredService<RoleManager<IdentityRole<int>>>();
                 string[] roleNames = { "User", "Host" };
                 foreach (var roleName in roleNames)
                 {
@@ -110,7 +127,10 @@ namespace BookingApp
                         await roleManager.CreateAsync(new IdentityRole<int> { Name = roleName });
                     }
                 }
+
+                await DbSeeder.SeedUsersAsync(services);  // Call your user seeding here
             }
+
 
 
             if (!app.Environment.IsDevelopment())
