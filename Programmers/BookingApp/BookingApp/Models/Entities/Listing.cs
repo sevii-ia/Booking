@@ -37,7 +37,7 @@ namespace BookingApp.Models.Entities
         public bool AllowsChildren { get; set; }
         public bool ProvidesCribs { get; set; }
         public bool AllowsPets { get; set; }
-        public int BathroomsCount { get; set; }
+        public int? BathroomsCount { get; set; }
 
         public TimeSpan CheckInFrom { get; set; }
         public TimeSpan CheckInTo { get; set; }
