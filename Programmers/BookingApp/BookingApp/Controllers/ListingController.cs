@@ -1,47 +1,28 @@
 using Microsoft.AspNetCore.Mvc;
 using BookingApp.Models.Dtos;
 using BookingApp.Models;
+using BookingApp.Interfaces;
+using BookingApp.Services;
 
 namespace BookingApp.Controllers;
 
-[ApiController]
-[Route("api/[controller]")]
 public class ListingController : ControllerBase
 {
-    private readonly AppDbContext _context;
+    private readonly IImageService _imageService;
+    private readonly IListingService _listingService;
 
-    public ListingController(AppDbContext context)
+    public ListingController(IImageService imageService, IListingService listingService)
     {
-        _context = context;
+        _imageService = imageService;
+        _listingService = listingService;
     }
 
-    //[HttpPost]
-    //public IActionResult CreateListing([FromBody] ListingCreateDto dto)
+
+
+    //[HttpGet("{id}")]
+    //public IActionResult GetById(int id)
     //{
-    //    var listing = new Listing
-    //    {
-    //        Title = dto.Title,
-    //        Description = dto.Description,
-    //        Address = dto.Address,
-    //        Latitude = dto.Latitude,
-    //        Longitude = dto.Longitude,
-    //        GuestsCount = dto.GuestsCount,
-    //        PricePerDay = dto.PricePerNight,
-    //        RealtorId = dto.RealtorId,
-    //        CreatedAt = DateTime.UtcNow,
-    //        IsActive = true
-    //    };
-
-    //    _context.Listings.Add(listing);
-    //    _context.SaveChanges();
-
-    //    return CreatedAtAction(nameof(GetById), new { id = listing.Id }, listing);
+    //    var listing = _context.Listings.Find(id);
+    //    return listing == null ? NotFound() : Ok(listing);
     //}
-
-    [HttpGet("{id}")]
-    public IActionResult GetById(int id)
-    {
-        var listing = _context.Listings.Find(id);
-        return listing == null ? NotFound() : Ok(listing);
-    }
 }
