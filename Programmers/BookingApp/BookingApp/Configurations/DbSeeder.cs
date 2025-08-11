@@ -72,17 +72,17 @@ namespace BookingApp.Configurations
                 new CityPhoto { Id = 6, CityId = 6, Url = "images/ui/images/cities/bila-tserkva.jpg" }
             );
 
-//            // 5. Amenities
-//            modelBuilder.Entity<Amenities>().HasData(
-//                new Amenities { Id = 1, Name = "Кондиціонер" },
-//                new Amenities { Id = 2, Name = "Опалення" },
-//                new Amenities { Id = 3, Name = "Безкоштовний Wi-Fi" },
-//                new Amenities { Id = 4, Name = "Кухня" },
-//                new Amenities { Id = 5, Name = "Пральна машина" },
-//                new Amenities { Id = 6, Name = "Телевізор" },
-//                new Amenities { Id = 7, Name = "Сніданок включено" },
-//                new Amenities { Id = 8, Name = "Парковка для гостей" }
-//            );
+            //            // 5. Amenities
+            modelBuilder.Entity<Amenities>().HasData(
+                new Amenities { Id = 1, Name = "Кондиціонер" },
+                new Amenities { Id = 2, Name = "Опалення" },
+                new Amenities { Id = 3, Name = "Безкоштовний Wi-Fi" },
+                new Amenities { Id = 4, Name = "Кухня" },
+                new Amenities { Id = 5, Name = "Пральна машина" },
+                new Amenities { Id = 6, Name = "Телевізор" },
+                new Amenities { Id = 7, Name = "Сніданок включено" },
+                new Amenities { Id = 8, Name = "Парковка для гостей" }
+            );
 
             // 6. PropertyTypes
             modelBuilder.Entity<PropertyTypes>().HasData(
