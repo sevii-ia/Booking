@@ -41,7 +41,7 @@ public class AuthController : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> RegisterHost(RegisterUserDto dto)
+    public async Task<IActionResult> RegisterHost(RegisterHostDto dto)
     {
         if (!ModelState.IsValid)
             return View(dto);
@@ -49,7 +49,9 @@ public class AuthController : Controller
         try
         {
             await _userService.RegisterHostAsync(dto);
-            return RedirectToAction("Index", "Home");
+            await _userService.SendVerificationCodeAsync(dto.Email);
+            return RedirectToAction("StepOne", "Housing", new { email = dto.Email });
+
         }
         catch (Exception ex)
         {

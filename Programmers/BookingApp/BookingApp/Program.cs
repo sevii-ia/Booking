@@ -47,10 +47,10 @@ namespace BookingApp
 
             // Add services to the container.
             // Identity
-            builder.Services.<ApplicationUser, IdentityRole<int>>()
-                .AddEntityFrameworkStores<AppDbContext>()
-                .AddDefaultTokenProviders()
-                .AddErrorDescriber<Services.IdentityErrorDescriber>();
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole<int>>()
+             .AddEntityFrameworkStores<AppDbContext>()
+             .AddDefaultTokenProviders()
+             .AddErrorDescriber<Services.IdentityErrorDescriber>();
 
 
             // Cookie settings

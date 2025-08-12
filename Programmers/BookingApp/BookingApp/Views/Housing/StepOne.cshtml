@@ -1,0 +1,59 @@
+﻿@model BookingApp.Models.Dtos.VerifyUserCodeDto
+@{
+    Layout = "HouseRegisterLayout";
+    ViewData["Title"] = "Верифікація особи";
+}
+<div class="page-wrapper">
+    <div class="user-verification-div">
+        <p class="page-step">1/14</p>
+        <p class="step1-title">Верифікація господаря</p>
+        <p class="step1-subtitle">На вашу електронну адресу надійшов  лист з кодом підтвердження</p>
+       
+        <a href="@Url.Action("ResendCode", "Housing")"
+           onclick="event.preventDefault(); document.getElementById('resend-form').submit();"
+           class="resend-link">
+            Відправити ще раз
+        </a>
+        <form id="resend-form" method="get" action="@Url.Action("ResendCode", "Housing")" style="display:none;">
+            <input type="hidden" name="email" value="@Model.Email" />
+        </form>
+        @* <p>Email: @Model.Email</p> *@
+
+        <p class="code-form-label">Код підтвердження</p>
+
+        @using (Html.BeginForm("StepOne", "Housing", FormMethod.Post))
+        {
+            @Html.HiddenFor(m => m.Email)
+
+            <div class="code-inputs">
+                @for (int i = 0; i < 4; i++)
+                {
+                    <input type="text" maxlength="1" name="CodeDigits" class="code-input" required />
+                }
+            </div>
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="validation-wrapper text-danger text-center">
+                    @Html.ValidationSummary()
+                </div>
+            }
+
+            @if (TempData["Info"] != null)
+            {
+                <div class="alert alert-success">@TempData["Info"]</div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger">@TempData["Error"]</div>
+            }
+            <button type="submit" class="submit-button">Підтвердити</button>
+        }
+       
+
+
+        <div class="back-wrapper">
+            <a class="back-link" href="@Url.Action("RegisterHost", "Auth")">Повернутися назад</a>
+        </div>
+    </div>
+</div>
