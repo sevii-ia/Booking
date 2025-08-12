@@ -6,11 +6,24 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace BookingApp.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialCreate : Migration
+    public partial class Update : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.CreateTable(
+                name: "Amenities",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Name = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Amenities", x => x.Id);
+                });
+
             migrationBuilder.CreateTable(
                 name: "AspNetRoles",
                 columns: table => new
@@ -40,6 +53,7 @@ namespace BookingApp.Migrations
                     UserPhotoUrl = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Citizenship = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Sex = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    OwnerType = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     UserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
                     NormalizedUserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
                     Email = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
@@ -74,7 +88,35 @@ namespace BookingApp.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "PlacementTypes",
+                name: "listingCategories",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_listingCategories", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "PropertyTypes",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_PropertyTypes", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "StayTypes",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -83,7 +125,7 @@ namespace BookingApp.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_PlacementTypes", x => x.Id);
+                    table.PrimaryKey("PK_StayTypes", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -310,23 +352,24 @@ namespace BookingApp.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Address",
+                name: "Addresses",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Latitude = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Longitude = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Latitude = table.Column<float>(type: "real", nullable: false),
+                    Longitude = table.Column<float>(type: "real", nullable: false),
                     Street = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     ZipCode = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    ApartmentInfo = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     CityId = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Address", x => x.Id);
+                    table.PrimaryKey("PK_Addresses", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Address_Cities_CityId",
+                        name: "FK_Addresses_Cities_CityId",
                         column: x => x.CityId,
                         principalTable: "Cities",
                         principalColumn: "Id",
@@ -362,35 +405,78 @@ namespace BookingApp.Migrations
                     Title = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
                     Description = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     CityId = table.Column<int>(type: "int", nullable: false),
-                    Address = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    AddressId = table.Column<int>(type: "int", nullable: false),
                     Latitude = table.Column<double>(type: "float", nullable: false),
                     Longitude = table.Column<double>(type: "float", nullable: false),
+                    Size = table.Column<float>(type: "real", nullable: false),
                     GuestsCount = table.Column<int>(type: "int", nullable: false),
                     PricePerDay = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     IsActive = table.Column<bool>(type: "bit", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     RealtorId = table.Column<int>(type: "int", nullable: false),
-                    PlacementTypeId = table.Column<int>(type: "int", nullable: false)
+                    StayTypeId = table.Column<int>(type: "int", nullable: false),
+                    PropertyTypeId = table.Column<int>(type: "int", nullable: false),
+                    CategoryId = table.Column<int>(type: "int", nullable: false),
+                    AllowsChildren = table.Column<bool>(type: "bit", nullable: false),
+                    ProvidesCribs = table.Column<bool>(type: "bit", nullable: false),
+                    AllowsPets = table.Column<bool>(type: "bit", nullable: false),
+                    BathroomsCount = table.Column<int>(type: "int", nullable: true),
+                    CheckInFrom = table.Column<TimeSpan>(type: "time", nullable: false),
+                    CheckInTo = table.Column<TimeSpan>(type: "time", nullable: false),
+                    CheckOutFrom = table.Column<TimeSpan>(type: "time", nullable: false),
+                    CheckOutTo = table.Column<TimeSpan>(type: "time", nullable: false),
+                    AcceptLongBookings = table.Column<bool>(type: "bit", nullable: false),
+                    AvailableFrom = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    ApplicationUserId = table.Column<int>(type: "int", nullable: true),
+                    CityId1 = table.Column<int>(type: "int", nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Listings", x => x.Id);
                     table.ForeignKey(
+                        name: "FK_Listings_Addresses_AddressId",
+                        column: x => x.AddressId,
+                        principalTable: "Addresses",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Listings_AspNetUsers_ApplicationUserId",
+                        column: x => x.ApplicationUserId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
                         name: "FK_Listings_AspNetUsers_RealtorId",
                         column: x => x.RealtorId,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_Listings_Cities_CityId",
                         column: x => x.CityId,
                         principalTable: "Cities",
                         principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Listings_Cities_CityId1",
+                        column: x => x.CityId1,
+                        principalTable: "Cities",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Listings_PropertyTypes_PropertyTypeId",
+                        column: x => x.PropertyTypeId,
+                        principalTable: "PropertyTypes",
+                        principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Listings_PlacementTypes_PlacementTypeId",
-                        column: x => x.PlacementTypeId,
-                        principalTable: "PlacementTypes",
+                        name: "FK_Listings_StayTypes_StayTypeId",
+                        column: x => x.StayTypeId,
+                        principalTable: "StayTypes",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Listings_listingCategories_CategoryId",
+                        column: x => x.CategoryId,
+                        principalTable: "listingCategories",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -401,8 +487,8 @@ namespace BookingApp.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    CheckInDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CheckOutDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CheckInDate = table.Column<TimeSpan>(type: "time", nullable: false),
+                    CheckOutDate = table.Column<TimeSpan>(type: "time", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     Status = table.Column<int>(type: "int", nullable: false),
                     ListingId = table.Column<int>(type: "int", nullable: false),
@@ -428,7 +514,75 @@ namespace BookingApp.Migrations
                         column: x => x.ListingId,
                         principalTable: "Listings",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ListingAmenities",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ListingId = table.Column<int>(type: "int", nullable: false),
+                    AmenitiesId = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ListingAmenities", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ListingAmenities_Amenities_AmenitiesId",
+                        column: x => x.AmenitiesId,
+                        principalTable: "Amenities",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_ListingAmenities_Listings_ListingId",
+                        column: x => x.ListingId,
+                        principalTable: "Listings",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ListingAvailability",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ListingId = table.Column<int>(type: "int", nullable: false),
+                    AvailableFrom = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    AvailableTo = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ListingAvailability", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ListingAvailability_Listings_ListingId",
+                        column: x => x.ListingId,
+                        principalTable: "Listings",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "listingBedrooms",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    BedsCount = table.Column<int>(type: "int", nullable: false),
+                    ListingId = table.Column<int>(type: "int", nullable: false),
+                    RoomType = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_listingBedrooms", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_listingBedrooms_Listings_ListingId",
+                        column: x => x.ListingId,
+                        principalTable: "Listings",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -481,8 +635,8 @@ namespace BookingApp.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_Address_CityId",
-                table: "Address",
+                name: "IX_Addresses_CityId",
+                table: "Addresses",
                 column: "CityId");
 
             migrationBuilder.CreateIndex(
@@ -555,9 +709,44 @@ namespace BookingApp.Migrations
                 column: "CityId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_ListingAmenities_AmenitiesId",
+                table: "ListingAmenities",
+                column: "AmenitiesId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ListingAmenities_ListingId",
+                table: "ListingAmenities",
+                column: "ListingId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ListingAvailability_ListingId",
+                table: "ListingAvailability",
+                column: "ListingId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_listingBedrooms_ListingId",
+                table: "listingBedrooms",
+                column: "ListingId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_ListingPhotos_ListingId",
                 table: "ListingPhotos",
                 column: "ListingId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Listings_AddressId",
+                table: "Listings",
+                column: "AddressId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Listings_ApplicationUserId",
+                table: "Listings",
+                column: "ApplicationUserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Listings_CategoryId",
+                table: "Listings",
+                column: "CategoryId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Listings_CityId",
@@ -565,14 +754,24 @@ namespace BookingApp.Migrations
                 column: "CityId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Listings_PlacementTypeId",
+                name: "IX_Listings_CityId1",
                 table: "Listings",
-                column: "PlacementTypeId");
+                column: "CityId1");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Listings_PropertyTypeId",
+                table: "Listings",
+                column: "PropertyTypeId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Listings_RealtorId",
                 table: "Listings",
                 column: "RealtorId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Listings_StayTypeId",
+                table: "Listings",
+                column: "StayTypeId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_RealtorRatings_ClientId",
@@ -615,9 +814,6 @@ namespace BookingApp.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "Address");
-
-            migrationBuilder.DropTable(
                 name: "AdminLogs");
 
             migrationBuilder.DropTable(
@@ -642,6 +838,15 @@ namespace BookingApp.Migrations
                 name: "CityPhotos");
 
             migrationBuilder.DropTable(
+                name: "ListingAmenities");
+
+            migrationBuilder.DropTable(
+                name: "ListingAvailability");
+
+            migrationBuilder.DropTable(
+                name: "listingBedrooms");
+
+            migrationBuilder.DropTable(
                 name: "ListingPhotos");
 
             migrationBuilder.DropTable(
@@ -657,16 +862,28 @@ namespace BookingApp.Migrations
                 name: "AspNetRoles");
 
             migrationBuilder.DropTable(
+                name: "Amenities");
+
+            migrationBuilder.DropTable(
                 name: "Listings");
+
+            migrationBuilder.DropTable(
+                name: "Addresses");
 
             migrationBuilder.DropTable(
                 name: "AspNetUsers");
 
             migrationBuilder.DropTable(
-                name: "Cities");
+                name: "PropertyTypes");
 
             migrationBuilder.DropTable(
-                name: "PlacementTypes");
+                name: "StayTypes");
+
+            migrationBuilder.DropTable(
+                name: "listingCategories");
+
+            migrationBuilder.DropTable(
+                name: "Cities");
 
             migrationBuilder.DropTable(
                 name: "Regions");

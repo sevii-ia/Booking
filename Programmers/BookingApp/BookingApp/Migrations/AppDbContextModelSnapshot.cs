@@ -288,6 +288,9 @@ namespace BookingApp.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
+                    b.Property<string>("OwnerType")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("PasswordHash")
                         .HasColumnType("nvarchar(max)");
 
@@ -333,7 +336,7 @@ namespace BookingApp.Migrations
                             AccessFailedCount = 0,
                             Birthday = new DateTime(1985, 3, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Citizenship = "Україна",
-                            ConcurrencyStamp = "a9bf6553-9997-4e5c-954f-4212d57f5808",
+                            ConcurrencyStamp = "b63102ea-1dc2-43a7-b667-019e29a77ff0",
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "realtor.lviv@example.com",
                             EmailConfirmed = true,
@@ -353,7 +356,7 @@ namespace BookingApp.Migrations
                             AccessFailedCount = 0,
                             Birthday = new DateTime(1990, 7, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Citizenship = "Україна",
-                            ConcurrencyStamp = "ee41eb43-6e86-48c2-aadf-bced05c0f31f",
+                            ConcurrencyStamp = "6e2d217d-42b0-4d54-9e82-d894aaf420e7",
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "realtor.kyiv@example.com",
                             EmailConfirmed = true,
@@ -373,7 +376,7 @@ namespace BookingApp.Migrations
                             AccessFailedCount = 0,
                             Birthday = new DateTime(1995, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Citizenship = "Україна",
-                            ConcurrencyStamp = "66799cb5-c00b-4418-ab82-403ff44b9952",
+                            ConcurrencyStamp = "f918ef06-563f-4d12-8cfd-10c596c5bacf",
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "client1@example.com",
                             EmailConfirmed = true,
@@ -393,7 +396,7 @@ namespace BookingApp.Migrations
                             AccessFailedCount = 0,
                             Birthday = new DateTime(1993, 5, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Citizenship = "Україна",
-                            ConcurrencyStamp = "24e95ce9-9387-4cd2-97df-1f2de1a2477a",
+                            ConcurrencyStamp = "9fcc5b45-47e2-4537-86d8-2e91c92a8235",
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "client2@example.com",
                             EmailConfirmed = true,
@@ -653,10 +656,13 @@ namespace BookingApp.Migrations
                     b.Property<bool>("AllowsPets")
                         .HasColumnType("bit");
 
+                    b.Property<int?>("ApplicationUserId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("AvailableFrom")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("BathroomsCount")
+                    b.Property<int?>("BathroomsCount")
                         .HasColumnType("int");
 
                     b.Property<int>("CategoryId")
@@ -675,6 +681,9 @@ namespace BookingApp.Migrations
                         .HasColumnType("time");
 
                     b.Property<int>("CityId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CityId1")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedAt")
@@ -723,9 +732,13 @@ namespace BookingApp.Migrations
 
                     b.HasIndex("AddressId");
 
+                    b.HasIndex("ApplicationUserId");
+
                     b.HasIndex("CategoryId");
 
                     b.HasIndex("CityId");
+
+                    b.HasIndex("CityId1");
 
                     b.HasIndex("PropertyTypeId");
 
@@ -1739,7 +1752,7 @@ namespace BookingApp.Migrations
                     b.HasOne("BookingApp.Models.Entities.Listing", "Listing")
                         .WithMany("Bookings")
                         .HasForeignKey("ListingId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Client");
@@ -1774,8 +1787,12 @@ namespace BookingApp.Migrations
                     b.HasOne("BookingApp.Models.Entities.Address", "Address")
                         .WithMany()
                         .HasForeignKey("AddressId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("BookingApp.Models.Entities.ApplicationUser", null)
+                        .WithMany("Listings")
+                        .HasForeignKey("ApplicationUserId");
 
                     b.HasOne("BookingApp.Models.Entities.ListingCategories", "Category")
                         .WithMany()
@@ -1784,10 +1801,14 @@ namespace BookingApp.Migrations
                         .IsRequired();
 
                     b.HasOne("BookingApp.Models.Entities.City", "City")
-                        .WithMany("Listings")
+                        .WithMany()
                         .HasForeignKey("CityId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("BookingApp.Models.Entities.City", null)
+                        .WithMany("Listings")
+                        .HasForeignKey("CityId1");
 
                     b.HasOne("BookingApp.Models.Entities.PropertyTypes", "PropertyType")
                         .WithMany("Listings")
@@ -1796,9 +1817,9 @@ namespace BookingApp.Migrations
                         .IsRequired();
 
                     b.HasOne("BookingApp.Models.Entities.ApplicationUser", "Realtor")
-                        .WithMany("Listings")
+                        .WithMany()
                         .HasForeignKey("RealtorId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("BookingApp.Models.Entities.StayTypes", "StayType")
