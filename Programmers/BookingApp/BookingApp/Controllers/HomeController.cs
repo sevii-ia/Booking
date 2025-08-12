@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using BookingApp.Models;
 using BookingApp.Models.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 
 namespace BookingApp.Controllers;
 
@@ -16,6 +17,14 @@ public class HomeController : Controller
 
     public IActionResult Index()
     {
+        Console.WriteLine($"IsAuthenticated: {User.Identity.IsAuthenticated}");
+        Console.WriteLine($"User: {User.Identity.Name}");
+
+        foreach (var claim in User.Claims)
+        {
+            Console.WriteLine($"CLAIM: {claim.Type} - {claim.Value}");
+        }
+
         return View();
     }
 

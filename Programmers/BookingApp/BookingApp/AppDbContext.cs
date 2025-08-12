@@ -36,7 +36,7 @@ namespace BookingApp
 
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
 
-            // modelBuilder.SeedData();
+            modelBuilder.SeedData();
         }
     }
 }

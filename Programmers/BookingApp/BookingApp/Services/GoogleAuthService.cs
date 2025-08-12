@@ -11,33 +11,33 @@ namespace BookingApp.Services
     {
         private readonly IConfiguration _config;
         private readonly UserManager<ApplicationUser> _userManager;
-        private readonly IAuthService _authService;
+        //private readonly IAuthService _authService;
         private readonly HttpClient _httpClient;
 
         public GoogleAuthService(IConfiguration config,
         UserManager<ApplicationUser> userManager,
-        IAuthService authService,
+        //IAuthService authService,
         IHttpClientFactory httpClientFactory)
         {
             _config = config;
             _userManager = userManager;
-            _authService = authService;
+            //_authService = authService;
             _httpClient = httpClientFactory.CreateClient();
         }
 
-        public async Task<AuthResultDto> ExternalLoginAsync(string code)
+       
+        public async Task<ApplicationUser> ExternalLoginUserAsync(string code)
         {
             var redirectUri = _config["GoogleOAuth:RedirectUri"];
-
 
             var tokenResponse = await _httpClient.PostAsync("https://oauth2.googleapis.com/token",
                 new FormUrlEncodedContent(new Dictionary<string, string>
                 {
-                { "code", code },
-                { "client_id", _config["GoogleOAuth:ClientId"]! },
-                { "client_secret", _config["GoogleOAuth:ClientSecret"]! },
-                { "redirect_uri", redirectUri! },
-                { "grant_type", "authorization_code" }
+            { "code", code },
+            { "client_id", _config["GoogleOAuth:ClientId"]! },
+            { "client_secret", _config["GoogleOAuth:ClientSecret"]! },
+            { "redirect_uri", redirectUri! },
+            { "grant_type", "authorization_code" }
                 }));
 
             tokenResponse.EnsureSuccessStatusCode();
@@ -61,7 +61,8 @@ namespace BookingApp.Services
                 await _userManager.CreateAsync(user);
             }
 
-            return await _authService.GenerateAuthTokensAsync(user);
+            return user;
         }
+
     }
 }
