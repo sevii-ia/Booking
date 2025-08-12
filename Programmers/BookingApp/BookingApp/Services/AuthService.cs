@@ -1,107 +1,121 @@
-﻿using BookingApp.Interfaces;
-using BookingApp.Models.Dtos;
-using BookingApp.Models.Entities;
-using Microsoft.IdentityModel.Tokens;
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
-using System.Security.Cryptography;
-using System.Text;
+﻿//using BookingApp.Interfaces;
+//using BookingApp.Models.Dtos;
+//using BookingApp.Models.Entities;
+//using Microsoft.AspNetCore.Identity;
+//using Microsoft.IdentityModel.Tokens;
+//using System.IdentityModel.Tokens.Jwt;
+//using System.Security.Claims;
+//using System.Security.Cryptography;
+//using System.Text;
 
-namespace BookingApp.Services
-{
-    public class AuthService : IAuthService
-    {
-        private readonly IRepository<RefreshToken> refreshRepo;
-        private readonly IConfiguration _config;
+//namespace BookingApp.Services
+//{
+//    public class AuthService : IAuthService
+//    {
+//        private readonly IRepository<RefreshToken> refreshRepo;
+//        private readonly IConfiguration _config;
+//        private readonly UserManager<ApplicationUser> _userManager;
 
-        public AuthService(IRepository<RefreshToken> refreshRepo, IConfiguration config)
-        {
-            this.refreshRepo = refreshRepo;
-            _config = config;
-        }
-        public async Task<string> CreateAndSaveRefreshTokenAsync(ApplicationUser user)
-        {
-            var token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+//        public AuthService(IRepository<RefreshToken> refreshRepo, IConfiguration config, UserManager<ApplicationUser> userManager)
+//        {
+//            this.refreshRepo = refreshRepo;
+//            _config = config;
+//            _userManager = userManager;
 
-            var refresh = new RefreshToken
-            {
-                Token = token,
-                CreatedAt = DateTime.UtcNow,
-                ExpiresAt = DateTime.UtcNow.AddDays(7),
-                IsActive = true,
-                UserId = user.Id
-            };
+//        }
+//        public async Task<string> CreateAndSaveRefreshTokenAsync(ApplicationUser user)
+//        {
+//            var token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
 
-            await refreshRepo.AddAsync(refresh);
-            await refreshRepo.SaveAsync();
+//            var refresh = new RefreshToken
+//            {
+//                Token = token,
+//                CreatedAt = DateTime.UtcNow,
+//                ExpiresAt = DateTime.UtcNow.AddDays(7),
+//                IsActive = true,
+//                UserId = user.Id
+//            };
 
-            return token;
-        }
+//            await refreshRepo.AddAsync(refresh);
+//            await refreshRepo.SaveAsync();
 
-        public async Task<AuthResultDto> GenerateAuthTokensAsync(ApplicationUser user)
-        {
-            var accessToken = GenerateJwtToken(user);
-            var refreshToken = await CreateAndSaveRefreshTokenAsync(user);
+//            return token;
+//        }
 
-            return new AuthResultDto
-            {
-                AccessToken = accessToken,
-                RefreshToken = refreshToken,
-                ExpiresAt = DateTime.UtcNow.AddDays(15)
-            };
-        }
+//        public async Task<AuthResultDto> GenerateAuthTokensAsync(ApplicationUser user)
+//        {
+//            var accessToken = await GenerateJwtToken(user);
+//            var refreshToken = await CreateAndSaveRefreshTokenAsync(user);
 
-        public string GenerateJwtToken(ApplicationUser user)
-        {
-            var tokenHandler = new JwtSecurityTokenHandler();
-            var key = Encoding.UTF8.GetBytes(_config["Jwt:Key"]);
+//            return new AuthResultDto
+//            {
+//                AccessToken = accessToken,
+//                RefreshToken = refreshToken,
+//                ExpiresAt = DateTime.UtcNow.AddDays(15)
+//            };
+//        }
 
-            var tokenDescriptor = new SecurityTokenDescriptor
-            {
-                Subject = new ClaimsIdentity(new[]
-                {
-                new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-                new Claim(JwtRegisteredClaimNames.Email, user.Email ?? "")
-            }),
-                Expires = DateTime.UtcNow.AddMinutes(15),
-                SigningCredentials = new SigningCredentials(
-                    new SymmetricSecurityKey(key),
-                    SecurityAlgorithms.HmacSha256Signature),
-                Issuer = _config["Jwt:Issuer"],
-                Audience = _config["Jwt:Audience"]
-            };
+//        public async Task<string> GenerateJwtToken(ApplicationUser user)
+//        {
+//            var tokenHandler = new JwtSecurityTokenHandler();
+//            var key = Encoding.UTF8.GetBytes(_config["Jwt:Key"]);
 
-            var token = tokenHandler.CreateToken(tokenDescriptor);
-            return tokenHandler.WriteToken(token);
-        }
-        public async Task<AuthResultDto> RefreshTokensAsync(string refreshToken)
-        {
-            var tokens = await refreshRepo.FindAsync(r =>
-                r.Token == refreshToken &&
-                r.IsActive &&
-                r.ExpiresAt > DateTime.UtcNow);
+//            var claims = new List<Claim>
+//            {
+//                new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
+//                new Claim(JwtRegisteredClaimNames.Email, user.Email ?? ""),
+//                new Claim(ClaimTypes.Name, user.UserName ?? "")
+//            };
 
-            var oldToken = tokens.FirstOrDefault();
+//            var roles = await _userManager.GetRolesAsync(user);
+//            foreach (var role in roles)
+//            {
+//                claims.Add(new Claim(ClaimTypes.Role, role));
+//            }
 
-            if (oldToken == null)
-                throw new SecurityTokenException("Невалідний або протермінований refresh токен");
+//            var tokenDescriptor = new SecurityTokenDescriptor
+//            {
+//                Subject = new ClaimsIdentity(claims),
+//                Expires = DateTime.UtcNow.AddDays(15),
+//                SigningCredentials = new SigningCredentials(
+//                    new SymmetricSecurityKey(key),
+//                    SecurityAlgorithms.HmacSha256Signature),
+//                Issuer = _config["Jwt:Issuer"],
+//                Audience = _config["Jwt:Audience"]
+//            };
 
-            oldToken.IsActive = false;
-            oldToken.RevokedAt = DateTime.UtcNow;
-            await refreshRepo.UpdateAsync(oldToken);
-            await refreshRepo.SaveAsync();
+//            var token = tokenHandler.CreateToken(tokenDescriptor);
+//            return tokenHandler.WriteToken(token);
+//        }
+//        public async Task<AuthResultDto> RefreshTokensAsync(string refreshToken)
+//        {
+//            var tokens = await refreshRepo.FindAsync(r =>
+//                r.Token == refreshToken &&
+//                r.IsActive &&
+//                r.ExpiresAt > DateTime.UtcNow);
 
-            var user = oldToken.User;
+//            var oldToken = tokens.FirstOrDefault();
 
-            var newAccessToken = GenerateJwtToken(user);
-            var newRefreshToken = await CreateAndSaveRefreshTokenAsync(user);
+//            if (oldToken == null)
+//                throw new SecurityTokenException("Невалідний або протермінований refresh токен");
 
-            return new AuthResultDto
-            {
-                AccessToken = newAccessToken,
-                RefreshToken = newRefreshToken,
-                ExpiresAt = DateTime.UtcNow.AddMinutes(15)
-            };
-        }
-    }
-}
+//            oldToken.IsActive = false;
+//            oldToken.RevokedAt = DateTime.UtcNow;
+//            await refreshRepo.UpdateAsync(oldToken);
+//            await refreshRepo.SaveAsync();
+
+//            var user = oldToken.User;
+
+//            var newAccessToken = await GenerateJwtToken(user);
+//            var newRefreshToken = await CreateAndSaveRefreshTokenAsync(user);
+
+//            return new AuthResultDto
+//            {
+//                AccessToken = newAccessToken,
+//                RefreshToken = newRefreshToken,
+//                ExpiresAt = DateTime.UtcNow.AddDays(15)
+//            };
+//        }
+//    }
+//}
+

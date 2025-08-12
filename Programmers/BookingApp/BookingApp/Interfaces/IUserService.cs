@@ -4,11 +4,13 @@ namespace BookingApp.Interfaces
 {
     public interface IUserService
     {
+        Task RegisterHostAsync(RegisterUserDto dto);
+        Task RegisterAsync(RegisterUserDto dto);
+        Task LoginAsync(LoginUserDto dto);
+        Task LogoutAsync();
         Task SendPasswordResetCodeAsync(string email);
-        Task<AuthResultDto> RegisterAsync(RegisterUserDto dto);
-        Task<AuthResultDto> LoginAsync(LoginUserDto dto);
         Task<bool> ValidatePasswordResetCodeAsync(string email, string code);
         Task ResetPasswordAsync(ResetPasswordDto dto);
-        void SetTokens(HttpResponse response, AuthResultDto tokens, IWebHostEnvironment env);
+
     }
 }

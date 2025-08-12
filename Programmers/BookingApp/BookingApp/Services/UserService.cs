@@ -9,19 +9,19 @@ namespace BookingApp.Services
     public class UserService : IUserService
     {
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly IEmailService _emailService;
-        private readonly IAuthService _authService;
 
         public UserService(
             UserManager<ApplicationUser> userManager,
-            IEmailService emailService,
-            IAuthService authService)
+            SignInManager<ApplicationUser> signInManager,
+            IEmailService emailService)
         {
             _userManager = userManager;
+            _signInManager = signInManager;
             _emailService = emailService;
-            _authService = authService;
         }
-        public async Task<AuthResultDto> RegisterAsync(RegisterUserDto dto)
+        public async Task RegisterHostAsync(RegisterUserDto dto)
         {
             var existingUser = await _userManager.FindByEmailAsync(dto.Email);
             if (existingUser != null)
@@ -31,26 +31,53 @@ namespace BookingApp.Services
             {
                 UserName = dto.UserName,
                 Email = dto.Email,
-                EmailConfirmed = true 
+                EmailConfirmed = true
             };
 
             var result = await _userManager.CreateAsync(user, dto.Password);
             if (!result.Succeeded)
                 throw new Exception(string.Join("; ", result.Errors.Select(e => e.Description)));
 
-            return await _authService.GenerateAuthTokensAsync(user);
+            await _userManager.AddToRoleAsync(user, "Host");
+
+            await _signInManager.SignInAsync(user, isPersistent: false);
         }
-        public async Task<AuthResultDto> LoginAsync(LoginUserDto dto)
+
+        public async Task RegisterAsync(RegisterUserDto dto)
+        {
+            var existingUser = await _userManager.FindByEmailAsync(dto.Email);
+            if (existingUser != null)
+                throw new Exception("Користувач з таким email вже існує.");
+
+            var user = new ApplicationUser
+            {
+                UserName = dto.UserName,
+                Email = dto.Email,
+                EmailConfirmed = true
+            };
+
+            var result = await _userManager.CreateAsync(user, dto.Password);
+            if (!result.Succeeded)
+                throw new Exception(string.Join("; ", result.Errors.Select(e => e.Description)));
+
+            await _userManager.AddToRoleAsync(user, "User");
+
+            await _signInManager.SignInAsync(user, isPersistent: false);
+        }
+        public async Task LoginAsync(LoginUserDto dto)
         {
             var user = await _userManager.FindByEmailAsync(dto.Email);
             if (user == null)
                 throw new Exception("Неправильна пошта або пароль.");
 
-            var validPassword = await _userManager.CheckPasswordAsync(user, dto.Password);
-            if (!validPassword)
+            var result = await _signInManager.PasswordSignInAsync(user, dto.Password, isPersistent: false, lockoutOnFailure: false);
+            if (!result.Succeeded)
                 throw new Exception("Неправильна пошта або пароль.");
 
-            return await _authService.GenerateAuthTokensAsync(user);
+        }
+        public async Task LogoutAsync()
+        {
+            await _signInManager.SignOutAsync();
         }
 
 
@@ -83,31 +110,10 @@ namespace BookingApp.Services
                 throw new Exception(string.Join("; ", result.Errors.Select(e => e.Description)));
         }
 
-        public void SetTokens(HttpResponse response, AuthResultDto tokens, IWebHostEnvironment env)
-        {
-            var secure = !env.IsDevelopment();
-
-            response.Cookies.Append("access_token", tokens.AccessToken, new CookieOptions
-            {
-                HttpOnly = true,
-                Secure = secure,
-                SameSite = secure ? SameSiteMode.None : SameSiteMode.Lax,
-                Expires = tokens.ExpiresAt,
-                Path = "/"
-            });
-
-            response.Cookies.Append("refresh_token", tokens.RefreshToken, new CookieOptions
-            {
-                HttpOnly = true,
-                Secure = secure,
-                SameSite = secure ? SameSiteMode.None : SameSiteMode.Lax,
-                Expires = DateTime.UtcNow.AddDays(7),
-                Path = "/"
-            });
-        }
+        
 
 
 
 
     }
-}   
+}

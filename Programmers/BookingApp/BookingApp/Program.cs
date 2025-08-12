@@ -13,104 +13,144 @@ using System.Text;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
+using BookingApp.Configurations;
+
+using Microsoft.AspNetCore.Authorization;
+using System.Net.NetworkInformation;
+using Microsoft.Extensions.FileProviders;
+
+
 namespace BookingApp
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+
+            // Database
+
             builder.Services.AddDbContext<AppDbContext>(options =>
-            options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
+                       .ConfigureWarnings(warnings =>
+                           warnings.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning))
+            );
 
-            // Add services to the container.
-            builder.Services.AddControllersWithViews();
-
-            builder.Services.AddEndpointsApiExplorer();
-            builder.Services.AddSwaggerGen();
-
-            var jwtSettings = builder.Configuration.GetSection("Jwt");
-            var secretKey = jwtSettings.GetValue<string>("Key");
-            if (string.IsNullOrEmpty(secretKey))
-            {
-                throw new InvalidOperationException("JWT Secret Key is missing or empty in appsettings.json.");
-            }
-
-            builder.Services.AddAuthentication(options =>
-            {
-                options.DefaultAuthenticateScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-                options.DefaultChallengeScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-                options.DefaultSignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-            })
-            .AddCookie(options =>
-            {
-                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
-                options.Cookie.SameSite = SameSiteMode.Lax;
-                options.LoginPath = "/Auth/Login";
-            })
-            .AddJwtBearer(options =>
-            {
-                options.TokenValidationParameters = new TokenValidationParameters
-                {
-                    ValidateIssuer = true,
-                    ValidIssuer = jwtSettings["Issuer"],
-                    ValidateAudience = true,
-                    ValidAudience = jwtSettings["Audience"],
-                    ValidateLifetime = true,
-                    ValidateIssuerSigningKey = true,
-                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey!))
-                };
-            });
-
-
-            // services
-            builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
-            builder.Services.AddScoped<IEmailService, EmailService>();
-            builder.Services.AddScoped<IAuthService, AuthService>();
-            builder.Services.AddScoped<IUserService, UserService>();
-            builder.Services.AddScoped<IGoogleAuthService, GoogleAuthService>();
-            builder.Services.AddMemoryCache();
-            builder.Services.AddHttpClient();
-            builder.Services.AddValidatorsFromAssemblyContaining<RegisterUserDtoValidator>();
-
-            //fluent validation
+            // MVC + FluentValidation
             builder.Services.AddControllersWithViews()
                 .AddFluentValidation(fv =>
                 {
                     fv.RegisterValidatorsFromAssemblyContaining<ResetPasswordDtoValidator>();
+                    fv.RegisterValidatorsFromAssemblyContaining<RegisterUserDtoValidator>();
                     fv.DisableDataAnnotationsValidation = true;
                 });
 
-
-
-            builder.Services.AddIdentity<ApplicationUser, IdentityRole<int>>()
+            // Add services to the container.
+            // Identity
+            builder.Services.<ApplicationUser, IdentityRole<int>>()
                 .AddEntityFrameworkStores<AppDbContext>()
-                   .AddErrorDescriber<Services.IdentityErrorDescriber>()
-                .AddDefaultTokenProviders();
+                .AddDefaultTokenProviders()
+                .AddErrorDescriber<Services.IdentityErrorDescriber>();
+
+
+            // Cookie settings
+            builder.Services.ConfigureApplicationCookie(options =>
+            {
+                options.LoginPath = "/Auth/Login";
+                options.LogoutPath = "/Auth/Logout";
+                options.AccessDeniedPath = "/Auth/AccessDenied";
+                options.Cookie.HttpOnly = true;
+                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+                options.ExpireTimeSpan = TimeSpan.FromDays(15);
+                options.SlidingExpiration = true;
+            });
+            // Authorization
+            builder.Services.AddAuthorization();
+
+
+            // DI services
+
+            builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
+            builder.Services.AddScoped<IEmailService, EmailService>();
+            //builder.Services.AddScoped<IAuthService, AuthService>();
+            builder.Services.AddScoped<IUserService, UserService>();
+            builder.Services.AddScoped<IGoogleAuthService, GoogleAuthService>();
+            builder.Services.AddMemoryCache();
+            builder.Services.AddHttpClient();
+
 
             // Settings
             builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("SmtpSettings"));
             builder.Logging.AddConsole();
 
 
-            var app = builder.Build();
-            
-            app.UseSwagger();
-            app.UseSwaggerUI();
+          
 
-            // Configure the HTTP request pipeline.
+    
+            var app = builder.Build();
+
+            // Seeder roles
+            using (var scope = app.Services.CreateScope())
+            {
+                var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<int>>>();
+                string[] roleNames = { "User", "Host" };
+                foreach (var roleName in roleNames)
+                {
+                    if (!await roleManager.RoleExistsAsync(roleName))
+                    {
+                        await roleManager.CreateAsync(new IdentityRole<int> { Name = roleName });
+                    }
+                }
+            }
+            // Middlewares
             if (!app.Environment.IsDevelopment())
             {
                 app.UseExceptionHandler("/Home/Error");
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+                app.UseHsts();
+            }
+            if (app.Environment.IsDevelopment() &&
+            builder.Configuration["BROWSERLINK_ENABLED"] != "false")
+            {
+                
+            }
+
+            using (var scope = app.Services.CreateScope())
+            {
+                var services = scope.ServiceProvider;
+
+                var roleManager = services.GetRequiredService<RoleManager<IdentityRole<int>>>();
+                string[] roleNames = { "User", "Host" };
+                foreach (var roleName in roleNames)
+                {
+                    if (!await roleManager.RoleExistsAsync(roleName))
+                    {
+                        await roleManager.CreateAsync(new IdentityRole<int> { Name = roleName });
+                    }
+                }
+
+                await DbSeeder.SeedUsersAsync(services);  // Call your user seeding here
+            }
+
+
+
+            if (!app.Environment.IsDevelopment())
+            {
+                app.UseExceptionHandler("/Home/Error");
                 app.UseHsts();
             }
 
             app.UseHttpsRedirection();
             app.UseStaticFiles();
 
-            app.UseRouting();
+            //string imagesPath = Path.Combine(builder.Environment.WebRootPath, "images");
+            //app.UseStaticFiles(new StaticFileOptions
+            //{
+            //    FileProvider = new PhysicalFileProvider("imagesPath"),
+            //    RequestPath = "/images/listings"
+            //});
 
+            app.UseRouting();
+          
             app.UseAuthentication();
             app.UseAuthorization();
 
