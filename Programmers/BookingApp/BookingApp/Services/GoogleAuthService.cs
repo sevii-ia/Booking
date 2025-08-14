@@ -2,6 +2,7 @@
 using BookingApp.Models.Dtos;
 using BookingApp.Models.Entities;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using System.Net.Http.Headers;
 using System.Text.Json;
 
@@ -25,7 +26,7 @@ namespace BookingApp.Services
             _httpClient = httpClientFactory.CreateClient();
         }
 
-       
+
         public async Task<ApplicationUser> ExternalLoginUserAsync(string code)
         {
             var redirectUri = _config["GoogleOAuth:RedirectUri"];
@@ -49,7 +50,11 @@ namespace BookingApp.Services
             var googleUser = JsonSerializer.Deserialize<GoogleUserInfo>(
                 await userInfoResponse.Content.ReadAsStringAsync())!;
 
-            var user = await _userManager.FindByEmailAsync(googleUser.Email);
+            var normalizedEmail = _userManager.NormalizeEmail(googleUser.Email);
+            var user = await _userManager.Users
+                .Where(u => u.NormalizedEmail == normalizedEmail)
+                .FirstOrDefaultAsync();
+
             if (user == null)
             {
                 user = new ApplicationUser
@@ -63,6 +68,7 @@ namespace BookingApp.Services
 
             return user;
         }
+
 
     }
 }

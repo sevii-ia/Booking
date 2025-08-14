@@ -83,10 +83,16 @@ namespace BookingApp
             builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("SmtpSettings"));
             builder.Logging.AddConsole();
 
+            builder.Services.AddDistributedMemoryCache(); 
+            builder.Services.AddSession(options =>
+            {
+                options.IdleTimeout = TimeSpan.FromMinutes(60); 
+                options.Cookie.HttpOnly = true;
+                options.Cookie.IsEssential = true;
+            });
 
-          
 
-    
+
             var app = builder.Build();
 
             // Seeder roles
@@ -142,12 +148,8 @@ namespace BookingApp
             app.UseHttpsRedirection();
             app.UseStaticFiles();
 
-            //string imagesPath = Path.Combine(builder.Environment.WebRootPath, "images");
-            //app.UseStaticFiles(new StaticFileOptions
-            //{
-            //    FileProvider = new PhysicalFileProvider("imagesPath"),
-            //    RequestPath = "/images/listings"
-            //});
+            app.UseSession();
+
 
             app.UseRouting();
           

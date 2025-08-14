@@ -38,9 +38,9 @@ namespace BookingApp.Services
 
         public async Task RegisterHostAsync(RegisterHostDto dto)
         {
-            //var existingUser = await _userManager.FindByEmailAsync(dto.Email);
-            //if (existingUser != null)
-            //    throw new Exception("Користувач з таким email вже існує.");
+            var existingUser = await _userManager.FindByEmailAsync(dto.Email);
+            if (existingUser != null)
+                throw new Exception("Користувач з таким email вже існує.");
 
             var user = new ApplicationUser
             {

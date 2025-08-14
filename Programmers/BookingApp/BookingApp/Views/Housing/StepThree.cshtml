@@ -1,0 +1,72 @@
+﻿@* @model BookingApp.Models.Dtos.StepThreeDto
+@{
+    Layout = "HouseRegisterLayout";
+    ViewData["Title"] = "Оформлення помешкання";
+}
+
+<div class="page-wrapper">
+    <div class="steptwo-container">
+        <p class="page-step">3/14</p>
+        <p class="step2-title">Наявність місць</p>
+        <p class="step3-text">Які би ви хотіли відкрити дати для бронювання?</p>
+
+        @using (Html.BeginForm("StepThree", "Housing", FormMethod.Post))
+        {
+            <div class="form-group">
+                <label>Відкриті дати для бронювання:</label>
+                <div>
+                    <input type="checkbox" id="days365" name="AvailableFromOptions" value="365"
+                    @(Model.AvailableFromOptions?.Contains("365") == true ? "checked" : "") />
+                    <label for="days365">365 днів</label>
+                </div>
+                <div>
+                    <input type="checkbox" id="first15" name="AvailableFromOptions" value="first15"
+                    @(Model.AvailableFromOptions?.Contains("first15") == true ? "checked" : "") />
+                    <label for="first15">Перші 15 днів місяця</label>
+                </div>
+                <div>
+                    <input type="checkbox" id="last15" name="AvailableFromOptions" value="last15"
+                    @(Model.AvailableFromOptions?.Contains("last15") == true ? "checked" : "") />
+                    <label for="last15">Останні 15 днів місяця</label>
+                </div>
+
+                <p>
+                    <a href="#" id="choose-date-link">Вибрати самому на календарі</a>
+                </p>
+
+                <input type="date" id="availableFromDate" name="AvailableFromDate"
+                       style="display:none;" value="@(Model.AvailableFromDate?.ToString("yyyy-MM-dd"))" />
+            </div>
+
+            <div class="form-group">
+                <label>Хочете щоб ваші гості проживали у вас довше 30 ночей?</label><br />
+
+                <input type="radio" id="longBookingYes" name="AcceptLongBookings" value="true"
+                @(Model.AcceptLongBookings ? "checked" : "") />
+                <label for="longBookingYes">Так</label>
+
+                <input type="radio" id="longBookingNo" name="AcceptLongBookings" value="false"
+                @(!Model.AcceptLongBookings ? "checked" : "") />
+                <label for="longBookingNo">Ні</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Продовжити</button>
+        }
+
+        <a class="back-link" href="@Url.Action("StepTwo", "Housing")">Повернутися назад</a>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('choose-date-link').addEventListener('click', function(e) {
+            e.preventDefault();
+            var dateInput = document.getElementById('availableFromDate');
+            if (dateInput.style.display === 'none') {
+                dateInput.style.display = 'inline-block';
+            } else {
+                dateInput.style.display = 'none';
+            }
+        });
+    </script>
+} *@
