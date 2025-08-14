@@ -4,8 +4,9 @@
 }
 
 @await Html.PartialAsync("HomeSection/_HeaderSection")
-<p><b>IsAuthenticated:</b> @User.Identity.IsAuthenticated</p>
-<p><b>User:</b> @User.Identity.Name</p>
+@* <p>IsAuthenticated: @User.Identity.IsAuthenticated</p>
+<p>User: @User.Identity.Name</p>
+
 @if (User.Identity.IsAuthenticated)
 {
     <p><b>Claims:</b></p>
@@ -19,7 +20,7 @@
 else
 {
     <p>Користувач не аутентифікований</p>
-}
+} *@
 
 
 @await Html.PartialAsync("HomeSection/_OffersSection")

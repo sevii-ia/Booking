@@ -27,7 +27,8 @@
                     </div>
                     <div class="registration-section">
                         <h1 class="title">Реєстрація</h1>
-                        @using (Html.BeginForm("Register", "Auth", FormMethod.Post, new { @class = "form", id = "registrationForm" })){
+                        @using (Html.BeginForm("Register", "Auth", FormMethod.Post, new { @class = "form", id = "registrationForm" }))
+                        {
                             <div class="form-fields">
                                 <div class="field-group">
                                     <label class="field-label" for="Name">Введіть своє ім'я</label>
@@ -42,7 +43,7 @@
                                 <div class="field-group">
                                     <label class="field-label" for="Password">Пароль</label>
                                     <div class="password-field">
-                                        @Html.PasswordFor(m => m.Password, new { @class = "field-input password-input", placeholder = "ваш пароль", required = "required" })
+                                        @Html.PasswordFor(m => m.Password, new { @class = "field-input password-input", id = "Password", placeholder = "ваш пароль", required = "required" })
                                         <button type="button" class="password-toggle" id="passwordToggle">
                                             <img src="@Url.Content("~/images/ui/icons/eye.svg")" alt="Show Password" class="eye-icon" />
                                             <img src="@Url.Content("~/images/ui/icons/eye-off.svg")" alt="Hide Password" class="eye-off-icon" />
@@ -96,12 +97,11 @@
           passwordToggle.classList.toggle("password-visible", !isPasswordVisible);
         });
         const form = document.getElementById("registrationForm");
-        const googleButton = document.getElementById("googleSignIn");
-        googleButton.addEventListener("click", function () {
-          console.log("Google sign-in clicked");
-          alert("Google реєстрація (демо)");
-        });
+        // const googleButton = document.getElementById("googleSignIn");
+        // googleButton.addEventListener("click", function () {
+        //   console.log("Google sign-in clicked");
+        //   alert("Google реєстрація (демо)");
+        // });
     </script>
 </body>
 </html>
-
