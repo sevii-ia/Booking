@@ -111,41 +111,7 @@
         <div style="text-align: center; color: white; font-size: 96px; font-family: Inter; font-weight: 400; line-height: 87px; word-wrap: break-word">Живи подорожуючи</div>
         <div style="text-align: center; color: white; font-size: 96px; font-family: Inter; font-weight: 500; line-height: 87px; word-wrap: break-word">Бронюй з Livo</div>
 
-        <div class="flex justify-center mt-[350px]">
-            <div class="w-full max-w-[1040px] px-6 flex flex-col">
-                <div class="flex gap-4">
-                    <div class="flex items-center gap-2 px-4 py-3 bg-white rounded-lg border border-[#0A696D]">
-                        <svg class="w-6 h-6 text-[#0A696D]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                        </svg>
-                        <span class="text-[#575C58] text-base font-semibold">Куди вирушаєте?</span>
-                    </div>
-                    <div class="flex items-center gap-2 px-4 py-3 bg-white rounded-lg border border-[#575C58]">
-                        <svg class="w-6 h-6 text-[#575C58]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 20h12M12 4v16m8-8H4" />
-                        </svg>
-                        <span class="text-[#575C58] text-base font-semibold">Дата заїзду - Дата виїзду</span>
-                    </div>
-                    <div class="flex items-center gap-2 px-4 py-3 bg-white rounded-lg border border-[#575C58]">
-                        <svg class="w-6 h-6 text-[#575C58]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v16m8-8H4" />
-                        </svg>
-                        <span class="text-[#575C58] text-base font-semibold">2 дорослих 1 дітей 1 номер</span>
-                    </div>
-                    <button class="px-6 py-3 bg-[#0A696D] text-white rounded-lg">
-                        <span class="text-base font-semibold">Шукати</span>
-                    </button>
-                </div>
+        @Html.Partial("~/Views/Shared/HomeSection/_SearchComponent.cshtml")
 
-                <div class="flex justify-start mt-6">
-                    <div class="inline-flex justify-start items-start gap-3.5">
-                        <div class="w-6 h-6 bg-white rounded-[5px] border border-black"></div>
-                        <div class="text-white text-lg font-normal leading-snug">
-                            Я хочу знайти перельоти
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
 </header>
