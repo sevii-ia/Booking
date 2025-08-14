@@ -3,6 +3,7 @@ using BookingApp.Models.Dtos;
 using BookingApp.Models.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
 
 public class HousingController : Controller
 {
@@ -10,6 +11,7 @@ public class HousingController : Controller
     private readonly IEmailService _emailService;
     private readonly UserManager<ApplicationUser> _userManager;
 
+    private const string ListingSessionKey = "ListingStepData";
 
     public HousingController(IUserService userService, 
         IEmailService emailService,
@@ -18,6 +20,31 @@ public class HousingController : Controller
         _userService = userService;
         _emailService = emailService;
         _userManager = userManager;
+    }
+    [HttpGet]
+    public IActionResult StepThree()
+    {
+        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        StepThreeDto model = new StepThreeDto();
+
+        if (!string.IsNullOrEmpty(sessionData))
+        {
+            model = JsonConvert.DeserializeObject<StepThreeDto>(sessionData);
+        }
+
+        return View(model);
+    }
+
+    [HttpPost]
+    public IActionResult StepThree(StepThreeDto dto)
+    {
+        if (!ModelState.IsValid)
+            return View(dto);
+
+        var jsonData = JsonConvert.SerializeObject(dto);
+        HttpContext.Session.SetString(ListingSessionKey, jsonData);
+
+        return RedirectToAction("StepFour");
     }
 
     [HttpGet]
