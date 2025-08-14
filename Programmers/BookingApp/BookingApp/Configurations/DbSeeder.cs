@@ -72,7 +72,7 @@ namespace BookingApp.Configurations
                 new CityPhoto { Id = 6, CityId = 6, Url = "images/ui/images/cities/bila-tserkva.jpg" }
             );
 
-            // 5. Amenities
+            //            // 5. Amenities
             modelBuilder.Entity<Amenities>().HasData(
                 new Amenities { Id = 1, Name = "Кондиціонер" },
                 new Amenities { Id = 2, Name = "Опалення" },
