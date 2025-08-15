@@ -35,17 +35,37 @@ public class HousingController : Controller
         return View(model);
     }
 
+  
     [HttpPost]
-    public IActionResult StepThree(StepThreeDto dto)
+    public IActionResult StepThree(StepThreeDto model)
     {
         if (!ModelState.IsValid)
-            return View(dto);
+            return View(model);
+        if (model.DateOption != "custom")
+        {
+            model.AvailableFrom = model.DateOption switch
+            {
+                "365" => DateTime.UtcNow,
+                "first15" => new DateTime(DateTime.UtcNow.Year, DateTime.UtcNow.Month, 1),
+                "last15" => new DateTime(DateTime.UtcNow.Year, DateTime.UtcNow.Month, 16),
+                _ => DateTime.UtcNow
+            };
+        }
 
-        var jsonData = JsonConvert.SerializeObject(dto);
-        HttpContext.Session.SetString(ListingSessionKey, jsonData);
+        HttpContext.Session.SetString("AvailableFrom", model.AvailableFrom.ToString("O"));
+        HttpContext.Session.SetString("AcceptLongBookings", model.AcceptLongBookings.ToString());
 
         return RedirectToAction("StepFour");
     }
+    public IActionResult DebugSession()
+    {
+        var availableFrom = HttpContext.Session.GetString("AvailableFrom");
+        var acceptLongBookings = HttpContext.Session.GetString("AcceptLongBookings");
+
+        return Content($"AvailableFrom: {availableFrom}, AcceptLongBookings: {acceptLongBookings}");
+    }
+
+
 
     [HttpGet]
     [ActionName("StepOne")]

@@ -1,10 +1,10 @@
-﻿@* @model BookingApp.Models.Dtos.StepThreeDto
+﻿@model BookingApp.Models.Dtos.StepThreeDto
 @{
     Layout = "HouseRegisterLayout";
     ViewData["Title"] = "Оформлення помешкання";
 }
 
-<div class="page-wrapper">
+<div class="page-wrapper-three">
     <div class="steptwo-container">
         <p class="page-step">3/14</p>
         <p class="step2-title">Наявність місць</p>
@@ -12,48 +12,69 @@
 
         @using (Html.BeginForm("StepThree", "Housing", FormMethod.Post))
         {
-            <div class="form-group">
-                <label>Відкриті дати для бронювання:</label>
-                <div>
-                    <input type="checkbox" id="days365" name="AvailableFromOptions" value="365"
-                    @(Model.AvailableFromOptions?.Contains("365") == true ? "checked" : "") />
-                    <label for="days365">365 днів</label>
+            <div class="form-group d-flex justify-content-center align-content-center flex-wrap flex-column">
+                <div >
+                    <input type="radio" class="radio-check" id="days365" name="DateOption" value="365"
+                    @(Model.DateOption == "365" ? "checked" : "") />
+                    <label for="days365" class="date-option-label">365 днів</label>
                 </div>
                 <div>
-                    <input type="checkbox" id="first15" name="AvailableFromOptions" value="first15"
-                    @(Model.AvailableFromOptions?.Contains("first15") == true ? "checked" : "") />
-                    <label for="first15">Перші 15 днів місяця</label>
+                    <input type="radio" class="radio-check" id="first15" name="DateOption" value="first15"
+                    @(Model.DateOption == "first15" ? "checked" : "") />
+                    <label for="first15" class="date-option-label">Перші 15 днів місяця</label>
                 </div>
                 <div>
-                    <input type="checkbox" id="last15" name="AvailableFromOptions" value="last15"
-                    @(Model.AvailableFromOptions?.Contains("last15") == true ? "checked" : "") />
-                    <label for="last15">Останні 15 днів місяця</label>
+                    <input type="radio" class="radio-check" id="last15" name="DateOption" value="last15"
+                    @(Model.DateOption == "last15" ? "checked" : "") />
+                    <label for="last15" class="date-option-label">Останні 15 днів місяця</label>
                 </div>
 
-                <p>
-                    <a href="#" id="choose-date-link">Вибрати самому на календарі</a>
-                </p>
 
-                <input type="date" id="availableFromDate" name="AvailableFromDate"
-                       style="display:none;" value="@(Model.AvailableFromDate?.ToString("yyyy-MM-dd"))" />
+                <a href="#" id="choose-date-link">
+                    <img src="/images/ui/icons/plus.svg" alt="+" width="16" height="16">
+                    Вибрати самому на календарі
+                </a>
+
+
+                <input type="date" id="availableFromDate" name="AvailableFrom"
+                       style="display:@(Model.DateOption == "custom" ? "inline-block" : "none");"
+                       value="@(Model.AvailableFrom != default ? Model.AvailableFrom.ToString("yyyy-MM-dd") : "")" />
             </div>
 
             <div class="form-group">
-                <label>Хочете щоб ваші гості проживали у вас довше 30 ночей?</label><br />
+                <label class="text-center w-100 bool-main-label">Хочете щоб ваші гості проживали у вас довше 30 ночей?</label><br />
+                <div class=" d-flex justify-content-center align-content-center flex-wrap flex-row align-items-end">
+                    <input class="radio-check-bool" type="radio" id="longBookingYes" name="AcceptLongBookings" value="true"
+                    @(Model.AcceptLongBookings ? "checked" : "") />
+                    <label for="longBookingYes" class="bool-label" style="margin-right:49px; ">Так</label>
 
-                <input type="radio" id="longBookingYes" name="AcceptLongBookings" value="true"
-                @(Model.AcceptLongBookings ? "checked" : "") />
-                <label for="longBookingYes">Так</label>
-
-                <input type="radio" id="longBookingNo" name="AcceptLongBookings" value="false"
-                @(!Model.AcceptLongBookings ? "checked" : "") />
-                <label for="longBookingNo">Ні</label>
+                    <input class="radio-check-bool" type="radio" id="longBookingNo" name="AcceptLongBookings" value="false"
+                    @(!Model.AcceptLongBookings ? "checked" : "") />
+                    <label for="longBookingNo" class="bool-label" >Ні</label>
+                </div>
+                
             </div>
+           <div class="w-100 d-flex justify-content-center align-items-center ">
+                <div class="info-block text-center">
+                    <p class=" edit-text">Вибрати самому на календарі</p>
+                    <div class="w-100 d-flex justify-content-center text-center">
+                        <p class="info-block-text">
+                            Ви завжди можете змінити свій вибір. Для цього відкрийте розділ “Правила” після того, як зареєструєтеся.<a class="additional-info-link"> Додаткова інформація.</a>
+                        </p>
+                    </div>
 
-            <button type="submit" class="btn btn-primary">Продовжити</button>
+                </div>
+           </div>
+         
+
+            <div class="w-100 d-flex justify-content-center align-content-center">
+                <button type="submit" class="submit-button-three">Продовжити</button>
+            </div>
         }
-
-        <a class="back-link" href="@Url.Action("StepTwo", "Housing")">Повернутися назад</a>
+       
+        <div class="w-100 d-flex justify-content-center align-content-center">
+            <a class="back-link" href="@Url.Action("StepTwo", "Housing")">Повернутися назад</a>
+        </div>
     </div>
 </div>
 
@@ -61,12 +82,7 @@
     <script>
         document.getElementById('choose-date-link').addEventListener('click', function(e) {
             e.preventDefault();
-            var dateInput = document.getElementById('availableFromDate');
-            if (dateInput.style.display === 'none') {
-                dateInput.style.display = 'inline-block';
-            } else {
-                dateInput.style.display = 'none';
-            }
+            document.getElementById('availableFromDate').style.display = 'inline-block';
         });
     </script>
-} *@
+}
