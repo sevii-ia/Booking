@@ -4,6 +4,7 @@ namespace BookingApp.Models.Dtos
 {
     public class StepThreeDto
     {
+        public string DateOption { get; set; }
         [Required]
         public DateTime AvailableFrom { get; set; }
 
