@@ -25,6 +25,21 @@ body {
     font-size: 12px;
     font-family: 'Roboto', sans-serif;
 }
+.validation-errors {
+    color: #a94442; 
+    background-color: #f2dede;
+    padding: 10px 15px;
+    border: 1px solid #ebccd1;
+    border-radius: 4px;
+    margin-bottom: 15px;
+}
+
+.validation-errors div {
+  
+    margin: 3px 0;
+}
+
+
 .no-list-style ul {
     list-style: none;
     padding-left: 0;

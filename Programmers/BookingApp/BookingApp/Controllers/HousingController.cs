@@ -35,32 +35,41 @@ public class HousingController : Controller
         return View(model);
     }
 
-  
     [HttpPost]
     public IActionResult StepThree(StepThreeDto model)
     {
-        if (!ModelState.IsValid)
-            return View(model);
-        if (model.DateOption != "custom")
+        if (model.DateOption == "365" && model.AvailableFrom.HasValue && model.AvailableFrom.Value.Date != DateTime.Today)
         {
-            model.AvailableFrom = model.DateOption switch
-            {
-                "365" => DateTime.UtcNow,
-                "first15" => new DateTime(DateTime.UtcNow.Year, DateTime.UtcNow.Month, 1),
-                "last15" => new DateTime(DateTime.UtcNow.Year, DateTime.UtcNow.Month, 16),
-                _ => DateTime.UtcNow
-            };
+            ModelState.AddModelError("", "Ви вибрали 365 днів і вказали власну дату. Оберіть щось одне.");
+            return View(model);
         }
 
-        HttpContext.Session.SetString("AvailableFrom", model.AvailableFrom.ToString("O"));
-        HttpContext.Session.SetString("AcceptLongBookings", model.AcceptLongBookings.ToString());
+        if (model.DateOption == "custom" && !model.AvailableFrom.HasValue)
+        {
+            ModelState.AddModelError("", "Будь ласка, оберіть дату.");
+            return View(model);
+        }
 
+        if (string.IsNullOrWhiteSpace(model.DateOption))
+        {
+            ModelState.AddModelError("", "Будь ласка, виберіть варіант або вкажіть дату.");
+            return View(model);
+        }
+
+        if (model.DateOption == "365")
+            model.AvailableFrom = DateTime.Today;
+
+        HttpContext.Session.SetString("AvailableFrom", model.AvailableFrom.Value.ToString("O"));
+        HttpContext.Session.SetString("AcceptLongBookings", model.AcceptLongBookings.ToString());
+        DebugSession();
         return RedirectToAction("StepFour");
     }
+
     public IActionResult DebugSession()
     {
         var availableFrom = HttpContext.Session.GetString("AvailableFrom");
         var acceptLongBookings = HttpContext.Session.GetString("AcceptLongBookings");
+        Console.WriteLine($"AvailableFrom: {availableFrom}, AcceptLongBookings: {acceptLongBookings}");
 
         return Content($"AvailableFrom: {availableFrom}, AcceptLongBookings: {acceptLongBookings}");
     }
