@@ -18,7 +18,7 @@
                     @(Model.DateOption == "365" ? "checked" : "") />
                     <label for="days365" class="date-option-label">365 днів</label>
                 </div>
-                <div>
+                @* <div>
                     <input type="radio" class="radio-check" id="first15" name="DateOption" value="first15"
                     @(Model.DateOption == "first15" ? "checked" : "") />
                     <label for="first15" class="date-option-label">Перші 15 днів місяця</label>
@@ -27,7 +27,7 @@
                     <input type="radio" class="radio-check" id="last15" name="DateOption" value="last15"
                     @(Model.DateOption == "last15" ? "checked" : "") />
                     <label for="last15" class="date-option-label">Останні 15 днів місяця</label>
-                </div>
+                </div> *@
 
 
                 <a href="#" id="choose-date-link">
@@ -38,7 +38,8 @@
 
                 <input type="date" id="availableFromDate" name="AvailableFrom"
                        style="display:@(Model.DateOption == "custom" ? "inline-block" : "none");"
-                       value="@(Model.AvailableFrom != default ? Model.AvailableFrom.ToString("yyyy-MM-dd") : "")" />
+                       value="@(Model.AvailableFrom != default ? Model.AvailableFrom.ToString("yyyy-MM-dd") : "")"
+                       min="@DateTime.Today.ToString("yyyy-MM-dd")" />
             </div>
 
             <div class="form-group">
