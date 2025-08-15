@@ -52,6 +52,8 @@ namespace BookingApp
              .AddDefaultTokenProviders()
              .AddErrorDescriber<Services.IdentityErrorDescriber>();
 
+            builder.Services.AddScoped<SearchService>();
+
 
             // Cookie settings
             builder.Services.ConfigureApplicationCookie(options =>
