@@ -336,7 +336,7 @@ namespace BookingApp.Migrations
                             AccessFailedCount = 0,
                             Birthday = new DateTime(1985, 3, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Citizenship = "Україна",
-                            ConcurrencyStamp = "b63102ea-1dc2-43a7-b667-019e29a77ff0",
+                            ConcurrencyStamp = "450856e3-4c11-4c62-b332-856c961481a5",
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "realtor.lviv@example.com",
                             EmailConfirmed = true,
@@ -356,7 +356,7 @@ namespace BookingApp.Migrations
                             AccessFailedCount = 0,
                             Birthday = new DateTime(1990, 7, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Citizenship = "Україна",
-                            ConcurrencyStamp = "6e2d217d-42b0-4d54-9e82-d894aaf420e7",
+                            ConcurrencyStamp = "4f7b0419-67dd-401f-a351-eae382cc1749",
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "realtor.kyiv@example.com",
                             EmailConfirmed = true,
@@ -376,7 +376,7 @@ namespace BookingApp.Migrations
                             AccessFailedCount = 0,
                             Birthday = new DateTime(1995, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Citizenship = "Україна",
-                            ConcurrencyStamp = "f918ef06-563f-4d12-8cfd-10c596c5bacf",
+                            ConcurrencyStamp = "2fbbb273-5e4a-4c23-8588-79a44ecb8f7b",
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "client1@example.com",
                             EmailConfirmed = true,
@@ -396,7 +396,7 @@ namespace BookingApp.Migrations
                             AccessFailedCount = 0,
                             Birthday = new DateTime(1993, 5, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Citizenship = "Україна",
-                            ConcurrencyStamp = "9fcc5b45-47e2-4537-86d8-2e91c92a8235",
+                            ConcurrencyStamp = "fa0160b7-5fc7-42f6-8a4d-93920c6ca816",
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "client2@example.com",
                             EmailConfirmed = true,
@@ -665,6 +665,10 @@ namespace BookingApp.Migrations
                     b.Property<int?>("BathroomsCount")
                         .HasColumnType("int");
 
+                    b.Property<string>("BookingDateOption")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("CategoryId")
                         .HasColumnType("int");
 
@@ -758,6 +762,7 @@ namespace BookingApp.Migrations
                             AllowsPets = false,
                             AvailableFrom = new DateTime(2025, 8, 17, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             BathroomsCount = 1,
+                            BookingDateOption = "AllYear",
                             CategoryId = 3,
                             CheckInFrom = new TimeSpan(0, 14, 0, 0, 0),
                             CheckInTo = new TimeSpan(0, 22, 0, 0, 0),
@@ -787,6 +792,7 @@ namespace BookingApp.Migrations
                             AllowsPets = true,
                             AvailableFrom = new DateTime(2025, 8, 17, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             BathroomsCount = 2,
+                            BookingDateOption = "AllYear",
                             CategoryId = 1,
                             CheckInFrom = new TimeSpan(0, 15, 0, 0, 0),
                             CheckInTo = new TimeSpan(0, 21, 0, 0, 0),
@@ -816,6 +822,7 @@ namespace BookingApp.Migrations
                             AllowsPets = true,
                             AvailableFrom = new DateTime(2025, 8, 17, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             BathroomsCount = 3,
+                            BookingDateOption = "AllYear",
                             CategoryId = 1,
                             CheckInFrom = new TimeSpan(0, 13, 0, 0, 0),
                             CheckInTo = new TimeSpan(0, 20, 0, 0, 0),
@@ -845,6 +852,7 @@ namespace BookingApp.Migrations
                             AllowsPets = false,
                             AvailableFrom = new DateTime(2025, 8, 17, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             BathroomsCount = 1,
+                            BookingDateOption = "AllYear",
                             CategoryId = 3,
                             CheckInFrom = new TimeSpan(0, 14, 0, 0, 0),
                             CheckInTo = new TimeSpan(0, 22, 0, 0, 0),
@@ -874,6 +882,7 @@ namespace BookingApp.Migrations
                             AllowsPets = true,
                             AvailableFrom = new DateTime(2025, 8, 17, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             BathroomsCount = 1,
+                            BookingDateOption = "AllYear",
                             CategoryId = 2,
                             CheckInFrom = new TimeSpan(0, 15, 0, 0, 0),
                             CheckInTo = new TimeSpan(0, 21, 0, 0, 0),
@@ -903,6 +912,7 @@ namespace BookingApp.Migrations
                             AllowsPets = false,
                             AvailableFrom = new DateTime(2025, 8, 17, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             BathroomsCount = 1,
+                            BookingDateOption = "AllYear",
                             CategoryId = 3,
                             CheckInFrom = new TimeSpan(0, 14, 0, 0, 0),
                             CheckInTo = new TimeSpan(0, 23, 0, 0, 0),
@@ -932,6 +942,7 @@ namespace BookingApp.Migrations
                             AllowsPets = true,
                             AvailableFrom = new DateTime(2025, 8, 17, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             BathroomsCount = 2,
+                            BookingDateOption = "AllYear",
                             CategoryId = 1,
                             CheckInFrom = new TimeSpan(0, 15, 0, 0, 0),
                             CheckInTo = new TimeSpan(0, 22, 0, 0, 0),
@@ -1863,7 +1874,7 @@ namespace BookingApp.Migrations
             modelBuilder.Entity("BookingApp.Models.Entities.ListingAvailability", b =>
                 {
                     b.HasOne("BookingApp.Models.Entities.Listing", "Listing")
-                        .WithMany()
+                        .WithMany("ListingAvailabilities")
                         .HasForeignKey("ListingId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -2036,6 +2047,8 @@ namespace BookingApp.Migrations
             modelBuilder.Entity("BookingApp.Models.Entities.Listing", b =>
                 {
                     b.Navigation("Bookings");
+
+                    b.Navigation("ListingAvailabilities");
 
                     b.Navigation("Photos");
 
