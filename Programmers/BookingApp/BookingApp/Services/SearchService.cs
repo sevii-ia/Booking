@@ -196,5 +196,53 @@ namespace BookingApp.Services
                 return new { success = false, message = "An error occurred during search" };
             }
         }
+        public async Task<List<ListingCardViewModel>> GetTopRatedListingsAsync(int count = 6)
+        {
+            try
+            {
+                // Підтягнемо фото та відгуки для підрахунку середнього рейтингу
+                var q = _context.Listings
+                    .Where(l => l.IsActive)
+                    .Include(l => l.Photos)
+                    .Include(l => l.City)
+                        .ThenInclude(c => c.Region)
+                        .ThenInclude(r => r.Country)
+                    .Include(l => l.Reviews);
+
+                var items = await q
+                    .Select(l => new
+                    {
+                        l.Id,
+                        l.Title,
+                        l.PricePerDay,
+                        City = l.City.Name,
+                        Country = l.City.Region.Country.Name,
+                        PhotoUrl = l.Photos.OrderBy(p => p.Id).Select(p => p.Url).FirstOrDefault(),
+                        AvgRating = l.Reviews.Any() ? l.Reviews.Average(r => (double)r.Rating) : 0.0
+                    })
+                    .OrderByDescending(x => x.AvgRating)
+                    .ThenByDescending(x => x.Id)
+                    .Take(count)
+                    .ToListAsync();
+
+                var result = items.Select(x => new ListingCardViewModel
+                {
+                    Id = x.Id,
+                    Title = x.Title,
+                    PricePerDay = x.PricePerDay,
+                    City = x.City,
+                    Country = x.Country,
+                    PhotoUrl = string.IsNullOrWhiteSpace(x.PhotoUrl) ? "/images/placeholder.jpg" : (x.PhotoUrl.StartsWith("/") ? x.PhotoUrl : "/" + x.PhotoUrl),
+                    AverageRating = Math.Round(x.AvgRating, 2)
+                }).ToList();
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "GetTopRatedListingsAsync failed");
+                return new List<ListingCardViewModel>();
+            }
+        }
     }
 }
