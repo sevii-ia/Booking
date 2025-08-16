@@ -16,7 +16,8 @@ public class HomeController : Controller
         _searchService = searchService;
     }
 
-    public IActionResult Index()
+    // «верни увагу: async, повертаЇмо HomeIndexViewModel
+    public async Task<IActionResult> Index()
     {
         _logger.LogInformation($"IsAuthenticated: {User.Identity.IsAuthenticated}");
         _logger.LogInformation($"User: {User.Identity.Name}");
@@ -25,7 +26,22 @@ public class HomeController : Controller
             _logger.LogInformation($"CLAIM: {claim.Type} - {claim.Value}");
         }
 
-        return View();
+        var model = new HomeIndexViewModel();
+
+        try
+        {
+            // "Ѕронюванн€ будиночк≥в" Ч топ об'Їкт≥в за рейтингом
+            model.TopCottages = await _searchService.GetTopRatedListingsAsync(6);
+
+            // ћожна наповнити ≥нш≥ блоки Ч наприклад попул€рн≥ об'Їкти
+            model.PopularListings = await _searchService.GetTopRatedListingsAsync(8);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to load home page data");
+        }
+
+        return View(model);
     }
 
     [HttpGet]
@@ -36,7 +52,7 @@ public class HomeController : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> Search([FromBody] SearchViewModel model)
+    public async Task<IActionResult> Search([FromBody] BookingApp.Models.ViewModels.SearchViewModel model)
     {
         try
         {

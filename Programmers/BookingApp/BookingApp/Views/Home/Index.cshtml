@@ -1,30 +1,17 @@
-﻿@{
+﻿@model BookingApp.Models.ViewModels.HomeIndexViewModel
+@{
     ViewData["Title"] = "Livo - Живи подорожуючи";
     Layout = "_Layout";
 }
 
 @await Html.PartialAsync("HomeSection/_HeaderSection")
-@* <p>IsAuthenticated: @User.Identity.IsAuthenticated</p>
-<p>User: @User.Identity.Name</p>
 
-@if (User.Identity.IsAuthenticated)
-{
-    <p><b>Claims:</b></p>
-    <ul>
-        @foreach (var claim in User.Claims)
-        {
-            <li>@claim.Type: @claim.Value</li>
-        }
-    </ul>
-}
-else
-{
-    <p>Користувач не аутентифікований</p>
-} *@
+@* Блок "Знижки" (Offers) тимчасово закоментовано — у вас не реалізовано знижки поки що *@
+@* @await Html.PartialAsync("HomeSection/_OffersSection") *@
 
+@* Блок: Бронювання будиночків — ми замінюємо "на природі" на просто "Бронювання будиночків" і виводимо топ за рейтингом *@
+@await Html.PartialAsync("HomeSection/_BookingCountrysideSection", Model)
 
-@await Html.PartialAsync("HomeSection/_OffersSection")
-@await Html.PartialAsync("HomeSection/_BookingCountrysideSection")
 @await Html.PartialAsync("HomeSection/_PlanTripSection")
 @await Html.PartialAsync("HomeSection/_WorkingTogetherSection")
 @await Html.PartialAsync("HomeSection/_SearchByTypeSection")
@@ -32,10 +19,3 @@ else
 @await Html.PartialAsync("HomeSection/_TravelSmartSection")
 @await Html.PartialAsync("HomeSection/_PopularDestinationsSection")
 @await Html.PartialAsync("HomeSection/_FooterSection")
-
-
-
-
-
-
-
