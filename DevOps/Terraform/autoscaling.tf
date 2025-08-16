@@ -286,15 +286,28 @@ resource "aws_autoscaling_policy" "scale_up" {
   adjustment_type        = "ChangeInCapacity"
 }
 
-# Створює public hosted zone для домену livo.eu.org в AWS Route53
-#resource "aws_route53_zone" "livo" {
-#  name    = "livo.eu.org"
-#  comment = "Hosted zone for livo.eu.org (managed by Terraform)"
-#  tags = {
-#    ManagedBy = "terraform"
-#    Project   = "livo"
-#  }
-#}
+# Створює public hosted zone для домену livoapp.pp.ua в AWS Route53
+resource "aws_route53_zone" "livo" {
+  name    = "livoapp.pp.ua"
+  comment = "Hosted zone for livoapp.pp.ua (managed by Terraform)"
+  tags = {
+    ManagedBy = "terraform"
+    Project   = "livo"
+  }
+}
+
+# Створює A-запис для кореневого домену, який вказує на ALB через alias
+resource "aws_route53_record" "alb_alias" {
+  zone_id = aws_route53_zone.livo.id
+  name    = "livoapp.pp.ua"
+  type    = "A"
+
+  alias {
+    name                   = aws_lb.app.dns_name
+    zone_id                = aws_lb.app.zone_id
+    evaluate_target_health = true
+  }
+}
 
 # Вивід DNS-імені ALB (Application Load Balancer)
 output "alb_dns_name" {
@@ -302,7 +315,7 @@ output "alb_dns_name" {
 }
 
 # Виводить список name servers, які призначені hosted zone
-#output "livo_name_servers" {
-#  value       = aws_route53_zone.livo.name_servers
-#  description = "Name servers for livo.eu.org"
-#}
+output "livo_name_servers" {
+  value       = aws_route53_zone.livo.name_servers
+  description = "Name servers for livoapp.pp.ua"
+}
