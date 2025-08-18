@@ -8,9 +8,6 @@ namespace BookingApp.Models.Entities
         public string Title { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
 
-        public int CityId { get; set; }
-        public City City { get; set; }
-
         public int AddressId { get; set; }
         public Address Address { get; set; }
 

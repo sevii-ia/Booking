@@ -18,11 +18,6 @@
                        .HasForeignKey(l => l.AddressId)
                        .OnDelete(DeleteBehavior.Restrict);  
 
-                builder.HasOne(l => l.City)
-                       .WithMany()
-                       .HasForeignKey(l => l.CityId)
-                       .OnDelete(DeleteBehavior.Restrict);
-
                 builder.HasOne(l => l.Realtor)
                        .WithMany()
                        .HasForeignKey(l => l.RealtorId)
