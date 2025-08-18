@@ -28,7 +28,7 @@ namespace BookingApp.Controllers
                     l.Title,
                     l.Description,
                     l.PricePerDay,
-                    City = l.City.Name,
+                    City = l.Address.City.Name,
                     Photos = l.Photos.Select(p => p.Url).ToList(),
                     Rating = l.Reviews.Any() ? l.Reviews.Average(r => r.Rating) : 0
                 })
@@ -52,7 +52,7 @@ namespace BookingApp.Controllers
                     l.Title,
                     l.Description,
                     l.PricePerDay,
-                    City = l.City.Name,
+                    City = l.Address.City.Name,
                     Photos = l.Photos.Select(p => p.Url).ToList(),
                     Rating = l.Reviews.Any() ? l.Reviews.Average(r => r.Rating) : 0
                 })

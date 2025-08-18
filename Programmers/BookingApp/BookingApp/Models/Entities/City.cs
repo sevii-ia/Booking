@@ -12,7 +12,6 @@
         public double Longitude { get; set; }
 
         public ICollection<CityPhoto> Photos { get; set; } = new List<CityPhoto>();
-        public ICollection<Listing> Listings { get; set; } = new List<Listing>();
     }
 
 }

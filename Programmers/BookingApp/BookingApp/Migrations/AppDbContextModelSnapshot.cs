@@ -336,7 +336,7 @@ namespace BookingApp.Migrations
                             AccessFailedCount = 0,
                             Birthday = new DateTime(1985, 3, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Citizenship = "Україна",
-                            ConcurrencyStamp = "450856e3-4c11-4c62-b332-856c961481a5",
+                            ConcurrencyStamp = "2e19733c-8520-4148-a736-7ef1e0bb08ef",
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "realtor.lviv@example.com",
                             EmailConfirmed = true,
@@ -356,7 +356,7 @@ namespace BookingApp.Migrations
                             AccessFailedCount = 0,
                             Birthday = new DateTime(1990, 7, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Citizenship = "Україна",
-                            ConcurrencyStamp = "4f7b0419-67dd-401f-a351-eae382cc1749",
+                            ConcurrencyStamp = "4079d403-1a96-4d49-9bb1-ba4daaec7f92",
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "realtor.kyiv@example.com",
                             EmailConfirmed = true,
@@ -376,7 +376,7 @@ namespace BookingApp.Migrations
                             AccessFailedCount = 0,
                             Birthday = new DateTime(1995, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Citizenship = "Україна",
-                            ConcurrencyStamp = "2fbbb273-5e4a-4c23-8588-79a44ecb8f7b",
+                            ConcurrencyStamp = "cc7f221b-6c45-47e3-ba96-f7ce3a14e6a6",
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "client1@example.com",
                             EmailConfirmed = true,
@@ -396,7 +396,7 @@ namespace BookingApp.Migrations
                             AccessFailedCount = 0,
                             Birthday = new DateTime(1993, 5, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Citizenship = "Україна",
-                            ConcurrencyStamp = "fa0160b7-5fc7-42f6-8a4d-93920c6ca816",
+                            ConcurrencyStamp = "d177dd9c-8f2c-418e-a614-e77f0f587e54",
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "client2@example.com",
                             EmailConfirmed = true,
@@ -684,12 +684,6 @@ namespace BookingApp.Migrations
                     b.Property<TimeSpan>("CheckOutTo")
                         .HasColumnType("time");
 
-                    b.Property<int>("CityId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("CityId1")
-                        .HasColumnType("int");
-
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -740,10 +734,6 @@ namespace BookingApp.Migrations
 
                     b.HasIndex("CategoryId");
 
-                    b.HasIndex("CityId");
-
-                    b.HasIndex("CityId1");
-
                     b.HasIndex("PropertyTypeId");
 
                     b.HasIndex("RealtorId");
@@ -768,7 +758,6 @@ namespace BookingApp.Migrations
                             CheckInTo = new TimeSpan(0, 22, 0, 0, 0),
                             CheckOutFrom = new TimeSpan(0, 7, 0, 0, 0),
                             CheckOutTo = new TimeSpan(0, 11, 0, 0, 0),
-                            CityId = 1,
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Description = "Комфортний готель у центрі Львова",
                             GuestsCount = 2,
@@ -798,7 +787,6 @@ namespace BookingApp.Migrations
                             CheckInTo = new TimeSpan(0, 21, 0, 0, 0),
                             CheckOutFrom = new TimeSpan(0, 7, 0, 0, 0),
                             CheckOutTo = new TimeSpan(0, 11, 0, 0, 0),
-                            CityId = 1,
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Description = "Затишні апартаменти з усіма зручностями",
                             GuestsCount = 4,
@@ -828,7 +816,6 @@ namespace BookingApp.Migrations
                             CheckInTo = new TimeSpan(0, 20, 0, 0, 0),
                             CheckOutFrom = new TimeSpan(0, 8, 0, 0, 0),
                             CheckOutTo = new TimeSpan(0, 12, 0, 0, 0),
-                            CityId = 1,
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Description = "Простора вілла з приватним двором",
                             GuestsCount = 8,
@@ -858,7 +845,6 @@ namespace BookingApp.Migrations
                             CheckInTo = new TimeSpan(0, 22, 0, 0, 0),
                             CheckOutFrom = new TimeSpan(0, 7, 0, 0, 0),
                             CheckOutTo = new TimeSpan(0, 11, 0, 0, 0),
-                            CityId = 3,
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Description = "Зручний готель біля центру міста",
                             GuestsCount = 2,
@@ -888,7 +874,6 @@ namespace BookingApp.Migrations
                             CheckInTo = new TimeSpan(0, 21, 0, 0, 0),
                             CheckOutFrom = new TimeSpan(0, 7, 0, 0, 0),
                             CheckOutTo = new TimeSpan(0, 11, 0, 0, 0),
-                            CityId = 3,
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Description = "Сучасні апартаменти з видом на парк",
                             GuestsCount = 3,
@@ -918,7 +903,6 @@ namespace BookingApp.Migrations
                             CheckInTo = new TimeSpan(0, 23, 0, 0, 0),
                             CheckOutFrom = new TimeSpan(0, 7, 0, 0, 0),
                             CheckOutTo = new TimeSpan(0, 11, 0, 0, 0),
-                            CityId = 5,
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Description = "Стильний готель у центрі Києва",
                             GuestsCount = 2,
@@ -948,7 +932,6 @@ namespace BookingApp.Migrations
                             CheckInTo = new TimeSpan(0, 22, 0, 0, 0),
                             CheckOutFrom = new TimeSpan(0, 7, 0, 0, 0),
                             CheckOutTo = new TimeSpan(0, 11, 0, 0, 0),
-                            CityId = 5,
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Description = "Затишні апартаменти в центрі Києва",
                             GuestsCount = 4,
@@ -1811,16 +1794,6 @@ namespace BookingApp.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("BookingApp.Models.Entities.City", "City")
-                        .WithMany()
-                        .HasForeignKey("CityId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("BookingApp.Models.Entities.City", null)
-                        .WithMany("Listings")
-                        .HasForeignKey("CityId1");
-
                     b.HasOne("BookingApp.Models.Entities.PropertyTypes", "PropertyType")
                         .WithMany("Listings")
                         .HasForeignKey("PropertyTypeId")
@@ -1842,8 +1815,6 @@ namespace BookingApp.Migrations
                     b.Navigation("Address");
 
                     b.Navigation("Category");
-
-                    b.Navigation("City");
 
                     b.Navigation("PropertyType");
 
@@ -2034,8 +2005,6 @@ namespace BookingApp.Migrations
 
             modelBuilder.Entity("BookingApp.Models.Entities.City", b =>
                 {
-                    b.Navigation("Listings");
-
                     b.Navigation("Photos");
                 });
 
