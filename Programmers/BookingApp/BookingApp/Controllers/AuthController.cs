@@ -32,7 +32,17 @@ public class AuthController : Controller
         _userManager = userManager;
         _env = env;
     }
-  
+    [HttpGet]
+    public async Task<IActionResult> RedirectToRegisterHost()
+    {
+        if (User.Identity != null && User.Identity.IsAuthenticated)
+        {
+            await HttpContext.SignOutAsync();
+        }
+
+        return RedirectToAction("RegisterHost", "Auth");
+    }
+
 
     [HttpGet]
     public IActionResult RegisterHost()

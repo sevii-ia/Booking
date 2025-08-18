@@ -61,7 +61,12 @@ namespace BookingApp.Services
                 {
                     Email = googleUser.Email,
                     UserName = googleUser.Email,
-                    EmailConfirmed = true
+                    FirstName = googleUser.FirstName,
+                    LastName = googleUser.LastName,
+                    UserPhotoUrl = googleUser.Picture,
+                    EmailConfirmed = googleUser.EmailConfirmed,
+                    Citizenship = googleUser.Locale,  
+                    CreatedAt = DateTime.UtcNow
                 };
                 await _userManager.CreateAsync(user);
             }
