@@ -86,7 +86,8 @@ namespace BookingApp.Services
                 _logger.LogInformation($"Parsed Destination: cityName={cityName ?? "null"}, countryName={countryName ?? "null"}");
 
                 var query = _context.Listings
-                    .Include(l => l.City)
+                    .Include(l => l.Address)
+                    .ThenInclude(a => a.City)
                     .ThenInclude(c => c.Region)
                     .ThenInclude(r => r.Country)
                     .Include(l => l.Photos)
@@ -96,7 +97,7 @@ namespace BookingApp.Services
 
                 if (!string.IsNullOrEmpty(cityName))
                 {
-                    query = query.Where(l => EF.Functions.Like(l.City.Name, cityName));
+                    query = query.Where(l => EF.Functions.Like(l.Address.City.Name, cityName));
                     _logger.LogInformation($"Applied city filter: {cityName}");
                 }
                 else
@@ -106,7 +107,7 @@ namespace BookingApp.Services
 
                 if (!string.IsNullOrEmpty(countryName))
                 {
-                    query = query.Where(l => EF.Functions.Like(l.City.Region.Country.Name, countryName));
+                    query = query.Where(l => EF.Functions.Like(l.Address.City.Region.Country.Name, countryName));
                     _logger.LogInformation($"Applied country filter: {countryName}");
                 }
                 else
@@ -165,8 +166,8 @@ namespace BookingApp.Services
                         l.Id,
                         l.Title,
                         l.Description,
-                        City = l.City.Name,
-                        Country = l.City.Region.Country.Name,
+                        City = l.Address.City.Name,
+                        Country = l.Address.City.Region.Country.Name,
                         l.PricePerDay,
                         PhotoUrl = l.Photos.FirstOrDefault() != null ? l.Photos.FirstOrDefault().Url : "No photo",
                         l.GuestsCount,
@@ -204,7 +205,7 @@ namespace BookingApp.Services
                 var q = _context.Listings
                     .Where(l => l.IsActive)
                     .Include(l => l.Photos)
-                    .Include(l => l.City)
+                    .Include(l => l.Address.City)
                         .ThenInclude(c => c.Region)
                         .ThenInclude(r => r.Country)
                     .Include(l => l.Reviews);
@@ -215,8 +216,8 @@ namespace BookingApp.Services
                         l.Id,
                         l.Title,
                         l.PricePerDay,
-                        City = l.City.Name,
-                        Country = l.City.Region.Country.Name,
+                        City = l.Address.City.Name,
+                        Country = l.Address.City.Region.Country.Name,
                         PhotoUrl = l.Photos.OrderBy(p => p.Id).Select(p => p.Url).FirstOrDefault(),
                         AvgRating = l.Reviews.Any() ? l.Reviews.Average(r => (double)r.Rating) : 0.0
                     })

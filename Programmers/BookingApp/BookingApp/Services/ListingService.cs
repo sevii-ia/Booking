@@ -26,7 +26,6 @@ namespace BookingApp.Services
             {
                 Title = dto.Title,
                 Description = dto.Description,
-                CityId = dto.CityId,
                 AddressId = dto.AddressId,
                 Latitude = dto.Latitude,
                 Longitude = dto.Longitude,
