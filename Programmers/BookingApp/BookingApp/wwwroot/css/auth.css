@@ -416,10 +416,10 @@ input.form-control {
     cursor: pointer;
 }
 
-    .google-btn img {
-        width: 20px;
-        height: 20px;
-    }
+.google-btn img {
+    width: 20px;
+    height: 20px;
+}
 .password-field {
     position: relative;
 }
