@@ -1,0 +1,21 @@
+﻿@model BookingApp.Models.ViewModels.HomeIndexViewModel
+@{
+    ViewData["Title"] = "Livo - Живи подорожуючи";
+    Layout = "_Layout";
+}
+
+@await Html.PartialAsync("HomeSection/_HeaderSection")
+
+@* Блок "Знижки" (Offers) тимчасово закоментовано — у вас не реалізовано знижки поки що *@
+@* @await Html.PartialAsync("HomeSection/_OffersSection") *@
+
+@* Блок: Бронювання будиночків — ми замінюємо "на природі" на просто "Бронювання будиночків" і виводимо топ за рейтингом *@
+@await Html.PartialAsync("HomeSection/_BookingCountrysideSection", Model)
+
+@await Html.PartialAsync("HomeSection/_PlanTripSection")
+@await Html.PartialAsync("HomeSection/_WorkingTogetherSection")
+@await Html.PartialAsync("HomeSection/_SearchByTypeSection")
+@await Html.PartialAsync("HomeSection/_HotOffersSection")
+@await Html.PartialAsync("HomeSection/_TravelSmartSection")
+@await Html.PartialAsync("HomeSection/_PopularDestinationsSection")
+@await Html.PartialAsync("HomeSection/_FooterSection")

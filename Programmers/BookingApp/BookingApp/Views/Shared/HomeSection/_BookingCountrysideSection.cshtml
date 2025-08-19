@@ -1,0 +1,57 @@
+﻿@model BookingApp.Models.ViewModels.HomeIndexViewModel
+
+<section class="px-6">
+    <div class="max-w-7xl mx-auto">
+        <h2 class="text-black text-2xl font-bold mb-8">Бронювання будиночків</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-5">
+            @if (Model?.TopCottages != null && Model.TopCottages.Any())
+            {
+                foreach (var item in Model.TopCottages)
+                {
+                    var ratingString = item.AverageRating > 0
+                    ? item.AverageRating.ToString("0.#").Replace(".", ",")
+                    : "—";
+
+                    <div class="relative bg-white rounded-lg overflow-hidden shadow-sm group">
+                        <div class="relative">
+                            <a href="@Url.Action("Details", "Listing", new { id = item.Id })">
+                                <img src="@Url.Content(item.PhotoUrl ?? "/images/placeholder.jpg")"
+                                     alt="@item.Title" class="w-full h-48 object-cover" />
+                            </a>
+                            <button class="absolute top-3 right-3 w-9 h-9 bg-white rounded-full flex items-center justify-center shadow-sm hover:bg-gray-50 transition-colors" type="button" aria-label="Додати у обране">
+                                <svg class="w-4 h-4 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="p-3">
+                            <div class="mb-4">
+                                <h3 class="text-black font-bold text-base mb-1">@item.Title</h3>
+                                <p class="text-[#484E27] text-sm">@item.City, @item.Country</p>
+                            </div>
+                            <div class="flex justify-between items-end">
+                                <div class="flex items-center gap-2">
+                                    <div class="px-2 py-1 bg-[#4AE9F0] rounded-tl-lg rounded-tr-lg rounded-br-lg text-black text-sm font-medium">@ratingString</div>
+                                    <div class="text-center">
+                                        <div class="text-black text-sm font-medium">@item.RatingLabel</div>
+                                        <div class="text-[#575C58] text-xs">@item.ReviewCount @((item.ReviewCount == 1) ? "відгук" : "відгуки")</div>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-black font-semibold">@item.PricePerDay.ToString("C0")</div>
+                                    <div class="text-xs text-gray-500">/ ніч</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-span-1 lg:col-span-6">
+                    <p class="text-gray-600">Поки що немає доступних об'єктів.</p>
+                </div>
+            }
+        </div>
+    </div>
+</section>

@@ -1,0 +1,295 @@
+﻿<div class="flex justify-center mt-[350px]">
+    <div class="w-full max-w-[1040px] px-6 flex flex-col">
+        <div class="flex gap-4">
+            <div class="flex items-center gap-2 px-4 py-3 bg-white rounded-lg border border-[#0A696D] relative w-80 box-border">
+                <svg class="w-6 h-6 text-[#0A696D]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                          d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg>
+                <input id="destinationInput" type="text" placeholder="Куди вирушаєте?"
+                       class="bg-white text-[#575C58] text-base font-semibold outline-none w-full" autocomplete="off" />
+            </div>
+
+            <div class="flex items-center gap-2 px-4 py-3 bg-white rounded-lg border border-[#575C58] relative w-80 box-border">
+                <svg class="w-6 h-6 text-[#575C58]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                          d="M6 20h12M12 4v16m8-8H4" />
+                </svg>
+                <input id="dateRange" type="text" placeholder="Дата заїзду - Дата виїзду"
+                       class="bg-white text-[#575C58] text-base font-semibold outline-none cursor-pointer w-full" />
+            </div>
+
+            <div class="flex items-center gap-4 px-4 py-3 bg-white rounded-lg border border-[#575C58] relative w-80 box-border">
+                <svg class="w-6 h-6 text-[#575C58]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                          d="M12 4v16m8-8H4" />
+                </svg>
+                <span id="peopleText" class="text-[#575C58] text-base font-semibold cursor-pointer whitespace-nowrap truncate max-w-[calc(20rem-4rem)]">
+                    2 дорослих
+                </span>
+            </div>
+
+            <button id="searchButton" class="px-6 py-3 bg-[#0A696D] text-white rounded-lg">
+                <span class="text-base font-semibold">Шукати</span>
+            </button>
+        </div>
+
+        <div class="flex justify-start mt-6">
+            <div class="inline-flex justify-start items-start gap-3.5">
+                <label class="flex items-center gap-3.5">
+                    <input type="checkbox" id="includeFlights" class="w-6 h-6 bg-white rounded-[5px] border border-black">
+                    <div class="text-white text-lg font-normal leading-snug">
+                        Я хочу знайти перельоти
+                    </div>
+                </label>
+            </div>
+        </div>
+
+        <div id="paginationContainer" class="flex justify-center gap-2 mt-4"></div>
+    </div>
+</div>
+
+<link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<script>
+    const datePicker = flatpickr("#dateRange", {
+        mode: "range",
+        dateFormat: "d.m.Y",
+        minDate: "today",
+        allowInput: true,
+        onChange: function(selectedDates) {
+            console.log('Selected dates:', selectedDates);
+        }
+    });
+
+    const peopleText = document.getElementById('peopleText');
+    let peopleDropdown;
+
+    function createPeopleDropdown() {
+        peopleDropdown = document.createElement('div');
+        peopleDropdown.id = 'peopleDropdown';
+        peopleDropdown.className = 'absolute w-80 bg-white rounded-lg shadow-lg border border-gray-300 p-4 hidden z-[9999]';
+        peopleDropdown.innerHTML = `
+            <div class="flex justify-between items-center mb-3">
+                <span class="text-gray-700 font-semibold">Людей</span>
+                <div class="flex items-center gap-2">
+                    <button type="button" class="w-6 h-6 bg-gray-200 rounded" onclick="decrement('adults')">-</button>
+                    <span id="adultsCount">2</span>
+                    <button type="button" class="w-6 h-6 bg-gray-200 rounded" onclick="increment('adults')">+</button>
+                </div>
+            </div>
+            <hr class="border-t border-gray-300 my-3 opacity-50">
+            <div class="flex justify-between items-center mb-2">
+                <span class="text-gray-700 font-semibold">Подорожуєте з домашніми улюбленцями?</span>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" value="" class="sr-only peer" id="petsSwitch">
+                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:bg-[#0A696D] peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:border after:border-gray-300 after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
+                </label>
+            </div>
+            <p class="text-gray-500 text-sm mb-3">
+                Тварини-помічники не вважаються хатніми тваринами.
+            </p>
+            <a href="#" class="text-[#0A696D] text-sm font-semibold mb-3 inline-block">Докладніше про подорожі з тваринами-помічниками</a>
+            <button type="button" class="w-full py-2 bg-[#0A696D] text-white rounded-lg" onclick="closePeopleDropdown()">
+                Готово
+            </button>
+        `;
+        document.body.appendChild(peopleDropdown);
+    }
+
+    createPeopleDropdown();
+
+    const adultsCount = peopleDropdown.querySelector('#adultsCount');
+    const petsSwitch = peopleDropdown.querySelector('#petsSwitch');
+
+    peopleText.addEventListener('click', () => {
+        if (peopleDropdown.classList.contains('hidden')) {
+            const rect = peopleText.getBoundingClientRect();
+            peopleDropdown.style.top = `${rect.bottom + window.scrollY + 5}px`;
+            peopleDropdown.style.left = `${rect.left + window.scrollX}px`;
+            peopleDropdown.classList.remove('hidden');
+        } else {
+            peopleDropdown.classList.add('hidden');
+        }
+    });
+
+    petsSwitch.addEventListener('change', () => {
+        console.log('Pets switch changed:', petsSwitch.checked);
+        updatePeopleText();
+    });
+
+    function increment(type) {
+        if (type === 'adults') adultsCount.textContent = parseInt(adultsCount.textContent) + 1;
+        updatePeopleText();
+    }
+
+    function decrement(type) {
+        if (type === 'adults' && adultsCount.textContent > 0) adultsCount.textContent = parseInt(adultsCount.textContent) - 1;
+        updatePeopleText();
+    }
+
+    function updatePeopleText() {
+        const adults = adultsCount.textContent;
+        const pets = petsSwitch.checked ? ', Домашні улюбленці' : '';
+        peopleText.textContent = `${adults} дорослих${pets}`;
+    }
+
+    function closePeopleDropdown() {
+        peopleDropdown.classList.add('hidden');
+    }
+
+    document.addEventListener('click', function (event) {
+        if (!peopleDropdown.contains(event.target) && !peopleText.contains(event.target)) {
+            peopleDropdown.classList.add('hidden');
+        }
+    });
+
+    window.addEventListener('scroll', () => {
+        if (!peopleDropdown.classList.contains('hidden')) {
+            const rect = peopleText.getBoundingClientRect();
+            peopleDropdown.style.top = `${rect.bottom + window.scrollY + 5}px`;
+            peopleDropdown.style.left = `${rect.left + window.scrollX}px`;
+        }
+        if (!cityDropdown.classList.contains('hidden')) {
+            const rect = destinationInput.getBoundingClientRect();
+            cityDropdown.style.top = `${rect.bottom + window.scrollY}px`;
+            cityDropdown.style.left = `${rect.left + window.scrollX}px`;
+            cityDropdown.style.width = `${rect.width}px`;
+        }
+    });
+
+    window.addEventListener('resize', () => {
+        if (!peopleDropdown.classList.contains('hidden')) {
+            const rect = peopleText.getBoundingClientRect();
+            peopleDropdown.style.top = `${rect.bottom + window.scrollY + 5}px`;
+            peopleDropdown.style.left = `${rect.left + window.scrollX}px`;
+        }
+        if (!cityDropdown.classList.contains('hidden')) {
+            const rect = destinationInput.getBoundingClientRect();
+            cityDropdown.style.top = `${rect.bottom + window.scrollY}px`;
+            cityDropdown.style.left = `${rect.left + window.scrollX}px`;
+            cityDropdown.style.width = `${rect.width}px`;
+        }
+    });
+
+    const destinationInput = document.getElementById('destinationInput');
+    let cityDropdown = document.createElement('ul');
+    cityDropdown.id = 'destinationListDropdown';
+    cityDropdown.className = 'absolute w-80 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-auto hidden z-[9999]';
+    document.body.appendChild(cityDropdown);
+
+    let debounceTimeout;
+
+    destinationInput.addEventListener('input', () => {
+        const query = destinationInput.value.trim();
+        if (query.length < 2) {
+            cityDropdown.classList.add('hidden');
+            return;
+        }
+
+        clearTimeout(debounceTimeout);
+        debounceTimeout = setTimeout(() => {
+            fetch(`/Home/GetCities?query=${encodeURIComponent(query)}`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                cityDropdown.innerHTML = '';
+                if (data.data.length === 0) {
+                    cityDropdown.classList.add('hidden');
+                    return;
+                }
+                data.data.forEach(city => {
+                    const li = document.createElement('li');
+                    li.textContent = `${city.city}, ${city.countryCode}`;
+                    li.className = 'px-4 py-2 hover:bg-gray-100 cursor-pointer';
+                    li.addEventListener('click', () => {
+                        destinationInput.value = li.textContent;
+                        cityDropdown.classList.add('hidden');
+                    });
+                    cityDropdown.appendChild(li);
+                });
+                const rect = destinationInput.getBoundingClientRect();
+                cityDropdown.style.top = `${rect.bottom + window.scrollY}px`;
+                cityDropdown.style.left = `${rect.left + window.scrollX}px`;
+                cityDropdown.style.width = `${rect.width}px`;
+                cityDropdown.classList.remove('hidden');
+            })
+            .catch(err => console.error('Error fetching cities:', err));
+        }, 300);
+    });
+
+    document.addEventListener('click', function (e) {
+        if (!destinationInput.contains(e.target) && !cityDropdown.contains(e.target)) {
+            cityDropdown.classList.add('hidden');
+        }
+    });
+
+    const searchButton = document.getElementById('searchButton');
+    searchButton.addEventListener('click', () => {
+        const dateRangeValue = document.getElementById('dateRange').value;
+        let checkInDate = null;
+        let checkOutDate = null;
+
+        if (dateRangeValue.includes(' to ')) {
+            const [start, end] = dateRangeValue.split(' to ');
+            checkInDate = flatpickr.parseDate(start, 'd.m.Y');
+            checkOutDate = flatpickr.parseDate(end, 'd.m.Y');
+        }
+
+        const searchData = {
+            destination: document.getElementById('destinationInput').value,
+            checkInDate: checkInDate ? checkInDate.toISOString() : null,
+            checkOutDate: checkOutDate ? checkOutDate.toISOString() : null,
+            adultsCount: parseInt(document.getElementById('adultsCount').textContent),
+            includeFlights: document.getElementById('includeFlights')?.checked || false,
+            allowsPets: document.getElementById('petsSwitch').checked,
+            page: 1,
+            pageSize: 10
+        };
+
+        console.log('Sending search data:', searchData);
+
+        performSearch(searchData);
+    });
+
+    function performSearch(searchData) {
+        fetch('/Home/Search', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(searchData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                console.log('Search results received:', data);
+                renderPagination(data.totalPages, data.currentPage, searchData);
+            } else {
+                console.error('Search failed:', data.message);
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    }
+
+    function renderPagination(totalPages, currentPage, searchData) {
+        const paginationContainer = document.getElementById('paginationContainer');
+        paginationContainer.innerHTML = '';
+
+        for (let i = 1; i <= totalPages; i++) {
+            const pageButton = document.createElement('button');
+            pageButton.textContent = i;
+            pageButton.className = `px-4 py-2 ${i === currentPage ? 'bg-[#0A696D] text-white' : 'bg-gray-200'}`;
+            pageButton.addEventListener('click', () => {
+                searchData.page = i;
+                performSearch(searchData);
+            });
+            paginationContainer.appendChild(pageButton);
+        }
+    }
+</script>

@@ -108,8 +108,8 @@ sudo systemctl restart jenkins
 # Копіювання SSH ключів
 sudo mv /tmp/id_ed25519 /root/.ssh/id_ed25519
 sudo mv /tmp/id_ed25519.pub /root/.ssh/id_ed25519.pub
-sudo cat /root/.ssh/id_ed25519
-sudo cat /root/.ssh/id_ed25519.pub
+#sudo cat /root/.ssh/id_ed25519
+#sudo cat /root/.ssh/id_ed25519.pub
 
 # Підготовка SSH ключів для користувача Jenkins:
 sudo mkdir -p /var/lib/jenkins/.ssh/

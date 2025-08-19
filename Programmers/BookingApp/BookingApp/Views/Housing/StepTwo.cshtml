@@ -1,0 +1,70 @@
+﻿@using BookingApp.Models.Dtos
+@model UpdateUserProfileDto
+@{
+    Layout = "HouseRegisterLayout";
+    ViewData["Title"] = "Оновлення даних особи";
+}
+
+<div class="page-wrapper">
+    <div class="steptwo-container">
+        <p class="page-step">2/14</p>
+        <p class="step2-title">Персональні дані господаря</p>
+        <p class="step2-text">
+            Щоб відповісти різним юридичним і нормативним вимогам, нам потрібно отримати й перевірити певну інформацію про вас і ваше помешкання.
+        </p>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["Success"]
+            </div>
+        }
+
+        <div class="form-wrapper">
+            @using (Html.BeginForm("StepTwo", "Housing", FormMethod.Post))
+            {
+                <div class="form-group">
+                    @Html.LabelFor(m => m.OwnerType, "Помешкання належить приватній чи юридичній особі?")
+                    @Html.DropDownListFor(m => m.OwnerType, new SelectList(new[]
+                             {
+                new { Value = "Приватна", Text = "Приватна особа" },
+                new { Value = "Юридична", Text = "Юридична особа" }
+                }, "Value", "Text"), "Оберіть тип", new { @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.OwnerType, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(m => m.LastName, "Прізвище")
+                    @Html.TextBoxFor(m => m.LastName, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.LastName, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(m => m.Birthday, "Дата народження")
+                    @Html.TextBoxFor(m => m.Birthday, "{0:yyyy-MM-dd}", new { @type = "date", @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.Birthday, "", new { @class = "text-danger" })
+                </div>
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="validation-wrapper text-danger text-center">
+                        @Html.ValidationSummary()
+                    </div>
+                }
+
+                @if (TempData["Info"] != null)
+                {
+                    <div class="alert alert-success">@TempData["Info"]</div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger">@TempData["Error"]</div>
+                }
+
+                <button type="submit" class="submit-button">Продовжити</button>
+            }
+        </div>
+
+        <a class="back-link" href="@Url.Action("StepOne", "Housing")">Повернутися назад</a>
+        
+    </div>
+</div>
