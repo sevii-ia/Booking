@@ -1,0 +1,45 @@
+{
+  "profiles": {
+    "http": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "BROWSERLINK_ENABLED": "false"
+
+      },
+      "dotnetRunMessages": true,
+      "applicationUrl": "http://localhost:5034",
+      "hotReloadEnabled": false
+    },
+    "https": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "BROWSERLINK_ENABLED": "false"
+      },
+      "dotnetRunMessages": true,
+      "applicationUrl": "https://localhost:5034",
+      "hotReloadEnabled": false
+    },
+    "IIS Express": {
+      "commandName": "IISExpress",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "BROWSERLINK_ENABLED": "false"
+      },
+      "hotReloadEnabled": false
+    }
+  },
+  "iisSettings": {
+    "windowsAuthentication": false,
+    "anonymousAuthentication": true,
+    "iisExpress": {
+      "applicationUrl": "http://localhost:55528/",
+      "sslPort": 44305,
+      "hotReloadEnabled": false
+    }
+  }
+}

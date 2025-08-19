@@ -1,0 +1,91 @@
+﻿@model BookingApp.Models.Dtos.StepThreeDto
+@{
+    Layout = "HouseRegisterLayout";
+    ViewData["Title"] = "Оформлення помешкання";
+}
+
+<div class="page-wrapper-three">
+    <div class="steptwo-container">
+        <p class="page-step">3/14</p>
+        <p class="step2-title">Наявність місць</p>
+        <p class="step3-text">Які би ви хотіли відкрити дати для бронювання?</p>
+
+        @using (Html.BeginForm("StepThree", "Housing", FormMethod.Post))
+        {
+            <div class="form-group d-flex justify-content-center align-content-center flex-wrap flex-column">
+                <div>
+                    <input type="radio" class="radio-check" id="days365" name="DateOption" value="365"
+                    @(Model.DateOption == "365" ? "checked" : "") />
+                    <label for="days365" class="date-option-label">365 днів</label>
+                </div>
+
+                <a href="#" id="choose-date-link">
+                    <img src="/images/ui/icons/plus.svg" alt="+" width="16" height="16">
+                    Вибрати самому на календарі
+                </a>
+
+                <input type="date" id="availableFromDate" name="AvailableFrom"
+                       style="display:@(Model.DateOption == "custom" ? "inline-block" : "none");"
+                       value="@(Model.AvailableFrom.HasValue ? Model.AvailableFrom.Value.ToString("yyyy-MM-dd") : "")"
+                       min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                <input type="hidden" id="hiddenDateOption" name="DateOption" value="@(Model.DateOption == "custom" ? "custom" : Model.DateOption)" />
+            </div>
+
+            <div class="form-group">
+                <label class="text-center w-100 bool-main-label">Хочете щоб ваші гості проживали у вас довше 30 ночей?</label><br />
+                <div class="d-flex justify-content-center align-content-center flex-wrap flex-row align-items-end">
+                    <input class="radio-check-bool" type="radio" id="longBookingYes" name="AcceptLongBookings" value="true"
+                    @(Model.AcceptLongBookings ? "checked" : "") />
+                    <label for="longBookingYes" class="bool-label" style="margin-right:49px;">Так</label>
+
+                    <input class="radio-check-bool" type="radio" id="longBookingNo" name="AcceptLongBookings" value="false"
+                    @(!Model.AcceptLongBookings ? "checked" : "") />
+                    <label for="longBookingNo" class="bool-label">Ні</label>
+                </div>
+            </div>
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="validation-errors text-center" style="color:#b94a48;  margin-top:30px;">
+                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <div>@error.ErrorMessage</div>
+                    }
+                </div>
+            }
+
+            <div class="w-100 d-flex justify-content-center align-content-center">
+                <button type="submit" class="submit-button-three">Продовжити</button>
+            </div>
+        }
+
+        <div class="w-100 d-flex justify-content-center align-content-center">
+            <a class="back-link" href="@Url.Action("StepTwo", "Housing")">Повернутися назад</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const chooseDateLink = document.getElementById('choose-date-link');
+        const dateInput = document.getElementById('availableFromDate');
+        const radios = document.querySelectorAll('input[type="radio"][name="DateOption"]');
+        const hiddenDateOption = document.getElementById('hiddenDateOption');
+
+        chooseDateLink.addEventListener('click', function (e) {
+            e.preventDefault();
+            dateInput.style.display = 'inline-block';
+            dateInput.value = '';
+            radios.forEach(r => r.checked = false);
+            hiddenDateOption.value = 'custom';
+        });
+
+        radios.forEach(radio => {
+            radio.addEventListener('click', function () {
+                dateInput.style.display = 'none';
+                dateInput.value = '';
+                hiddenDateOption.value = this.value;
+            });
+        });
+    </script>
+}

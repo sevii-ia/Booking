@@ -1,0 +1,62 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Livo</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'livo-teal': '#09B3C8',
+                        'livo-teal-light': '#4AE9F0',
+                        'livo-teal-border': '#5BC8CD',
+                        'livo-teal-600': '#0A696D',
+                        'livo-teal-700': '#00717F',
+                        'livo-gray-text': '#484E27',
+                        'livo-gray-light': '#575C58',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .line-clamp-1 {
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 1;
+        }
+
+        .line-clamp-2 {
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+        }
+
+        .line-clamp-3 {
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 3;
+        }
+    </style>
+</head>
+
+<body class="bg-[#F3F3F3]">
+    <div class="min-h-screen">
+        @RenderBody()
+    </div>
+
+
+
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

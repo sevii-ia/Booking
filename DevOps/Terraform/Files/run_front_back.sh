@@ -53,21 +53,23 @@ git clone --branch dev --single-branch https://<GITHUB_TOKEN>@github.com/sevii-i
 sudo docker login -u vsevolod0823 -p "${var.docker_password}"
 
 # Збірка та пуш frontend-образу
-sudo mv ./Booking/DevOps/Docker/Dockerfile ./Booking/DevOps/Test/Dockerfile
-sudo docker build -t livoapp ./Booking/DevOps/Test/
+sudo mv ./Booking/DevOps/Docker/Dockerfile ./Booking/Programmers/BookingApp/Dockerfile
+sudo docker build -t livoapp ./Booking/Programmers/BookingApp/
 sudo docker tag livoapp vsevolod0823/livoapp:latest
 sudo docker push vsevolod0823/livoapp:latest
+sleep 30
 
 # Запуск контейнерів backend та frontend
-sudo docker run -d --restart=on-failure -v /Booking/DevOps/Test/BookingApp/wwwroot/images/:/wwwroot/images/ --name livoapp -p 80:8080 vsevolod0823/livoapp:latest
+sudo docker run -d --restart=on-failure -v /Booking/Programmers/BookingApp/BookingApp/wwwroot:/wwwroot --name livoapp -p 80:8080 vsevolod0823/livoapp:latest
 
-#sudo nano ./Booking/DevOps/Test/
 #sudo docker stop livoapp
 #sudo docker rm livoapp
 #sudo docker rmi livoapp
-#sudo docker build -t livoapp ./Booking/DevOps/Test/
-#sudo docker build --no-cache -t ./Booking/DevOps/Test/
+#sudo mv ./Booking/DevOps/Docker/Dockerfile ./Booking/Programmers/BookingApp/Dockerfile
+#sudo docker build -t livoapp ./Booking/Programmers/BookingApp/
+#sudo docker build --no-cache -t ./Booking/Programmers/BookingApp/
 #sudo docker logs livoapp
+#sudo docker exec -it livoapp bash
 
 #/auth/login
 #/auth/register

@@ -246,13 +246,14 @@ resource "aws_launch_template" "app" {
               sudo docker login -u vsevolod0823 -p "${var.docker_password}" >> /tmp/install.log 2>&1
 
               echo "Docker build status: $?" >> /tmp/install.log
-              sudo mv ./Booking/DevOps/Docker/Dockerfile ./Booking/DevOps/Test/Dockerfile 2>&1
-              sudo docker build -t livoapp ./Booking/DevOps/Test/ >> /tmp/install.log 2>&1
+              sudo mv ./Booking/DevOps/Docker/Dockerfile ./Booking/Programmers/BookingApp/Dockerfile 2>&1
+              sudo docker build -t livoapp ./Booking/Programmers/BookingApp/ >> /tmp/install.log 2>&1
               sudo docker tag livoapp vsevolod0823/livoapp:latest >> /tmp/install.log 2>&1
               sudo docker push vsevolod0823/livoapp:latest >> /tmp/install.log 2>&1
+              sleep 30
 
               echo "Docker run status: $?" >> /tmp/install.log
-              sudo docker run -d --restart=on-failure -v /Booking/DevOps/Test/BookingApp/wwwroot/images/:/wwwroot/images/ --name livoapp -p 80:8080 vsevolod0823/livoapp:latest >> /tmp/install.log 2>&1
+              sudo docker run -d --restart=on-failure -v /Programmers/BookingApp/BookingApp/wwwroot:/wwwroot --name livoapp -p 80:8080 vsevolod0823/livoapp:latest >> /tmp/install.log 2>&1
               EOF
   )
 }
@@ -277,6 +278,7 @@ resource "aws_autoscaling_group" "app" {
   force_delete = "true"
 }
 
+# Політика автошкалування для збільшення кількості інстансів
 resource "aws_autoscaling_policy" "scale_up" {
   name                   = "scale-up-policy"
   autoscaling_group_name = aws_autoscaling_group.app.name
@@ -284,6 +286,26 @@ resource "aws_autoscaling_policy" "scale_up" {
   adjustment_type        = "ChangeInCapacity"
 }
 
+# Отримує інформацію про публічну зону Route 53 для домену livoapp.pp.ua
+data "aws_route53_zone" "livo" {
+  name         = "livoapp.pp.ua"
+  private_zone = false
+}
+
+# Створює A-запис для кореневого домену, який вказує на ALB через alias
+resource "aws_route53_record" "alb_alias" {
+  zone_id = data.aws_route53_zone.livo.id
+  name    = "livoapp.pp.ua"
+  type    = "A"
+
+  alias {
+    name                   = "dualstack.${aws_lb.app.dns_name}"
+    zone_id                = aws_lb.app.zone_id
+    evaluate_target_health = true
+  }
+}
+
+# Вивід DNS-імені ALB (Application Load Balancer)
 output "alb_dns_name" {
   value = aws_lb.app.dns_name
 }

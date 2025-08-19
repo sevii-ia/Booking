@@ -12,7 +12,7 @@
    ```
 2. Запустіть контейнер:
    ```sh
-   sudo docker run -d --restart=on-failure -v /Booking/DevOps/Test/BookingApp/wwwroot/images/:/wwwroot/images/ --name livoapp -p 80:8080 vsevolod0823/livoapp:latest
+   sudo docker run -d --restart=on-failure -v /Booking/Programmers/BookingApp/BookingApp/wwwroot:/wwwroot --name livoapp -p 80:8080 vsevolod0823/livoapp:latest
    ```
 
 > **Примітка:** Docker встановлюється автоматично скриптом у межах Terraform.
