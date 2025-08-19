@@ -299,7 +299,7 @@ resource "aws_route53_record" "alb_alias" {
   type    = "A"
 
   alias {
-    name                   = "dualstack.${aws_lb.app.dns_name}"
+    name                   = "aws_lb.app.dns_name"
     zone_id                = aws_lb.app.zone_id
     evaluate_target_health = true
   }
