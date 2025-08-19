@@ -299,7 +299,7 @@ resource "aws_route53_record" "alb_alias" {
   type    = "A"
 
   alias {
-    name                   = "aws_lb.app.dns_name"
+    name                   = aws_lb.app.dns_name
     zone_id                = aws_lb.app.zone_id
     evaluate_target_health = true
   }
@@ -308,4 +308,10 @@ resource "aws_route53_record" "alb_alias" {
 # Вивід DNS-імені ALB (Application Load Balancer)
 output "alb_dns_name" {
   value = aws_lb.app.dns_name
+}
+
+# Виводить список name servers, які призначені hosted zone
+output "livo_name_servers" {
+  value       = data.aws_route53_zone.livo.name_servers
+  description = "Name servers for livoapp.pp.ua"
 }
