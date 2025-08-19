@@ -240,7 +240,7 @@ resource "aws_launch_template" "app" {
 
               echo "Git clone status: $?" >> /tmp/install.log
               sudo apt install git -y >> /tmp/install.log 2>&1
-              git clone --branch dev --single-branch https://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@github.com/sevii-ia/Booking.git >> /tmp/install.log 2>&1
+              git clone --branch main --single-branch https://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@github.com/sevii-ia/Booking.git >> /tmp/install.log 2>&1
 
               echo "Docker login status: $?" >> /tmp/install.log
               sudo docker login -u vsevolod0823 -p "${var.docker_password}" >> /tmp/install.log 2>&1
