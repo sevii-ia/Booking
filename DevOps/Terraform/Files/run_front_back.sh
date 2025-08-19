@@ -47,7 +47,7 @@ sleep 60
 
 # Клонування репозиторію з кодом
 sudo apt install git -y
-git clone --branch dev --single-branch https://<GITHUB_TOKEN>@github.com/sevii-ia/Booking.git
+git clone --branch main --single-branch https://<GITHUB_TOKEN>@github.com/sevii-ia/Booking.git
 
 # Логін у Docker Hub
 sudo docker login -u vsevolod0823 -p "${var.docker_password}"
