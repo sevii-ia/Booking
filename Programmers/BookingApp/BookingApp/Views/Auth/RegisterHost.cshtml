@@ -10,6 +10,9 @@
     <title>Livo - Реєстрація</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet" />
     <link href="@Url.Content("~/css/register.css")" rel="stylesheet" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
 </head>
 <body>
     <div class="container">
@@ -24,29 +27,31 @@
                         <div class="tagline">
                             Створіть акаунт, щоб зареєструвати та керувати своїм помешканням
                         </div>
-                        @using (Html.BeginForm("RegisterHost", "Auth", FormMethod.Post, new { @class = "form", id = "registrationForm" }))
+                        @using (Html.BeginForm("RegisterHost", "Auth", FormMethod.Post, new { @class = "form", id = "registrationForm", novalidate = "novalidate" }))
                         {
                             <div class="form-fields">
                                 <div class="field-group">
-                                    <label class="field-label" for="FirstName">Введіть своє ім'я</label>
-                                    @Html.TextBoxFor(m => m.FirstName, new { id = "FirstName", @class = "field-input", placeholder = "Ім'я", required = "required", autocomplete = "name" })
-                                    @Html.ValidationMessageFor(m => m.FirstName, "", new { @class = "text-danger" })
+                                    <label class="field-label" for="UserName">Введіть своє ім'я</label>
+                                    @Html.TextBoxFor(m => m.UserName, new { @class = "field-input", placeholder = "Ім'я"})
+                                    @Html.ValidationMessageFor(m => m.UserName, "", new { @class = "text-danger" })
                                 </div>
                                 <div class="field-group">
                                     <label class="field-label" for="Email">Електронна адреса</label>
-                                    @Html.TextBoxFor(m => m.Email, new { id = "Email", @class = "field-input", placeholder = "example@gmail.com", required = "required", type = "email", autocomplete = "email" })
+                                    @Html.TextBoxFor(m => m.Email, new { @class = "field-input", placeholder = "example@gmail.com"})
                                     @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
                                 </div>
                                 <div class="field-group">
                                     <label class="field-label" for="Password">Пароль</label>
                                     <div class="password-field">
-                                        @Html.PasswordFor(m => m.Password, new { id = "Password", @class = "field-input password-input", placeholder = "ваш пароль", required = "required", autocomplete = "new-password" })
+                                        @Html.PasswordFor(m => m.Password, new { @class = "field-input password-input", placeholder = "ваш пароль"})
                                         <button type="button" class="password-toggle" id="passwordToggle">
                                             <img src="@Url.Content("~/images/ui/icons/eye.svg")" alt="Show Password" class="eye-icon" />
                                             <img src="@Url.Content("~/images/ui/icons/eye-off.svg")" alt="Hide Password" class="eye-off-icon" />
                                         </button>
                                     </div>
                                     @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger" })
+                                    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
                                 </div>
                             </div>
                            

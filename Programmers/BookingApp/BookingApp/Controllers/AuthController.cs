@@ -61,7 +61,6 @@ public class AuthController : Controller
             await _userService.RegisterHostAsync(dto);
             await _userService.SendVerificationCodeAsync(dto.Email);
             return RedirectToAction("StepOne", "Housing", new { email = dto.Email });
-
         }
         catch (Exception ex)
         {
@@ -69,6 +68,7 @@ public class AuthController : Controller
             return View(dto);
         }
     }
+
 
     [HttpGet]
     public IActionResult Register()
@@ -89,7 +89,7 @@ public class AuthController : Controller
         }
         catch (Exception ex)
         {
-            ModelState.AddModelError("", ex.Message);
+            ModelState.AddModelError(string.Empty, ex.Message);
             return View(dto);
         }
     }
@@ -114,7 +114,7 @@ public class AuthController : Controller
         }
         catch (Exception ex)
         {
-            ModelState.AddModelError("Password", ex.Message);
+            ModelState.AddModelError(string.Empty, ex.Message);
             return View(dto);
         }
     }
