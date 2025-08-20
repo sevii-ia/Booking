@@ -1,9 +1,10 @@
-.terraform
-.terraform.lock.hcl
-.terraform.tfstate.lock.info
-terraform.tfstate
-terraform.tfstate.backup
-terraform.exe
+# terraform файли та папки
+*terraform*
+
+# приватні дані та секрети
 user_credentials.txt
 Access/
-jenkins_backup.tar.gz
+variable.tf
+Files/.env
+Files/id_ed25519
+Files/id_ed25519.pub
