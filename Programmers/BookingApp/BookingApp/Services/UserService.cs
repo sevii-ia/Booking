@@ -38,32 +38,37 @@ namespace BookingApp.Services
 
         public async Task RegisterHostAsync(RegisterHostDto dto)
         {
-            var existingUser = await _userManager.FindByEmailAsync(dto.Email);
-            if (existingUser != null)
+            if ((await _userManager.FindByEmailAsync(dto.Email)) != null)
                 throw new Exception("Користувач з таким email вже існує.");
+
+            if ((await _userManager.FindByNameAsync(dto.UserName)) != null)
+                throw new Exception("Користувач з таким ім'ям вже існує.");
 
             var user = new ApplicationUser
             {
-                FirstName = dto.FirstName,
-                UserName = dto.FirstName,
+                UserName = dto.UserName,
                 Email = dto.Email,
                 EmailConfirmed = false
             };
 
             var result = await _userManager.CreateAsync(user, dto.Password);
             if (!result.Succeeded)
-                Console.WriteLine(string.Join("; ", result.Errors.Select(e => e.Description)));
+            {
+                throw new Exception(string.Join("; ", result.Errors.Select(e => e.Description)));
+            }
 
             await _userManager.AddToRoleAsync(user, "Host");
-
             await _signInManager.SignInAsync(user, isPersistent: false);
         }
 
         public async Task RegisterAsync(RegisterUserDto dto)
         {
-            var existingUser = await _userManager.FindByEmailAsync(dto.Email);
-            if (existingUser != null)
+            if ((await _userManager.FindByEmailAsync(dto.Email)) != null)
                 throw new Exception("Користувач з таким email вже існує.");
+
+
+            if ((await _userManager.FindByNameAsync(dto.UserName)) != null)
+                throw new Exception("Користувач з таким ім'ям вже існує.");
 
             var user = new ApplicationUser
             {
@@ -89,7 +94,6 @@ namespace BookingApp.Services
             var result = await _signInManager.PasswordSignInAsync(user, dto.Password, isPersistent: false, lockoutOnFailure: false);
             if (!result.Succeeded)
                 throw new Exception("Неправильна пошта або пароль.");
-
         }
         public async Task LogoutAsync()
         {
