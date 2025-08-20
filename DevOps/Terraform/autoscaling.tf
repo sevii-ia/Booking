@@ -92,7 +92,7 @@ resource "aws_route_table_association" "public_2" {
   route_table_id = aws_route_table.public.id
 }
 
-# Група безпеки для інстансів з правилами дозволу входячого трафіку на порти 22, 80, 81, 5034 і відкритим виходом
+# Група безпеки для інстансів з правилами дозволу входячого трафіку на порти 80, 443 і відкритим виходом
 resource "aws_security_group" "instance_sg" {
   name        = "instance_sg"
   vpc_id      = aws_vpc.main.id
@@ -102,7 +102,7 @@ resource "aws_security_group" "instance_sg" {
     to_port     = 80
     protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
-    description = "Default HTTP access"
+    description = "HTTP access"
   }
 
   ingress {
@@ -110,15 +110,7 @@ resource "aws_security_group" "instance_sg" {
     to_port     = 443
     protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
-    description = "Default HTTPS access"
-  }
-
-  ingress {
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-    description = "SSH access"
+    description = "HTTPS access"
   }
 
   egress {
@@ -270,12 +262,9 @@ resource "aws_autoscaling_group" "app" {
     version = "$Latest"
   }
 
-  target_group_arns = [
-    aws_lb_target_group.app_tg.arn
-  ]
-  health_check_type = "EC2"
+  target_group_arns = [aws_lb_target_group.app_tg.arn]
 
-  force_delete = "true"
+  health_check_type = "EC2"
 }
 
 # Політика автошкалування для збільшення кількості інстансів

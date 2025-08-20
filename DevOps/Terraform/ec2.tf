@@ -1,40 +1,40 @@
-# Створення двох Security Groups:
-# - Для Jenkins (з портами 22, 8080)
-# - Для MySQL (з портами 22, 1433)
-resource "aws_security_group" "custom" {
-  for_each = {
-    jenkins = "Jenkins SG"
-    mysql   = "MySQL SG"
-  }
-  name        = each.value
-  description = "Custom security group for ${each.key}"
+# Security Group для Jenkins
+resource "aws_security_group" "jenkins_sg" {
+  name        = "jenkins_sg"
+  description = "Security group for Jenkins"
   vpc_id      = aws_vpc.main.id
 
-  # Вхідні правила для Jenkins
-  dynamic "ingress" {
-    for_each = each.key == "jenkins" ? [22, 8080] : []
-    content {
-      from_port   = ingress.value
-      to_port     = ingress.value
-      protocol    = "tcp"
-      cidr_blocks = ["0.0.0.0/0"]
-      description = "Allow ${ingress.value} TCP traffic for Jenkins"
-    }
+  ingress {
+    from_port   = 8080
+    to_port     = 8080
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+    description = "Allow Jenkins traffic on 8080"
   }
 
-  # Вхідні правила для MySQL
-  dynamic "ingress" {
-    for_each = each.key == "mysql" ? [22, 1433] : []
-    content {
-      from_port   = ingress.value
-      to_port     = ingress.value
-      protocol    = "tcp"
-      cidr_blocks = ["0.0.0.0/0"]
-      description = "Allow ${ingress.value} TCP traffic for MySQL"
-    }
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+    description = "Allow all outbound traffic"
+  }
+}
+
+# Security Group для MySQL
+resource "aws_security_group" "mysql_sg" {
+  name        = "mysql_sg"
+  description = "Security group for MySQL"
+  vpc_id      = aws_vpc.main.id
+
+  ingress {
+    from_port   = 1433
+    to_port     = 1433
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+    description = "Allow MySQL traffic on 1433"
   }
 
-  # Вихідні правила — дозволити весь трафік
   egress {
     from_port   = 0
     to_port     = 0
@@ -53,14 +53,11 @@ resource "aws_instance" "EC2_Instance_Jenkins" {
     ami = "ami-09a9858973b288bdd"
     instance_type = "t3.medium"
     key_name = "Terraform"
-    vpc_security_group_ids = [aws_security_group.custom["jenkins"].id]
+    vpc_security_group_ids = [aws_security_group.jenkins_sg.id]
     subnet_id = aws_subnet.public_1.id
     iam_instance_profile = aws_iam_instance_profile.ec2_cloudwatch_profile.name
 
-    # Залежність — інстанс створюється після SG
-    depends_on = [
-      aws_security_group.custom
-    ]
+    depends_on = [aws_security_group.jenkins_sg]
 
     # Основний диск
     root_block_device {
@@ -144,15 +141,12 @@ resource "aws_instance" "EC2_Instance_MySQL" {
     ami = "ami-09a9858973b288bdd"
     instance_type = "t3.medium"
     key_name = "Terraform"
-    vpc_security_group_ids = [aws_security_group.custom["mysql"].id]
+    vpc_security_group_ids = [aws_security_group.mysql_sg.id]
     subnet_id = aws_subnet.public_1.id
     private_ip = "192.168.1.60"
     iam_instance_profile = aws_iam_instance_profile.ec2_cloudwatch_profile.name
 
-    # Залежність — інстанс створюється після SG
-    depends_on = [
-      aws_security_group.custom
-    ]
+    depends_on = [aws_security_group.mysql_sg]
 
     # Основний диск
     root_block_device {
