@@ -45,7 +45,7 @@ resource "aws_s3_object" "object_folder" {
 
   tags = {
     Name = "Booking"
-    Description = "Empty folder placeholder in S3 bucket"
+    Description = "Folder placeholder in S3 bucket"
   }
 }
 
