@@ -49,11 +49,10 @@ namespace BookingApp
             // Identity
             builder.Services.AddIdentity<ApplicationUser, IdentityRole<int>>()
              .AddEntityFrameworkStores<AppDbContext>()
-             .AddDefaultTokenProviders()
-             .AddErrorDescriber<Services.IdentityErrorDescriber>();
+             .AddDefaultTokenProviders();
+             //.AddErrorDescriber<Services.IdentityErrorDescriber>();
 
             builder.Services.AddScoped<SearchService>();
-
 
             // Cookie settings
             builder.Services.ConfigureApplicationCookie(options =>
