@@ -37,13 +37,7 @@ namespace BookingApp
             );
 
             // MVC + FluentValidation
-            builder.Services.AddControllersWithViews()
-                .AddFluentValidation(fv =>
-                {
-                    fv.RegisterValidatorsFromAssemblyContaining<ResetPasswordDtoValidator>();
-                    fv.RegisterValidatorsFromAssemblyContaining<RegisterUserDtoValidator>();
-                    fv.DisableDataAnnotationsValidation = true;
-                });
+            builder.Services.AddControllersWithViews();
 
             // Add services to the container.
             // Identity
@@ -76,6 +70,7 @@ namespace BookingApp
             builder.Services.AddScoped<IEmailService, EmailService>();
             //builder.Services.AddScoped<IAuthService, AuthService>();
             builder.Services.AddScoped<IUserService, UserService>();
+            builder.Services.AddScoped<IListingService, ListingService>();
             builder.Services.AddScoped<IGoogleAuthService, GoogleAuthService>();
             builder.Services.AddMemoryCache();
             builder.Services.AddHttpClient();
