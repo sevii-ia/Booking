@@ -24,7 +24,7 @@
 ```
 Terraform/
 │── Files/install_apps.sh         # Скрипт для встановлення Apache2, Openjdk, AWS CLI, AWS CloudWatch Agent, Docker та Jenkins
-│── Files/install_mysql.sh        # Скрипт для встановлення та запуску Microsoft SQL Server 2022 у Docker
+│── Files/install_mysql.sh        # Скрипт для встановлення та запуску Microsoft SQL Server 2020 у Docker
 │── Files/run_front_back.sh       # Скрипт для розгортання бекенду-контейнера та оновлення і запуск фронтенд-контейнера в Docker
 │── provider.tf                   # Основний файл конфігурації Terraform
 │── ec2.tf                        # Основний файл конфігурації EC2
@@ -32,6 +32,14 @@ Terraform/
 │── iam.tf                        # Основний файл конфігурації IAM
 │── cloudwatch.tf                 # Основний файл конфігурації CloudWatch
 │── autoscaling.tf                # Основний файл конфігурації Auto Scaling Group, Load Balancer та Route53
+
+Чутливі дані
+│── Access/                       # Папка з резервними копіями
+│── Files/.env                    # Змінні середовища з доступами до AWS
+│── Files/id_ed25519              # Приватний ключ до GitHub для Jenkins
+│── Files/id_ed25519.pub          # Публічний ключ до GitHub для Jenkins
+│── Terraform.pem                 # Приватний ключ до AWS
+│── variable.tf                   # Конфігураційні змінні Terraform з доступами до AWS
 ```
 
 ## Встановлення Terraform
