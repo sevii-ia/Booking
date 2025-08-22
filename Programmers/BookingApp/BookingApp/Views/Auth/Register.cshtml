@@ -27,29 +27,30 @@
                     </div>
                     <div class="registration-section">
                         <h1 class="title">Реєстрація</h1>
-                        @using (Html.BeginForm("Register", "Auth", FormMethod.Post, new { @class = "form", id = "registrationForm" }))
+                        @using (Html.BeginForm("Register", "Auth", FormMethod.Post, new { @class = "form", id = "registrationForm", novalidate = "novalidate" }))
                         {
                             <div class="form-fields">
                                 <div class="field-group">
                                     <label class="field-label" for="Name">Введіть своє ім'я</label>
-                                    @Html.TextBoxFor(m => m.UserName, new { @class = "field-input", placeholder = "Ім'я", required = "required" })
+                                    @Html.TextBoxFor(m => m.UserName, new { @class = "field-input", placeholder = "Ім'я" })
                                     @Html.ValidationMessageFor(m => m.UserName, "", new { @class = "text-danger" })
                                 </div>
                                 <div class="field-group">
                                     <label class="field-label" for="Email">Електронна адреса</label>
-                                    @Html.TextBoxFor(m => m.Email, new { @class = "field-input", placeholder = "example@gmail.com", required = "required", type = "email" })
+                                    @Html.TextBoxFor(m => m.Email, new { @class = "field-input", placeholder = "example@gmail.com" })
                                     @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
                                 </div>
                                 <div class="field-group">
                                     <label class="field-label" for="Password">Пароль</label>
                                     <div class="password-field">
-                                        @Html.PasswordFor(m => m.Password, new { @class = "field-input password-input", id = "Password", placeholder = "ваш пароль", required = "required" })
+                                        @Html.PasswordFor(m => m.Password, new { @class = "field-input password-input", id = "Password", placeholder = "ваш пароль" })
                                         <button type="button" class="password-toggle" id="passwordToggle">
                                             <img src="@Url.Content("~/images/ui/icons/eye.svg")" alt="Show Password" class="eye-icon" />
                                             <img src="@Url.Content("~/images/ui/icons/eye-off.svg")" alt="Hide Password" class="eye-off-icon" />
                                         </button>
                                     </div>
                                     @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger" })
+                                    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
                                 </div>
                             </div>
 
@@ -89,6 +90,7 @@
         </div>
     </div>
     <script>
+
         const passwordToggle = document.getElementById("passwordToggle");
         const passwordInput = document.getElementById("Password");
         passwordToggle.addEventListener("click", function () {
