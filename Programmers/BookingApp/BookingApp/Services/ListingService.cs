@@ -9,12 +9,19 @@ namespace BookingApp.Services
     {
         private readonly IRepository<Listing> _listingRepository;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IRepository<StayTypes> _stayTypesRepository;
 
         public ListingService(IRepository<Listing> listingRepository,
-                              UserManager<ApplicationUser> userManager)
+                              UserManager<ApplicationUser> userManager,
+                              IRepository<StayTypes> stayTypesRepository)
         {
             _listingRepository = listingRepository;
             _userManager = userManager;
+            _stayTypesRepository = stayTypesRepository;
+        }
+        public async Task<List<StayTypes>> GetStayTypesAsync()
+        {
+            return await _stayTypesRepository.GetAsync();
         }
         public async Task<int> CreateListingAsync(ListingCreationDto dto, string userId)
         {

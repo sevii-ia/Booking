@@ -1,0 +1,90 @@
+﻿.stepfour-container {
+    width: 802px;
+    height: 659px;
+    opacity: 1;
+    top: 236px;
+    left: 559px;
+    border-radius: 20px;
+    padding-top: 60px;
+    padding-right: 90px;
+    padding-bottom: 60px;
+    padding-left: 90px;
+    gap: 48px;
+    background-color: #F0F0F0;
+}
+
+.step5-title {
+    font-family: Inter;
+    font-weight: 700;
+    font-size: 32px;
+    line-height: 22px;
+    letter-spacing: 0px;
+    text-align: center;
+    margin-top:48px;
+}
+.step5-text {
+    font-family: Inter;
+    font-weight: 400;
+    font-style: normal;
+    font-size: 20px;
+    line-height: 22px;
+    letter-spacing: 0px;
+    text-align: center;
+    margin-top:32px;
+    margin-bottom:24px;
+}
+.stay-type-desc {
+    font-family: Inter;
+    font-weight: 400;
+    font-style: normal;
+    font-size: 16px;
+    line-height: 22px;
+    letter-spacing: 0px;
+    text-align: center;
+    margin-top:12px;
+}
+.stay-type-name {
+    font-family: Inter;
+    font-weight: 700;
+    font-style: normal;
+    font-size: 20px;
+    line-height: 22px;
+    letter-spacing: 0px;
+    text-align: center;
+    margin-top:12px;
+}
+.choose-btn {
+    position: absolute; /* прикріплюємо донизу картки */
+    bottom: 20px; /* відступ від низу */
+    left: 50%; /* центр по горизонталі */
+    transform: translateX(-50%);
+    width: 299px;
+    height: 36px;
+    opacity: 1;
+    border: none;
+    border-radius: 8px;
+    padding-top: 6px;
+    padding-right: 15px;
+    padding-bottom: 6px;
+    padding-left: 15px;
+    gap: 8px;
+    background-color: #09B3C8;
+    font-family: Inter;
+    font-weight: 400;
+    font-style: normal;
+    font-size: 14px;
+    line-height: 100%;
+    letter-spacing: 0px;
+    text-align: center;
+    color: #FFFFFF;
+    bottom: 0 !important;
+}
+.stay-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 279px;
+    padding: 20px;
+    display: flex;
+    text-align: center;
+}
