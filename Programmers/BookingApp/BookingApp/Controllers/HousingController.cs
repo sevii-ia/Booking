@@ -25,6 +25,48 @@ public class HousingController : Controller
         _listingService = listingService;
     }
     [HttpGet]
+    public IActionResult StepFive()
+    {
+        return View(new StepFiveDto());
+    }
+    [HttpPost]
+    public async Task<IActionResult> StepFive(StepFiveDto model, [FromServices] IGeocodingService geocodingService)
+    {
+        if (!ModelState.IsValid)
+            return View(model);
+
+        var fullAddress = $"{model.Street}, {model.City}, {model.Region}, {model.Country}, {model.ZipCode}";
+        var coords = await geocodingService.GetCoordinatesAsync(fullAddress);
+
+        if (coords == null)
+        {
+            ModelState.AddModelError("", "Не вдалося знайти координати для цієї адреси.");
+            return View(model);
+        }
+
+        double latitude = coords.Value.lat;
+        double longitude = coords.Value.lon;
+
+        var country = await _listingService.GetOrCreateCountryAsync(model.Country);
+        var region = await _listingService.GetOrCreateRegionAsync(model.Region, country.Id);
+        var city = await _listingService.GetOrCreateCityAsync(model.City, region.Id, latitude, longitude);
+        var address = await _listingService.GetOrCreateAddressAsync(model.Street, model.ZipCode, model.ApartmentInfo, city.Id, latitude, longitude);
+
+        var listingData = new ListingCreationDto
+        {
+            CityId = city.Id,
+            AddressId = address.Id,
+            Latitude = latitude,
+            Longitude = longitude
+        };
+
+        HttpContext.Session.SetString("ListingStepData", JsonConvert.SerializeObject(listingData));
+
+        return RedirectToAction("StepSix");
+    }
+
+
+    [HttpGet]
     public async Task<IActionResult> StepFour()
     {
         var stayTypes = await _listingService.GetStayTypesAsync();
@@ -96,9 +138,10 @@ public class HousingController : Controller
         var availableFrom = HttpContext.Session.GetString("AvailableFrom");
         var acceptLongBookings = HttpContext.Session.GetString("AcceptLongBookings");
         var StayTypeId = HttpContext.Session.GetString("StayTypeId");
-        Console.WriteLine($"AvailableFrom: {availableFrom}, AcceptLongBookings: {acceptLongBookings}, StayType:{StayTypeId}");
+        var ListingStepData = HttpContext.Session.GetString("ListingStepData");
+        Console.WriteLine($"AvailableFrom: {availableFrom}, AcceptLongBookings: {acceptLongBookings}, StayType:{StayTypeId}, ListingStepData:{ListingStepData}");
 
-        return Content($"AvailableFrom: {availableFrom}, AcceptLongBookings: {acceptLongBookings}, StayType:{StayTypeId}");
+        return Content($"AvailableFrom: {availableFrom}, AcceptLongBookings: {acceptLongBookings}, StayType:{StayTypeId}, ListingStepData:{ListingStepData}");
     }
 
 
