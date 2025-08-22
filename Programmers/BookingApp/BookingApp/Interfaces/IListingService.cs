@@ -7,5 +7,9 @@ namespace BookingApp.Interfaces
     {
         Task<int> CreateListingAsync(ListingCreationDto dto, string userId);
         Task<List<StayTypes>> GetStayTypesAsync();
+        Task<Country> GetOrCreateCountryAsync(string countryName);
+        Task<Region> GetOrCreateRegionAsync(string regionName, int countryId);
+        Task<City> GetOrCreateCityAsync(string cityName, int regionId, double lat, double lon);
+        Task<Address> GetOrCreateAddressAsync(string street, string zip, string apartment, int cityId, double lat, double lon);
     }
 }

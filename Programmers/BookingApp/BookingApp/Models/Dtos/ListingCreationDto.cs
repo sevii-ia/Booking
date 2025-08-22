@@ -39,4 +39,14 @@ namespace BookingApp.Models.Dtos
         public int StayTypeId { get; set; } 
         public List<StayTypes> StayTypes { get; set; } = new();
     }
+    public class StepFiveDto
+    {
+        public string Country { get; set; } = string.Empty;
+        public string Region { get; set; } = string.Empty;
+        public string City { get; set; } = string.Empty;
+        public string Street { get; set; } = string.Empty;
+        public string ZipCode { get; set; } = string.Empty;
+        public string ApartmentInfo { get; set; } = string.Empty; 
+    }
+
 }
