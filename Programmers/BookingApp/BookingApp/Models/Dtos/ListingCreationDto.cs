@@ -1,4 +1,6 @@
-﻿namespace BookingApp.Models.Dtos
+﻿using BookingApp.Models.Entities;
+
+namespace BookingApp.Models.Dtos
 {
     public class ListingCreationDto
     {
@@ -31,5 +33,10 @@
         public DateTime AvailableFrom { get; set; }
 
         public List<string> PhotoPaths { get; set; } = new();
+    }
+    public class StepFourViewModel
+    {
+        public int StayTypeId { get; set; } 
+        public List<StayTypes> StayTypes { get; set; } = new();
     }
 }
