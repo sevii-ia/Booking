@@ -5,6 +5,7 @@ namespace BookingApp.Models.Dtos;
 public class RegisterHostDto
 {
 
+
     [Required(ErrorMessage = "Введіть ім'я користувача")]
     [StringLength(50, MinimumLength = 3, ErrorMessage = "Ім'я користувача повинно містити від 3 до 50 символів")]
     public string UserName { get; set; } = string.Empty;
@@ -18,3 +19,4 @@ public class RegisterHostDto
     [StringLength(100, MinimumLength = 6, ErrorMessage = "Пароль повинен містити від 6 до 100 символів")]
     public string Password { get; set; } = string.Empty;
 }
+

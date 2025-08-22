@@ -3,6 +3,7 @@ using BookingApp.Models.Dtos;
 using BookingApp.Models.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 
 public class HousingController : Controller
@@ -10,17 +11,42 @@ public class HousingController : Controller
     private readonly IUserService _userService;
     private readonly IEmailService _emailService;
     private readonly UserManager<ApplicationUser> _userManager;
-
+    private readonly IListingService _listingService;
     private const string ListingSessionKey = "ListingStepData";
 
     public HousingController(IUserService userService, 
         IEmailService emailService,
-         UserManager<ApplicationUser> userManager)
+         UserManager<ApplicationUser> userManager,
+         IListingService listingService)
     {
         _userService = userService;
         _emailService = emailService;
         _userManager = userManager;
+        _listingService = listingService;
     }
+    [HttpGet]
+    public async Task<IActionResult> StepFour()
+    {
+        var stayTypes = await _listingService.GetStayTypesAsync();
+
+        stayTypes = stayTypes.Take(2).ToList();
+
+        var model = new StepFourViewModel
+        {
+            StayTypes = stayTypes
+        };
+
+        return View(model);
+    }
+
+    [HttpPost]
+    public IActionResult StepFour(int stayTypeId)
+    {
+        HttpContext.Session.SetString("StayTypeId", stayTypeId.ToString());
+        DebugSession();
+        return RedirectToAction("StepFive");
+    }
+
     [HttpGet]
     public IActionResult StepThree()
     {
@@ -69,9 +95,10 @@ public class HousingController : Controller
     {
         var availableFrom = HttpContext.Session.GetString("AvailableFrom");
         var acceptLongBookings = HttpContext.Session.GetString("AcceptLongBookings");
-        Console.WriteLine($"AvailableFrom: {availableFrom}, AcceptLongBookings: {acceptLongBookings}");
+        var StayTypeId = HttpContext.Session.GetString("StayTypeId");
+        Console.WriteLine($"AvailableFrom: {availableFrom}, AcceptLongBookings: {acceptLongBookings}, StayType:{StayTypeId}");
 
-        return Content($"AvailableFrom: {availableFrom}, AcceptLongBookings: {acceptLongBookings}");
+        return Content($"AvailableFrom: {availableFrom}, AcceptLongBookings: {acceptLongBookings}, StayType:{StayTypeId}");
     }
 
 
@@ -87,7 +114,7 @@ public class HousingController : Controller
             return RedirectToAction("RegisterHost", "Auth");
 
         return View(new VerifyUserCodeDto { Email = email });
-        // return View(new VerifyUserCodeDto { Email = "osadets_ak21@nuwm.edu.ua" });
+        //return View(new VerifyUserCodeDto { Email = "osadets_ak21@nuwm.edu.ua" });
     }
 
     [HttpPost]
@@ -134,7 +161,7 @@ public class HousingController : Controller
     {
         var user = await _userManager.GetUserAsync(User);
         if (user == null)
-            return RedirectToAction("Login", "Auth");
+            return RedirectToAction("RegisterHost", "Auth");
 
         var model = new UpdateUserProfileDto
         {

@@ -12,7 +12,7 @@
 *   **S3 Bucket:** **S3 Bucket:** Створення S3 bucket для зберігання бекапів.
 *   **AWS CloudWatch:** 
     * EC2 інстанс надсилає системні логи (`/var/log/syslog`) у CloudWatch Log Group.
-    * CloudWatch Agent збирає метрики для процесів `apache2`, `dockerd`, `jenkins`.
+    * CloudWatch Agent збирає метрики для процесів `apache2`, `docker`, `jenkins`.
     * Автоматично створюється CloudWatch Dashboard з графіком помилок у логах.
     * Налаштовані CloudWatch Alarms, які спрацьовують, якщо сервіси Apache2, Docker або Jenkins перестають працювати.
 *   **Auto Scaling та Load Balancer:** Реалізовано автоматичне масштабування EC2 інстансів за допомогою Auto Scaling Group, що дозволяє динамічно збільшувати або зменшувати кількість серверів залежно від навантаження. Для розподілу трафіку використовується Application Load Balancer, який забезпечує балансування навантаження між усіма активними інстансами та підвищує
@@ -21,21 +21,25 @@
 
 ## Структура проєкту
 
-
 ```
 Terraform/
-│── Terraform.pem                 # Приватний ключ для доступу до AWS
 │── Files/install_apps.sh         # Скрипт для встановлення Apache2, Openjdk, AWS CLI, AWS CloudWatch Agent, Docker та Jenkins
-│── Files/install_mysql.sh        # Скрипт для встановлення та запуску Microsoft SQL Server 2022 у Docker
-│── Files/install_terraform.sh    # Скрипт для встановлення Terraform на Linux сервер
+│── Files/install_mysql.sh        # Скрипт для встановлення та запуску Microsoft SQL Server 2020 у Docker
 │── Files/run_front_back.sh       # Скрипт для розгортання бекенду-контейнера та оновлення і запуск фронтенд-контейнера в Docker
-│── variable.tf                   # Файл змінних Terraform
 │── provider.tf                   # Основний файл конфігурації Terraform
 │── ec2.tf                        # Основний файл конфігурації EC2
 │── s3.tf                         # Основний файл конфігурації S3
 │── iam.tf                        # Основний файл конфігурації IAM
 │── cloudwatch.tf                 # Основний файл конфігурації CloudWatch
-│── autoscaling.tf                # Основний файл конфігурації Auto Scaling Group та Load Balancer
+│── autoscaling.tf                # Основний файл конфігурації Auto Scaling Group, Load Balancer та Route53
+
+Чутливі дані
+│── Access/                       # Папка з резервними копіями
+│── Files/.env                    # Змінні середовища з доступами до AWS
+│── Files/id_ed25519              # Приватний ключ до GitHub для Jenkins
+│── Files/id_ed25519.pub          # Публічний ключ до GitHub для Jenkins
+│── Terraform.pem                 # Приватний ключ до AWS
+│── variable.tf                   # Конфігураційні змінні Terraform з доступами до AWS
 ```
 
 ## Встановлення Terraform
