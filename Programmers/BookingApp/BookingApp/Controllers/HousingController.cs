@@ -102,12 +102,29 @@ public class HousingController : Controller
     [HttpGet]
     public IActionResult StepThree()
     {
+        //var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        //StepThreeDto model = new StepThreeDto();
+
+        //if (!string.IsNullOrEmpty(sessionData))
+        //{
+        //    model = JsonConvert.DeserializeObject<StepThreeDto>(sessionData);
+        //}
+
+        //return View(model);
         var sessionData = HttpContext.Session.GetString(ListingSessionKey);
         StepThreeDto model = new StepThreeDto();
 
         if (!string.IsNullOrEmpty(sessionData))
         {
-            model = JsonConvert.DeserializeObject<StepThreeDto>(sessionData);
+            var listing = JsonConvert.DeserializeObject<ListingCreationDto>(sessionData);
+            if (listing != null)
+            {
+                model = new StepThreeDto
+                {
+                    AvailableFrom = listing.AvailableFrom,
+                    AcceptLongBookings = listing.AcceptLongBookings
+                };
+            }
         }
 
         return View(model);
@@ -137,9 +154,23 @@ public class HousingController : Controller
         if (model.DateOption == "365")
             model.AvailableFrom = DateTime.Today;
 
-        HttpContext.Session.SetString("AvailableFrom", model.AvailableFrom.Value.ToString("O"));
-        HttpContext.Session.SetString("AcceptLongBookings", model.AcceptLongBookings.ToString());
+        //HttpContext.Session.SetString("AvailableFrom", model.AvailableFrom.Value.ToString("O"));
+        //HttpContext.Session.SetString("AcceptLongBookings", model.AcceptLongBookings.ToString());
+        //DebugSession();
+        //return RedirectToAction("StepFour");
+        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        var listing = !string.IsNullOrEmpty(sessionData)
+            ? JsonConvert.DeserializeObject<ListingCreationDto>(sessionData)
+            : new ListingCreationDto();
+
+        // 2. Оновлюємо тільки потрібні поля
+        listing.AvailableFrom = model.AvailableFrom.Value;
+        listing.AcceptLongBookings = model.AcceptLongBookings;
+
+        // 3. Записуємо назад у Session
+        HttpContext.Session.SetString(ListingSessionKey, JsonConvert.SerializeObject(listing));
         DebugSession();
+
         return RedirectToAction("StepFour");
     }
 
