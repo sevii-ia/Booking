@@ -25,6 +25,11 @@ public class HousingController : Controller
         _listingService = listingService;
     }
     [HttpGet]
+    public IActionResult StepSix()
+    {
+        return View(new StepFiveDto());
+    }
+    [HttpGet]
     public IActionResult StepFive()
     {
         return View(new StepFiveDto());
@@ -62,15 +67,18 @@ public class HousingController : Controller
         var city = await _listingService.GetOrCreateCityAsync(model.City, region.Id, cityLat, cityLon);
         var address = await _listingService.GetOrCreateAddressAsync(model.Street, model.ZipCode, model.ApartmentInfo, city.Id, addressLat, addressLon);
 
-        var listingData = new ListingCreationDto
-        {
-            CityId = city.Id,
-            AddressId = address.Id,
-            Latitude = addressLat,
-            Longitude = addressLon
-        };
+        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        var listing = !string.IsNullOrEmpty(sessionData)
+            ? JsonConvert.DeserializeObject<ListingCreationDto>(sessionData)
+            : new ListingCreationDto();
 
-        HttpContext.Session.SetString("ListingStepData", JsonConvert.SerializeObject(listingData));
+        listing.CityId = city.Id;
+        listing.AddressId = address.Id;
+        listing.Latitude = addressLat;
+        listing.Longitude = addressLon;
+
+        HttpContext.Session.SetString(ListingSessionKey, JsonConvert.SerializeObject(listing));
+
         DebugSession();
         return RedirectToAction("StepSix");
     }
@@ -94,23 +102,24 @@ public class HousingController : Controller
     [HttpPost]
     public IActionResult StepFour(int stayTypeId)
     {
-        HttpContext.Session.SetString("StayTypeId", stayTypeId.ToString());
-        DebugSession();
+        //HttpContext.Session.SetString("StayTypeId", stayTypeId.ToString());
+        //DebugSession();
+        //return RedirectToAction("StepFive");
+        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        var listing = !string.IsNullOrEmpty(sessionData)
+            ? JsonConvert.DeserializeObject<ListingCreationDto>(sessionData)
+            : new ListingCreationDto();
+
+        listing.StayTypeId = stayTypeId;
+
+        HttpContext.Session.SetString(ListingSessionKey, JsonConvert.SerializeObject(listing));
+
         return RedirectToAction("StepFive");
     }
 
     [HttpGet]
     public IActionResult StepThree()
     {
-        //var sessionData = HttpContext.Session.GetString(ListingSessionKey);
-        //StepThreeDto model = new StepThreeDto();
-
-        //if (!string.IsNullOrEmpty(sessionData))
-        //{
-        //    model = JsonConvert.DeserializeObject<StepThreeDto>(sessionData);
-        //}
-
-        //return View(model);
         var sessionData = HttpContext.Session.GetString(ListingSessionKey);
         StepThreeDto model = new StepThreeDto();
 
@@ -154,20 +163,14 @@ public class HousingController : Controller
         if (model.DateOption == "365")
             model.AvailableFrom = DateTime.Today;
 
-        //HttpContext.Session.SetString("AvailableFrom", model.AvailableFrom.Value.ToString("O"));
-        //HttpContext.Session.SetString("AcceptLongBookings", model.AcceptLongBookings.ToString());
-        //DebugSession();
-        //return RedirectToAction("StepFour");
         var sessionData = HttpContext.Session.GetString(ListingSessionKey);
         var listing = !string.IsNullOrEmpty(sessionData)
             ? JsonConvert.DeserializeObject<ListingCreationDto>(sessionData)
             : new ListingCreationDto();
 
-        // 2. Оновлюємо тільки потрібні поля
-        listing.AvailableFrom = model.AvailableFrom.Value;
+        listing.AvailableFrom = model.AvailableFrom ?? DateTime.Today;
         listing.AcceptLongBookings = model.AcceptLongBookings;
 
-        // 3. Записуємо назад у Session
         HttpContext.Session.SetString(ListingSessionKey, JsonConvert.SerializeObject(listing));
         DebugSession();
 
@@ -176,13 +179,16 @@ public class HousingController : Controller
 
     public IActionResult DebugSession()
     {
-        var availableFrom = HttpContext.Session.GetString("AvailableFrom");
-        var acceptLongBookings = HttpContext.Session.GetString("AcceptLongBookings");
-        var StayTypeId = HttpContext.Session.GetString("StayTypeId");
-        var ListingStepData = HttpContext.Session.GetString("ListingStepData");
-        Console.WriteLine($"AvailableFrom: {availableFrom}, AcceptLongBookings: {acceptLongBookings}, StayType:{StayTypeId}, ListingStepData:{ListingStepData}");
+       
+        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        if (string.IsNullOrEmpty(sessionData))
+            return Content("Session is empty");
 
-        return Content($"AvailableFrom: {availableFrom}, AcceptLongBookings: {acceptLongBookings}, StayType:{StayTypeId}, ListingStepData:{ListingStepData}");
+        var listing = JsonConvert.DeserializeObject<ListingCreationDto>(sessionData);
+        var prettyJson = JsonConvert.SerializeObject(listing, Formatting.Indented);
+
+        Console.WriteLine(prettyJson);
+        return Content(prettyJson, "application/json");
     }
 
 
