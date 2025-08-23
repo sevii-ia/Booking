@@ -31,7 +31,6 @@ namespace BookingApp.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("ApartmentInfo")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("CityId")
@@ -336,7 +335,7 @@ namespace BookingApp.Migrations
                             AccessFailedCount = 0,
                             Birthday = new DateTime(1985, 3, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Citizenship = "Україна",
-                            ConcurrencyStamp = "2e19733c-8520-4148-a736-7ef1e0bb08ef",
+                            ConcurrencyStamp = "7d6f2e52-6667-41d1-bdcf-b9898bdde266",
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "realtor.lviv@example.com",
                             EmailConfirmed = true,
@@ -356,7 +355,7 @@ namespace BookingApp.Migrations
                             AccessFailedCount = 0,
                             Birthday = new DateTime(1990, 7, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Citizenship = "Україна",
-                            ConcurrencyStamp = "4079d403-1a96-4d49-9bb1-ba4daaec7f92",
+                            ConcurrencyStamp = "4f834381-2f79-4585-97d8-87b72d158bfe",
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "realtor.kyiv@example.com",
                             EmailConfirmed = true,
@@ -376,7 +375,7 @@ namespace BookingApp.Migrations
                             AccessFailedCount = 0,
                             Birthday = new DateTime(1995, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Citizenship = "Україна",
-                            ConcurrencyStamp = "cc7f221b-6c45-47e3-ba96-f7ce3a14e6a6",
+                            ConcurrencyStamp = "04495014-8947-47bb-bc47-94b1dce25ab7",
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "client1@example.com",
                             EmailConfirmed = true,
@@ -396,7 +395,7 @@ namespace BookingApp.Migrations
                             AccessFailedCount = 0,
                             Birthday = new DateTime(1993, 5, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Citizenship = "Україна",
-                            ConcurrencyStamp = "d177dd9c-8f2c-418e-a614-e77f0f587e54",
+                            ConcurrencyStamp = "9d4d9284-64c0-4642-ad77-83b60612fcf7",
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "client2@example.com",
                             EmailConfirmed = true,
