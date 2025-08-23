@@ -112,8 +112,119 @@
     line-height: 100%;
     letter-spacing: 0;
     text-align: center;
-    margin-bottom: 42px;
+    margin-bottom: 42px !important;
     width: 587px;
     height: 39px;
     opacity: 1;
+}
+.adsress-form-div {
+    width: 563px;
+    height: 59px;
+    opacity: 1;
+    gap: 8px;
+}
+.form-group-address {
+    margin-bottom: 16px;
+    width: 100%;
+}
+.form-group-address label {
+    font-family: Inter;
+    font-weight: 400;
+    font-style: normal;
+    font-size: 14px;
+    line-height: 100%;
+    letter-spacing: 0;
+    margin-bottom:8px;
+}
+    .form-group-address input {
+        width: 563px;
+        height: 34px;
+        opacity: 1;
+        border-radius: 8px;
+        padding-top: 6px;
+        padding-right: 12px;
+        padding-bottom: 6px;
+        padding-left: 12px;
+        gap: 4px;
+        border: 1px solid #BCBCBC;
+        background-color: transparent;
+        font-family: Inter;
+        font-weight: 400;
+        font-style: normal;
+        font-size: 14px;
+        line-height: 22px;
+        letter-spacing: 0;
+        vertical-align: middle;
+    }
+.form-group-address input:focus {
+    border: 1px solid #BCBCBC !important;
+    outline: none;
+}
+.form-group-lil {
+    width: 270px;
+    height: 59px;
+    opacity: 1;
+    gap: 8px;
+}
+.form-group-lil label {
+    width: 270px;
+    height: 17px;
+    opacity: 1;
+    font-family: Inter;
+    font-weight: 400;
+    font-style: normal;
+    font-size: 14px;
+    line-height: 100%;
+    letter-spacing: 0;
+}
+.form-group-lil input {
+    width: 270px;
+    height: 34px;
+    opacity: 1;
+    border-radius: 8px;
+    padding-top: 6px;
+    padding-right: 12px;
+    padding-bottom: 6px;
+    padding-left: 12px;
+    gap: 4px;
+    border-width: 1px;
+    font-family: Inter;
+    font-weight: 400;
+    font-style: normal;
+    font-size: 14px;
+    line-height: 22px;
+    letter-spacing: 0;
+    vertical-align: middle;
+    border: 1px solid #BCBCBC;
+    background-color: transparent;
+}
+
+.form-group-lil input:focus {
+    border: 1px solid #BCBCBC !important;
+    outline: none;
+}
+.submit-button-address {
+    width: 359px;
+    height: 36px;
+    opacity: 1;
+    border-radius: 8px;
+    padding-top: 6px;
+    padding-right: 15px;
+    padding-bottom: 6px;
+    padding-left: 15px;
+    gap: 8px;
+    border-width: 1px;
+    margin-top: 42px;
+    background-color: #09B3C8;
+    color: #FFFFFF;
+    font-family: Inter;
+    font-weight: 500;
+    font-style: normal;
+    font-size: 14px;
+    line-height: 22px;
+    letter-spacing: 0;
+    text-align: center;
+    outline: none;
+    border: 1px solid #09B3C8;
+    align-self:center;
 }
