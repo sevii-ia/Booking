@@ -71,6 +71,7 @@ namespace BookingApp
             builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.AddScoped<IListingService, ListingService>();
             builder.Services.AddScoped<IGoogleAuthService, GoogleAuthService>();
+            builder.Services.AddScoped<IGeocodingService, GeocodingService>();
             builder.Services.AddMemoryCache();
             builder.Services.AddHttpClient();
 

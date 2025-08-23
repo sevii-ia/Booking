@@ -35,33 +35,43 @@ public class HousingController : Controller
         if (!ModelState.IsValid)
             return View(model);
 
-        var fullAddress = $"{model.Street}, {model.City}, {model.Region}, {model.Country}, {model.ZipCode}";
-        var coords = await geocodingService.GetCoordinatesAsync(fullAddress);
+        var cityCoords = await geocodingService.GetCityCoordinatesAsync(model.City, model.Country);
 
-        if (coords == null)
+        if (cityCoords == null)
+        {
+            ModelState.AddModelError("", "Не вдалося знайти координати для міста.");
+            return View(model);
+        }
+
+        double cityLat = cityCoords.Value.lat;
+        double cityLon = cityCoords.Value.lon;
+
+        var addressCoords = await geocodingService.GetAddressCoordinatesAsync(model.Street, model.City, model.Country, model.ZipCode);
+
+        if (addressCoords == null)
         {
             ModelState.AddModelError("", "Не вдалося знайти координати для цієї адреси.");
             return View(model);
         }
 
-        double latitude = coords.Value.lat;
-        double longitude = coords.Value.lon;
+        double addressLat = addressCoords.Value.lat;
+        double addressLon = addressCoords.Value.lon;
 
         var country = await _listingService.GetOrCreateCountryAsync(model.Country);
         var region = await _listingService.GetOrCreateRegionAsync(model.Region, country.Id);
-        var city = await _listingService.GetOrCreateCityAsync(model.City, region.Id, latitude, longitude);
-        var address = await _listingService.GetOrCreateAddressAsync(model.Street, model.ZipCode, model.ApartmentInfo, city.Id, latitude, longitude);
+        var city = await _listingService.GetOrCreateCityAsync(model.City, region.Id, cityLat, cityLon);
+        var address = await _listingService.GetOrCreateAddressAsync(model.Street, model.ZipCode, model.ApartmentInfo, city.Id, addressLat, addressLon);
 
         var listingData = new ListingCreationDto
         {
             CityId = city.Id,
             AddressId = address.Id,
-            Latitude = latitude,
-            Longitude = longitude
+            Latitude = addressLat,
+            Longitude = addressLon
         };
 
         HttpContext.Session.SetString("ListingStepData", JsonConvert.SerializeObject(listingData));
-
+        DebugSession();
         return RedirectToAction("StepSix");
     }
 

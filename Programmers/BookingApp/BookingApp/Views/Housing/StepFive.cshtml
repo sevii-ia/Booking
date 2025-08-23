@@ -1,0 +1,53 @@
+﻿@using BookingApp.Models.Dtos
+@{
+    Layout = "HouseRegisterLayout";
+    ViewBag.Title = "Адреса оголошення";
+}
+@model StepFiveDto
+<div class="stepfive-container">
+    <p class="page-step" style="margin-bottom:42px;">6/14</p>
+    <p class="pagefive-text">Де розташоване ваше помешкання?</p>
+
+    <div>
+        @using (Html.BeginForm("StepFive",  "Housing", FormMethod.Post))
+        {
+            <div class="form-group">
+                @Html.LabelFor(m => m.Street, "Вулиця")
+                @Html.TextBoxFor(m => m.Street, new { @class = "form-control", placeholder = "Введіть вулицю" })
+                @Html.ValidationMessageFor(m => m.Street, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(m => m.ApartmentInfo, "Номер апартаментів або поверх (необов’язково)")
+                @Html.TextBoxFor(m => m.ApartmentInfo, new { @class = "form-control", placeholder = "Введіть номер апартаментів або поверх" })
+                @Html.ValidationMessageFor(m => m.ApartmentInfo, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(m => m.Region, "Регіон")
+                @Html.TextBoxFor(m => m.Region, new { @class = "form-control", placeholder = "Введіть регіон" })
+                @Html.ValidationMessageFor(m => m.Region, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(m => m.Country, "Країна")
+                @Html.TextBoxFor(m => m.Country, new { @class = "form-control", placeholder = "Введіть країну" })
+                @Html.ValidationMessageFor(m => m.Country, "", new { @class = "text-danger" })
+            </div>
+            <div>
+                <div class="form-group">
+                    @Html.LabelFor(m => m.City, "Місто")
+                    @Html.TextBoxFor(m => m.City, new { @class = "form-control", placeholder = "Введіть місто" })
+                    @Html.ValidationMessageFor(m => m.City, "", new { @class = "text-danger" })
+                </div>
+                <div class="form-group">
+                    @Html.LabelFor(m => m.ZipCode, "Поштовий індекс")
+                    @Html.TextBoxFor(m => m.ZipCode, new { @class = "form-control", placeholder = "Введіть поштовий індекс" })
+                    @Html.ValidationMessageFor(m => m.ZipCode, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <button type="submit" class="submit-button">Продовжити</button>
+        }
+    </div>
+
+</div>
