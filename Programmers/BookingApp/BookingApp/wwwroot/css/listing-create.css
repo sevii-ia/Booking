@@ -88,3 +88,32 @@
     display: flex;
     text-align: center;
 }
+
+/*adress*/
+.stepfive-container {
+    width: 743px;
+    height: 753px;
+    opacity: 1;
+    top: 189px;
+    left: 588px;
+    border-radius: 20px;
+    padding-top: 60px;
+    padding-right: 90px;
+    padding-bottom: 60px;
+    padding-left: 90px;
+    gap: 42px;
+    background-color: #F0F0F0;
+}
+.pagefive-text {
+    font-family: Inter;
+    font-weight: 700;
+    font-style: normal;
+    font-size: 32px;
+    line-height: 100%;
+    letter-spacing: 0;
+    text-align: center;
+    margin-bottom: 42px;
+    width: 587px;
+    height: 39px;
+    opacity: 1;
+}

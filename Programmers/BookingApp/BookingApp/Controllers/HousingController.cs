@@ -35,33 +35,43 @@ public class HousingController : Controller
         if (!ModelState.IsValid)
             return View(model);
 
-        var fullAddress = $"{model.Street}, {model.City}, {model.Region}, {model.Country}, {model.ZipCode}";
-        var coords = await geocodingService.GetCoordinatesAsync(fullAddress);
+        var cityCoords = await geocodingService.GetCityCoordinatesAsync(model.City, model.Country);
 
-        if (coords == null)
+        if (cityCoords == null)
+        {
+            ModelState.AddModelError("", "Не вдалося знайти координати для міста.");
+            return View(model);
+        }
+
+        double cityLat = cityCoords.Value.lat;
+        double cityLon = cityCoords.Value.lon;
+
+        var addressCoords = await geocodingService.GetAddressCoordinatesAsync(model.Street, model.City, model.Country, model.ZipCode);
+
+        if (addressCoords == null)
         {
             ModelState.AddModelError("", "Не вдалося знайти координати для цієї адреси.");
             return View(model);
         }
 
-        double latitude = coords.Value.lat;
-        double longitude = coords.Value.lon;
+        double addressLat = addressCoords.Value.lat;
+        double addressLon = addressCoords.Value.lon;
 
         var country = await _listingService.GetOrCreateCountryAsync(model.Country);
         var region = await _listingService.GetOrCreateRegionAsync(model.Region, country.Id);
-        var city = await _listingService.GetOrCreateCityAsync(model.City, region.Id, latitude, longitude);
-        var address = await _listingService.GetOrCreateAddressAsync(model.Street, model.ZipCode, model.ApartmentInfo, city.Id, latitude, longitude);
+        var city = await _listingService.GetOrCreateCityAsync(model.City, region.Id, cityLat, cityLon);
+        var address = await _listingService.GetOrCreateAddressAsync(model.Street, model.ZipCode, model.ApartmentInfo, city.Id, addressLat, addressLon);
 
         var listingData = new ListingCreationDto
         {
             CityId = city.Id,
             AddressId = address.Id,
-            Latitude = latitude,
-            Longitude = longitude
+            Latitude = addressLat,
+            Longitude = addressLon
         };
 
         HttpContext.Session.SetString("ListingStepData", JsonConvert.SerializeObject(listingData));
-
+        DebugSession();
         return RedirectToAction("StepSix");
     }
 
@@ -92,12 +102,29 @@ public class HousingController : Controller
     [HttpGet]
     public IActionResult StepThree()
     {
+        //var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        //StepThreeDto model = new StepThreeDto();
+
+        //if (!string.IsNullOrEmpty(sessionData))
+        //{
+        //    model = JsonConvert.DeserializeObject<StepThreeDto>(sessionData);
+        //}
+
+        //return View(model);
         var sessionData = HttpContext.Session.GetString(ListingSessionKey);
         StepThreeDto model = new StepThreeDto();
 
         if (!string.IsNullOrEmpty(sessionData))
         {
-            model = JsonConvert.DeserializeObject<StepThreeDto>(sessionData);
+            var listing = JsonConvert.DeserializeObject<ListingCreationDto>(sessionData);
+            if (listing != null)
+            {
+                model = new StepThreeDto
+                {
+                    AvailableFrom = listing.AvailableFrom,
+                    AcceptLongBookings = listing.AcceptLongBookings
+                };
+            }
         }
 
         return View(model);
@@ -127,9 +154,23 @@ public class HousingController : Controller
         if (model.DateOption == "365")
             model.AvailableFrom = DateTime.Today;
 
-        HttpContext.Session.SetString("AvailableFrom", model.AvailableFrom.Value.ToString("O"));
-        HttpContext.Session.SetString("AcceptLongBookings", model.AcceptLongBookings.ToString());
+        //HttpContext.Session.SetString("AvailableFrom", model.AvailableFrom.Value.ToString("O"));
+        //HttpContext.Session.SetString("AcceptLongBookings", model.AcceptLongBookings.ToString());
+        //DebugSession();
+        //return RedirectToAction("StepFour");
+        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        var listing = !string.IsNullOrEmpty(sessionData)
+            ? JsonConvert.DeserializeObject<ListingCreationDto>(sessionData)
+            : new ListingCreationDto();
+
+        // 2. Оновлюємо тільки потрібні поля
+        listing.AvailableFrom = model.AvailableFrom.Value;
+        listing.AcceptLongBookings = model.AcceptLongBookings;
+
+        // 3. Записуємо назад у Session
+        HttpContext.Session.SetString(ListingSessionKey, JsonConvert.SerializeObject(listing));
         DebugSession();
+
         return RedirectToAction("StepFour");
     }
 
