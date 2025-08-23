@@ -8,46 +8,71 @@
     <p class="page-step" style="margin-bottom:42px;">6/14</p>
     <p class="pagefive-text">Де розташоване ваше помешкання?</p>
 
-    <div>
-        @using (Html.BeginForm("StepFive",  "Housing", FormMethod.Post))
+    <div class="adsress-form-div">
+        @using (Html.BeginForm("StepFive", "Housing", FormMethod.Post, new { id = "stepFiveForm" }))
         {
-            <div class="form-group">
+            <div class="form-group-address">
                 @Html.LabelFor(m => m.Street, "Вулиця")
-                @Html.TextBoxFor(m => m.Street, new { @class = "form-control", placeholder = "Введіть вулицю" })
+                @Html.TextBoxFor(m => m.Street, new { placeholder = "Введіть вулицю" })
                 @Html.ValidationMessageFor(m => m.Street, "", new { @class = "text-danger" })
             </div>
 
-            <div class="form-group">
+            <div class="form-group-address">
                 @Html.LabelFor(m => m.ApartmentInfo, "Номер апартаментів або поверх (необов’язково)")
-                @Html.TextBoxFor(m => m.ApartmentInfo, new { @class = "form-control", placeholder = "Введіть номер апартаментів або поверх" })
+                @Html.TextBoxFor(m => m.ApartmentInfo, new {  placeholder = "Введіть номер апартаментів або поверх" })
                 @Html.ValidationMessageFor(m => m.ApartmentInfo, "", new { @class = "text-danger" })
             </div>
 
-            <div class="form-group">
+            <div class="form-group-address">
                 @Html.LabelFor(m => m.Region, "Регіон")
-                @Html.TextBoxFor(m => m.Region, new { @class = "form-control", placeholder = "Введіть регіон" })
+                @Html.TextBoxFor(m => m.Region, new {  placeholder = "Введіть регіон" })
                 @Html.ValidationMessageFor(m => m.Region, "", new { @class = "text-danger" })
             </div>
 
-            <div class="form-group">
+            <div class="form-group-address">
                 @Html.LabelFor(m => m.Country, "Країна")
-                @Html.TextBoxFor(m => m.Country, new { @class = "form-control", placeholder = "Введіть країну" })
+                @Html.TextBoxFor(m => m.Country, new { placeholder = "Введіть країну" })
                 @Html.ValidationMessageFor(m => m.Country, "", new { @class = "text-danger" })
             </div>
-            <div>
-                <div class="form-group">
+            <div class="d-flex flex-row justify-content-between" >
+                <div class="form-group-lil">
                     @Html.LabelFor(m => m.City, "Місто")
-                    @Html.TextBoxFor(m => m.City, new { @class = "form-control", placeholder = "Введіть місто" })
+                    @Html.TextBoxFor(m => m.City, new {  placeholder = "Введіть місто" })
                     @Html.ValidationMessageFor(m => m.City, "", new { @class = "text-danger" })
                 </div>
-                <div class="form-group">
+                <div class="form-group-lil">
                     @Html.LabelFor(m => m.ZipCode, "Поштовий індекс")
-                    @Html.TextBoxFor(m => m.ZipCode, new { @class = "form-control", placeholder = "Введіть поштовий індекс" })
+                    @Html.TextBoxFor(m => m.ZipCode, new {  placeholder = "Введіть поштовий індекс" })
                     @Html.ValidationMessageFor(m => m.ZipCode, "", new { @class = "text-danger" })
                 </div>
             </div>
-            <button type="submit" class="submit-button">Продовжити</button>
+            <div class="d-flex w-100 justify-content-center">
+
+            <button type="submit" class="submit-button-address">Продовжити</button>
+            </div>
         }
     </div>
 
 </div>
+
+
+@section Scripts {
+    <script>
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" && e.target.tagName === "INPUT") {
+                e.preventDefault();
+
+                let inputs = Array.from(document.querySelectorAll("#stepFiveForm input"))
+                                  .filter(el => el.type !== "hidden" && !el.disabled);
+
+                let idx = inputs.indexOf(e.target);
+
+                if (idx >= 0 && idx < inputs.length - 1) {
+                    inputs[idx + 1].focus();
+                } else if (idx === inputs.length - 1) {
+                    document.getElementById("stepFiveForm").submit();
+                }
+            }
+        });
+    </script>
+}
