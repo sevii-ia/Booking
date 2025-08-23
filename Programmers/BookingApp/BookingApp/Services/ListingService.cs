@@ -83,7 +83,9 @@ namespace BookingApp.Services
                     ApartmentInfo = apartment,
                     CityId = cityId,
                     Latitude = (float)lat,
-                    Longitude = (float)lon
+                    Longitude = (float)lon,
+                    Name = street
+
                 };
                 await _addressRepo.AddAsync(address);
                 await _addressRepo.SaveAsync();

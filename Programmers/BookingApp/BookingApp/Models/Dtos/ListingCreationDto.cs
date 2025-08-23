@@ -46,7 +46,7 @@ namespace BookingApp.Models.Dtos
         public string City { get; set; } = string.Empty;
         public string Street { get; set; } = string.Empty;
         public string ZipCode { get; set; } = string.Empty;
-        public string ApartmentInfo { get; set; } = string.Empty; 
+        public string? ApartmentInfo { get; set; } = string.Empty; 
     }
 
 }

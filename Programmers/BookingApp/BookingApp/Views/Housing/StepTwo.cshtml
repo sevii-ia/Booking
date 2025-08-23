@@ -27,9 +27,9 @@
                     @Html.LabelFor(m => m.OwnerType, "Помешкання належить приватній чи юридичній особі?")
                     @Html.DropDownListFor(m => m.OwnerType, new SelectList(new[]
                              {
-                new { Value = "Приватна", Text = "Приватна особа" },
-                new { Value = "Юридична", Text = "Юридична особа" }
-                }, "Value", "Text"), "Оберіть тип", new { @class = "form-control" })
+                            new { Value = "Приватна", Text = "Приватна особа" },
+                            new { Value = "Юридична", Text = "Юридична особа" }
+                            }, "Value", "Text"), "Оберіть тип", new { @class = "form-control" })
                     @Html.ValidationMessageFor(m => m.OwnerType, "", new { @class = "text-danger" })
                 </div>
 
