@@ -61,6 +61,11 @@ namespace BookingApp.Models.Dtos
         public int StayTypeId { get; set; } 
         public List<StayTypes> StayTypes { get; set; } = new();
     }
+    public class StepSixViewModel
+    {
+        public int PropertyTypeId { get; set; }
+        public List<PropertyTypes> PropertyTypes { get; set; } = new();
+    }
     public class StepFiveDto
     {
         [Required(ErrorMessage = "Введіть країну")]

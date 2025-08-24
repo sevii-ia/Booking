@@ -25,14 +25,37 @@ public class HousingController : Controller
         _listingService = listingService;
     }
     [HttpGet]
-    public IActionResult StepSix()
+    public async Task<IActionResult> StepSix()
     {
-        return View(new StepFiveDto());
+        var propertyTypes = await _listingService.GetPropertyTypesAsync();
+        var model = new StepSixViewModel
+        {
+            PropertyTypes = propertyTypes
+        };
+
+        return View(model);
+    }
+    [HttpPost]
+    public async Task<IActionResult> StepSix(StepSixViewModel model)
+    {
+        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        var listing = !string.IsNullOrEmpty(sessionData)
+           ? JsonConvert.DeserializeObject<ListingCreationDto>(sessionData)
+           : new ListingCreationDto();
+
+        listing.PropertyTypeId = model.PropertyTypeId;
+
+        HttpContext.Session.SetString(ListingSessionKey, JsonConvert.SerializeObject(listing));
+
+        DebugSession();
+        
+        return RedirectToAction("StepSeven");
     }
     [HttpGet]
     public IActionResult StepFive()
     {
         return View(new StepFiveDto());
+       
     }
     [HttpPost]
     public async Task<IActionResult> StepFive(StepFiveDto model, [FromServices] IGeocodingService geocodingService)
@@ -98,6 +121,7 @@ public class HousingController : Controller
 
         return View(model);
     }
+   
 
     [HttpPost]
     public IActionResult StepFour(int stayTypeId)
