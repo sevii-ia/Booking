@@ -11,6 +11,7 @@ namespace BookingApp.Services
         private readonly IRepository<Listing> _listingRepository;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IRepository<StayTypes> _stayTypesRepository;
+        private readonly IRepository<PropertyTypes> _propertyTypesRepo;
 
         private readonly IRepository<Country> _countryRepo;
         private readonly IRepository<Region> _regionRepo;
@@ -24,7 +25,8 @@ namespace BookingApp.Services
             IRepository<Country> countryRepo,
             IRepository<Region> regionRepo,
             IRepository<City> cityRepo,
-            IRepository<Address> addressRepo)
+            IRepository<Address> addressRepo,
+             IRepository<PropertyTypes> propertyTypesRepo)
         {
             _listingRepository = listingRepository;
             _userManager = userManager;
@@ -33,8 +35,12 @@ namespace BookingApp.Services
             _regionRepo = regionRepo;
             _cityRepo = cityRepo;
             _addressRepo = addressRepo;
+            _propertyTypesRepo = propertyTypesRepo;
         }
-
+        public async Task<List<PropertyTypes>> GetPropertyTypesAsync()
+        {
+            return await _propertyTypesRepo.GetAsync();
+        }
         public async Task<Country> GetOrCreateCountryAsync(string countryName)
         {
             var country = (await _countryRepo.FindAsync(c => c.Name == countryName)).FirstOrDefault();
