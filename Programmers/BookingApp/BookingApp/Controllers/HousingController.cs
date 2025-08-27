@@ -24,6 +24,39 @@ public class HousingController : Controller
         _userManager = userManager;
         _listingService = listingService;
     }
+
+    [HttpGet]
+    public async Task<IActionResult> StepSeven()
+    {
+        var listingCategories = await _listingService.GetListingCategoriesAsync();
+        var vodel = new StepSevenViewModel
+        {
+            ListingCategories = listingCategories
+        };
+        return View(vodel);
+    }
+    [HttpPost]
+    public async Task<IActionResult> StepSeven(StepSevenViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            model.ListingCategories = await _listingService.GetListingCategoriesAsync();
+            return View(model);
+        }
+
+        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        var listing = !string.IsNullOrEmpty(sessionData)
+           ? JsonConvert.DeserializeObject<ListingCreationDto>(sessionData)
+           : new ListingCreationDto();
+
+        listing.CategoryId = model.CategoryId;
+
+        HttpContext.Session.SetString(ListingSessionKey, JsonConvert.SerializeObject(listing));
+
+        DebugSession();
+
+        return RedirectToAction("StepEight");
+    }
     [HttpGet]
     public async Task<IActionResult> StepSix()
     {
