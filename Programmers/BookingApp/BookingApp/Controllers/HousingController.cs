@@ -25,6 +25,74 @@ public class HousingController : Controller
         _listingService = listingService;
     }
 
+    [HttpPost]
+    public async Task<IActionResult> FinalizeListing()
+    {
+        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        if (string.IsNullOrEmpty(sessionData))
+            return RedirectToAction("StepThree");
+
+        var dto = JsonConvert.DeserializeObject<ListingCreationDto>(sessionData);
+        if (dto == null)
+            return RedirectToAction("StepThree");
+
+        var userId = _userManager.GetUserId(User);
+
+        var listingId = await _listingService.CreateListingAsync(dto, userId);
+
+        HttpContext.Session.Remove(ListingSessionKey);
+
+        return RedirectToAction("Details", "Listings", new { id = listingId });
+    }
+
+
+    [HttpGet]
+    public async Task<IActionResult> StepEight()
+    {
+        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        var listing = !string.IsNullOrEmpty(sessionData)
+            ? JsonConvert.DeserializeObject<ListingCreationDto>(sessionData)
+            : new ListingCreationDto();
+
+        return View(new StepBedroomsViewModel { Listing = listing });
+    }
+    [HttpPost]
+    public IActionResult StepEight(StepBedroomsViewModel model, string addRoom, string continueStep)
+    {
+        var listing = model.Listing ?? new ListingCreationDto();
+
+        listing.AllowsChildren = model.Listing.AllowsChildren;
+        listing.ProvidesCribs = model.Listing.ProvidesCribs;
+        listing.AllowsPets = model.Listing.AllowsPets;
+        listing.GuestsCount = model.Listing.GuestsCount;
+        listing.BathroomsCount = model.Listing.BathroomsCount;
+
+        if (!string.IsNullOrEmpty(addRoom))
+        {
+            var sameTypeCount = listing.Bedrooms.Count(b => b.RoomType.StartsWith(model.NewRoomType)) + 1;
+            var roomName = model.NewRoomType;
+            if (model.NewRoomType == "Спальня") roomName += $" {sameTypeCount}";
+
+            listing.Bedrooms.Add(new ListingBedroomsDto
+            {
+                RoomType = roomName,
+                BedsCount = model.NewBedsCount
+            });
+
+            model.NewBedsCount = 1; 
+            HttpContext.Session.SetString(ListingSessionKey, JsonConvert.SerializeObject(listing));
+            return RedirectToAction("StepEight");
+        }
+
+        if (!string.IsNullOrEmpty(continueStep))
+        {
+            HttpContext.Session.SetString(ListingSessionKey, JsonConvert.SerializeObject(listing));
+            DebugSession();
+            return RedirectToAction("StepNine"); 
+        }
+        
+        return View(model);
+    }
     [HttpGet]
     public async Task<IActionResult> StepSeven()
     {
