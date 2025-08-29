@@ -58,6 +58,19 @@ namespace BookingApp.Models.Dtos
         public List<string> PhotoPaths { get; set; } = new();
         public List<ListingBedroomsDto> Bedrooms { get; set; } = new List<ListingBedroomsDto>();
     }
+    public class StepEightDto
+    {
+        public bool AllowsChildren { get; set; }
+        public bool ProvidesCribs { get; set; }
+        public bool AllowsPets { get; set; }
+
+        public List<ListingBedroomsDto> Bedrooms { get; set; } = new();
+
+        public string NewRoomType { get; set; } = "Спальня";
+        public int NewBedsCount { get; set; } = 1;
+    }
+   
+
 
     public class ListingBedroomsDto
     {

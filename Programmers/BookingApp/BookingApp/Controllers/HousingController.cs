@@ -59,13 +59,16 @@ public class HousingController : Controller
     [HttpPost]
     public IActionResult StepEight(StepBedroomsViewModel model, string addRoom, string continueStep)
     {
-        var listing = model.Listing ?? new ListingCreationDto();
+        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        var listing = !string.IsNullOrEmpty(sessionData)
+            ? JsonConvert.DeserializeObject<ListingCreationDto>(sessionData)
+            : new ListingCreationDto();
 
-        listing.AllowsChildren = model.Listing.AllowsChildren;
-        listing.ProvidesCribs = model.Listing.ProvidesCribs;
-        listing.AllowsPets = model.Listing.AllowsPets;
-        listing.GuestsCount = model.Listing.GuestsCount;
-        listing.BathroomsCount = model.Listing.BathroomsCount;
+        listing.AllowsChildren = model.Listing?.AllowsChildren ?? false;
+        listing.ProvidesCribs = model.Listing?.ProvidesCribs ?? false;
+        listing.AllowsPets = model.Listing?.AllowsPets ?? false;
+        listing.GuestsCount = model.Listing?.GuestsCount ?? 1;
+        listing.BathroomsCount = model.Listing?.BathroomsCount ?? 0;
 
         if (!string.IsNullOrEmpty(addRoom))
         {
@@ -79,7 +82,7 @@ public class HousingController : Controller
                 BedsCount = model.NewBedsCount
             });
 
-            model.NewBedsCount = 1; 
+            model.NewBedsCount = 1;
             HttpContext.Session.SetString(ListingSessionKey, JsonConvert.SerializeObject(listing));
             return RedirectToAction("StepEight");
         }
@@ -88,10 +91,10 @@ public class HousingController : Controller
         {
             HttpContext.Session.SetString(ListingSessionKey, JsonConvert.SerializeObject(listing));
             DebugSession();
-            return RedirectToAction("StepNine"); 
+            return RedirectToAction("StepNine");
         }
-        
-        return View(model);
+
+        return View(new StepBedroomsViewModel { Listing = listing });
     }
     [HttpGet]
     public async Task<IActionResult> StepSeven()
