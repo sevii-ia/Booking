@@ -2,3 +2,55 @@
     Layout = "HouseRegisterLayout";
     ViewData["Title"] = "Вибір категорії оголошення";
 }
+@using BookingApp.Models.Dtos
+@model StepSevenViewModel
+
+
+<div class="step7-container text-center">
+    <p class="page6-step" style="margin-bottom:48px;">7/14</p>
+    <p class="page6-title" style="width:1092px !important;">До якої з категорій нижче найбільше підходить ваше помешкання?</p>
+    <p class="page6-desc">Виберіть будь ласка один варіант</p>
+
+    @using (Html.BeginForm("StepSeven", "Housing", FormMethod.Post))
+    {
+        <div class="category-container d-flex flex-wrap justify-content-center align-content-center">
+            @foreach (var category in Model.ListingCategories)
+            {
+                <label class="category-card p-3" style="width: 250px;">
+                    @Html.RadioButtonFor(m => m.CategoryId, category.Id)
+                    <span class="fw-bold d-block mb-2">@category.Name</span>
+                    <p class="text-muted" style="font-size: 14px;">@category.Description</p>
+                </label>
+            }
+        </div>
+
+        <div class="text-danger">
+            @Html.ValidationMessageFor(m => m.CategoryId)
+        </div>
+
+        <button type="submit" class="submit-button-basic mt-4">Продовжити</button>
+    }
+    <div class="w-100 d-flex justify-content-center align-content-center" style="margin-top:48px;">
+        <a class="back-link" href="@Url.Action("StepTwo", "Housing")">Повернутися назад</a>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('.category-card').forEach(card => {
+        card.addEventListener('click', () => {
+            document.querySelectorAll('.category-card').forEach(c => c.classList.remove('selected'));
+
+            card.classList.add('selected');
+
+            card.querySelector('input[type="radio"]').checked = true;
+        });
+    });
+        document.addEventListener("DOMContentLoaded", () => {
+        document.querySelectorAll('.category-card input[type="radio"]').forEach(radio => {
+            if (radio.checked) {
+                radio.closest('.category-card').classList.add('selected');
+            }
+        });
+    });
+
+</script>
