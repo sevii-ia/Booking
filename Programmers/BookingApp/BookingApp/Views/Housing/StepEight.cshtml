@@ -1,0 +1,70 @@
+﻿@using BookingApp.Models.Dtos
+@model StepBedroomsViewModel
+@{
+    Layout = "HouseRegisterLayout";
+}
+<div style="background-color:azure;">
+
+
+<h2>Де гості можуть переночувати?</h2>
+
+<form asp-action="StepEight" method="post">
+    <div>
+        <label>
+            <input type="checkbox" asp-for="Listing.AllowsChildren" /> Дозволено з дітьми
+        </label>
+    </div>
+    <div>
+        <label>
+            <input type="checkbox" asp-for="Listing.ProvidesCribs" /> Пропонуєте дитячі ліжечка
+        </label>
+    </div>
+    <div>
+        <label>
+            <input type="checkbox" asp-for="Listing.AllowsPets" /> Дозволено з тваринами
+        </label>
+    </div>
+    <div>
+        <label>
+            Кількість гостей: <input asp-for="Listing.GuestsCount" type="number" min="1" max="50" />
+        </label>
+    </div>
+    <div>
+        <label>
+            Кількість ванних кімнат: <input asp-for="Listing.BathroomsCount" type="number" min="0" max="20" />
+        </label>
+    </div>
+
+    <hr />
+
+    <h3>Додати кімнату</h3>
+    <div>
+        <label>
+            Тип кімнати:
+            <select asp-for="NewRoomType">
+                <option>Спальня</option>
+                <option>Вітальня</option>
+                <option>Інші місця</option>
+            </select>
+        </label>
+    </div>
+    <div>
+        <label>
+            Кількість спальних місць: <input asp-for="NewBedsCount" type="number" min="1" max="20" />
+        </label>
+    </div>
+    <button type="submit" name="addRoom" value="true">Додати кімнату</button>
+
+    <hr />
+
+    <h3>Список доданих кімнат</h3>
+    <ul>
+        @foreach (var room in Model.Listing.Bedrooms)
+        {
+            <li>@room.RoomType - @room.BedsCount спальних місць</li>
+        }
+    </ul>
+
+    <button type="submit" name="continueStep" value="true">Продовжити</button>
+</form>
+</div>
