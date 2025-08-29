@@ -3,7 +3,92 @@
 @{
     Layout = "HouseRegisterLayout";
 }
-<div style="background-color:azure;">
+
+<div class="step8-container text-center">
+    <p class="page6-step" style="margin-bottom:42px;">8/14</p>
+    <p class="page6-title">
+        Інформація про помешкання
+        </p>
+    <p class="page6-desc" style="margin-bottom:42px !important;">
+        Виберіть будь ласка свої варіанти
+        </p>
+    <form asp-action="StepEight" method="post">
+        <div class="form8-div  d-flex flex-row justify-content-around align-content-center">
+            <!-- 1-й блок: додавання кімнат -->
+            <div class="form8-block d-flex flex-column">
+                <h3>Додати кімнату</h3>
+                <div>
+                    <label>
+                        Тип кімнати:
+                        <select asp-for="NewRoomType">
+                            <option>Спальня</option>
+                            <option>Вітальня</option>
+                            <option>Інші місця</option>
+                        </select>
+                    </label>
+                </div>
+                <div>
+                    <label>
+                        Кількість спальних місць:
+                        <input asp-for="NewBedsCount" type="number" min="1" max="20" />
+                    </label>
+                </div>
+                <button type="submit" name="addRoom" value="true">Додати кімнату</button>
+
+                <hr />
+
+                <h3>Список доданих кімнат</h3>
+                <ul>
+                    @foreach (var room in Model.Listing.Bedrooms)
+                    {
+                        <li>@room.RoomType - @room.BedsCount спальних місць</li>
+                    }
+                </ul>
+            </div>
+
+            <!-- 2-й блок: дозволи -->
+            <div class="form8-block  d-flex flex-column">
+                <h3>Дозволи</h3>
+                <div>
+                    <label>
+                        <input type="checkbox" asp-for="Listing.AllowsChildren" /> Дозволено з дітьми
+                    </label>
+                </div>
+                <div>
+                    <label>
+                        <input type="checkbox" asp-for="Listing.ProvidesCribs" /> Пропонуєте дитячі ліжечка
+                    </label>
+                </div>
+                <div>
+                    <label>
+                        <input type="checkbox" asp-for="Listing.AllowsPets" /> Дозволено з тваринами
+                    </label>
+                </div>
+            </div>
+
+            <!-- 3-й блок: кількість гостей та ванних -->
+            <div class="form8-block  d-flex flex-column">
+                <h3>Місткість</h3>
+                <div>
+                    <label>
+                        Кількість гостей:
+                        <input asp-for="Listing.GuestsCount" type="number" min="1" max="50" />
+                    </label>
+                </div>
+                <div>
+                    <label>
+                        Кількість ванних кімнат:
+                        <input asp-for="Listing.BathroomsCount" type="number" min="0" max="20" />
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <hr />
+        <button type="submit" name="continueStep" value="true">Продовжити</button>
+    </form>
+</div>
+@* <div style="background-color:azure;">
 
 
 <h2>Де гості можуть переночувати?</h2>
@@ -67,4 +152,4 @@
 
     <button type="submit" name="continueStep" value="true">Продовжити</button>
 </form>
-</div>
+</div> *@
