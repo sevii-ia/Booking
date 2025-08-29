@@ -1,4 +1,5 @@
 ﻿using BookingApp.Models.Entities;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using System.ComponentModel.DataAnnotations;
 
 namespace BookingApp.Models.Dtos
@@ -70,6 +71,7 @@ namespace BookingApp.Models.Dtos
     {
         [Required(ErrorMessage = "Оберіть категорію")]
         public int CategoryId {  get; set; }
+        [ValidateNever]
         public List<ListingCategories> ListingCategories { get; set; }
     }
     public class StepFiveDto
