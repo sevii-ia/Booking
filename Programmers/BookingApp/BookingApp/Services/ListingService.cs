@@ -20,6 +20,7 @@ namespace BookingApp.Services
 
         private readonly IRepository<ListingBedrooms> _bedroomsRepository;
         private readonly IRepository<ListingAmenities> _amenitiesRepository;
+        private readonly IRepository<ListingCategories> _listingCategories;
 
         public ListingService(
         IRepository<Listing> listingRepository,
@@ -31,7 +32,8 @@ namespace BookingApp.Services
         IRepository<Address> addressRepo,
         IRepository<PropertyTypes> propertyTypesRepo,
         IRepository<ListingBedrooms> bedroomsRepository,
-        IRepository<ListingAmenities> amenitiesRepository)
+        IRepository<ListingAmenities> amenitiesRepository,
+        IRepository<ListingCategories> listingCategories)
         {
             _listingRepository = listingRepository;
             _userManager = userManager;
@@ -43,8 +45,12 @@ namespace BookingApp.Services
             _propertyTypesRepo = propertyTypesRepo;
             _bedroomsRepository = bedroomsRepository;
             _amenitiesRepository = amenitiesRepository;
+            _listingCategories = listingCategories;
         }
-
+        public async Task<List<ListingCategories>> GetListingCategoriesAsync()
+        {
+            return await _listingCategories.GetAllAsync();
+        }
         public async Task<List<PropertyTypes>> GetPropertyTypesAsync()
         {
             return await _propertyTypesRepo.GetAsync();
@@ -60,16 +66,34 @@ namespace BookingApp.Services
             }
             return country;
         }
+        private string NormalizeRegionName(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+                return string.Empty;
+
+            name = name.Trim().ToLower();
+
+            name = name.Replace("область", "")
+                       .Replace("обл.", "")
+                       .Replace("обл", "");
+
+            return name.Trim();
+        }
 
         public async Task<Region> GetOrCreateRegionAsync(string regionName, int countryId)
         {
-            var region = (await _regionRepo.FindAsync(r => r.Name == regionName && r.CountryId == countryId)).FirstOrDefault();
+            var normalized = NormalizeRegionName(regionName);
+
+            var region = (await _regionRepo.FindAsync(r => NormalizeRegionName(r.Name) == normalized && r.CountryId == countryId))
+                         .FirstOrDefault();
+
             if (region == null)
             {
                 region = new Region { Name = regionName, CountryId = countryId };
                 await _regionRepo.AddAsync(region);
                 await _regionRepo.SaveAsync();
             }
+
             return region;
         }
 

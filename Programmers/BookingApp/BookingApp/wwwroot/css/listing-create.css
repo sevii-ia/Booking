@@ -204,7 +204,7 @@
     outline: none;
 }
 .submit-button-address {
-    width: 359px;
+    width: 359px !important;
     height: 36px;
     opacity: 1;
     border-radius: 8px;
@@ -281,4 +281,71 @@
     box-shadow: none !important;
     border: 0 !important;
     height: 281px !important;
+}
+/*step7*/
+.step7-container {
+    width: 1272px;
+    height: 869px;
+    opacity: 1;
+    top: 131px;
+    left: 324.5px;
+    border-radius: 20px;
+    padding-top: 60px;
+    padding-right: 90px;
+    padding-bottom: 60px;
+    padding-left: 90px;
+    gap: 10px;
+    background-color: #F0F0F0;
+}
+.category-container {
+    width: 1064px;
+    height: 356px;
+    opacity: 1;
+    gap: 16px;
+}
+.category-container {
+    gap: 20px;
+}
+
+.category-card {
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    border: 2px solid #ddd;
+    border-radius: 12px;
+    background-color: #fff;
+}
+
+.category-card:hover {
+    border-color: #007180;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.category-card.selected {
+    border-color: #09B3C8;
+    background-color: #f0f8ff;
+    color: #007180;
+}
+
+.category-card input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.submit-button-basic {
+    width: 359px;
+    height: 36px;
+    opacity: 1;
+    border-radius: 8px;
+    padding-top: 6px;
+    padding-right: 15px;
+    padding-bottom: 6px;
+    padding-left: 15px;
+    gap: 8px;
+    border-width: 1px;
+    background-color: #09B3C8;
+    color: #FFFFFF;
+    border: none;
+    outline: none;
+    align-self: center;
 }
