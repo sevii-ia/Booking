@@ -13,62 +13,105 @@
         Виберіть будь ласка свої варіанти
         </p>
     <form asp-action="StepEight" method="post">
-        <div class="form8-div  d-flex flex-row justify-content-around align-content-center">
+        <div class="form8-div  d-flex flex-row  align-content-center">
             <!-- 1-й блок: додавання кімнат -->
-            <div class="form8-block d-flex flex-column">
-                <h3>Додати кімнату</h3>
-                <div>
-                    <label>
-                        Тип кімнати:
-                        <select asp-for="NewRoomType">
+            <div class="form8-block d-flex flex-column bedrooms-form  ">
+                <p class="form8-label">
+                    Де гості можуть переночувати?
+                </p>
+
+                <div class="d-flex flex-row px-3 justify-content-between">
+                    <div class="d-flex flex-column">
+                        <label class="mb-1">Тип кімнати:</label>
+                        <select asp-for="NewRoomType" class="form-select-bedroom">
                             <option>Спальня</option>
                             <option>Вітальня</option>
                             <option>Інші місця</option>
                         </select>
-                    </label>
+                    </div>
+
+                    <div class="d-flex flex-column">
+                        <label class="mb-1">Кількість місць:</label>
+                        <input asp-for="NewBedsCount" type="number" min="1" max="20" class="input-bedcount" />
+                    </div>
                 </div>
-                <div>
-                    <label>
-                        Кількість спальних місць:
-                        <input asp-for="NewBedsCount" type="number" min="1" max="20" />
-                    </label>
-                </div>
-                <button type="submit" name="addRoom" value="true">Додати кімнату</button>
+
+                <button type="submit" name="addRoom" value="true" class="addRoom-btn align-self-center mt-2">
+                    Додати кімнату
+                </button>
 
                 <hr />
 
-                <h3>Список доданих кімнат</h3>
-                <ul>
+                <p class="form8-label mb-1">Список доданих кімнат</p>
+                <ul class="list-group list-group-flush mb-0 bedroom-list-scroll">
                     @foreach (var room in Model.Listing.Bedrooms)
                     {
-                        <li>@room.RoomType - @room.BedsCount спальних місць</li>
+                        <li class="list-group-item py-1 bedcount-list">
+                            @room.RoomType - @room.BedsCount спальних місць
+                        </li>
                     }
                 </ul>
             </div>
 
+
             <!-- 2-й блок: дозволи -->
-            <div class="form8-block  d-flex flex-column">
-                <h3>Дозволи</h3>
-                <div>
-                    <label>
-                        <input type="checkbox" asp-for="Listing.AllowsChildren" /> Дозволено з дітьми
-                    </label>
+            <div class="form8-block d-flex flex-column second-block">
+
+                <div class="bool-row d-flex flex-column" >
+                    <span class="label-for-bools" style="margin-top:10px;">Чи дозволено у вас розміщення з дітьми?</span>
+                    <div class="d-flex flex-row justify-content-center px-3">
+                        <div class="bool-radio-div" style="margin-right: 49px;">
+                            <input asp-for="Listing.AllowsChildren" type="radio" id="childrenYes" value="true" class="radio-check-bool" />
+                            <label for="childrenYes" class="bool-label">Так</label>
+                        </div>
+                        <div class="bool-radio-div">
+                            <input asp-for="Listing.AllowsChildren" type="radio" id="childrenNo" value="false" class="radio-check-bool" />
+                            <label for="childrenNo" class="bool-label">Ні</label>
+                        </div>
+                       
+                    </div>
+                    
                 </div>
-                <div>
-                    <label>
-                        <input type="checkbox" asp-for="Listing.ProvidesCribs" /> Пропонуєте дитячі ліжечка
-                    </label>
+
+                <div class="bool-row d-flex flex-column">
+                    <span class="label-for-bools">Ви пропонуєте дитячі ліжечка?</span>
+                    <div class="d-flex flex-row justify-content-center px-3">
+                        <div class="bool-radio-div" style="margin-right: 49px;">
+                            <input asp-for="Listing.ProvidesCribs" type="radio" id="cribsYes" value="true" class="radio-check-bool" />
+                            <label for="cribsYes" class="bool-label">Так</label>
+                        </div>
+                        <div class="bool-radio-div">
+                            <input asp-for="Listing.ProvidesCribs" type="radio" id="cribsNo" value="false" class="radio-check-bool" />
+                            <label for="cribsNo" class="bool-label">Ні</label>
+                        </div>
+                    </div>
                 </div>
-                <div>
-                    <label>
-                        <input type="checkbox" asp-for="Listing.AllowsPets" /> Дозволено з тваринами
-                    </label>
+
+                <div class="bool-row d-flex flex-column">
+                    <span class="label-for-bools" style="width: 413px;height: 44px;">
+                        Чи дозволено у вас розміщення
+                        з тваринами?
+                    </span>
+                    <div class="d-flex flex-row justify-content-center px-3" >
+                        <div class="bool-radio-div" style="margin-right: 49px;">
+                            <input asp-for="Listing.AllowsPets" type="radio" id="petsYes" value="true" class="radio-check-bool" />
+                            <label for="petsYes" class="bool-label">Так</label>
+                        </div>
+                        <div class="bool-radio-div">
+                            <input asp-for="Listing.AllowsPets" type="radio" id="petsNo" value="false" class="radio-check-bool" />
+                            <label for="petsNo" class="bool-label">Ні</label>
+                        </div>
+                    </div>
+                   
+
+                 
                 </div>
             </div>
 
+
             <!-- 3-й блок: кількість гостей та ванних -->
             <div class="form8-block  d-flex flex-column">
-                <h3>Місткість</h3>
+                <p class="form8-label">Місткість</p>
                 <div>
                     <label>
                         Кількість гостей:
@@ -84,72 +127,6 @@
             </div>
         </div>
 
-        <hr />
         <button type="submit" name="continueStep" value="true">Продовжити</button>
     </form>
 </div>
-@* <div style="background-color:azure;">
-
-
-<h2>Де гості можуть переночувати?</h2>
-
-<form asp-action="StepEight" method="post">
-    <div>
-        <label>
-            <input type="checkbox" asp-for="Listing.AllowsChildren" /> Дозволено з дітьми
-        </label>
-    </div>
-    <div>
-        <label>
-            <input type="checkbox" asp-for="Listing.ProvidesCribs" /> Пропонуєте дитячі ліжечка
-        </label>
-    </div>
-    <div>
-        <label>
-            <input type="checkbox" asp-for="Listing.AllowsPets" /> Дозволено з тваринами
-        </label>
-    </div>
-    <div>
-        <label>
-            Кількість гостей: <input asp-for="Listing.GuestsCount" type="number" min="1" max="50" />
-        </label>
-    </div>
-    <div>
-        <label>
-            Кількість ванних кімнат: <input asp-for="Listing.BathroomsCount" type="number" min="0" max="20" />
-        </label>
-    </div>
-
-    <hr />
-
-    <h3>Додати кімнату</h3>
-    <div>
-        <label>
-            Тип кімнати:
-            <select asp-for="NewRoomType">
-                <option>Спальня</option>
-                <option>Вітальня</option>
-                <option>Інші місця</option>
-            </select>
-        </label>
-    </div>
-    <div>
-        <label>
-            Кількість спальних місць: <input asp-for="NewBedsCount" type="number" min="1" max="20" />
-        </label>
-    </div>
-    <button type="submit" name="addRoom" value="true">Додати кімнату</button>
-
-    <hr />
-
-    <h3>Список доданих кімнат</h3>
-    <ul>
-        @foreach (var room in Model.Listing.Bedrooms)
-        {
-            <li>@room.RoomType - @room.BedsCount спальних місць</li>
-        }
-    </ul>
-
-    <button type="submit" name="continueStep" value="true">Продовжити</button>
-</form>
-</div> *@

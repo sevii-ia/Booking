@@ -372,3 +372,119 @@
     border-radius: 4px;
     border: 1px solid #46818F;
 }
+.form8-label {
+    font-family: Inter;
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 100%;
+    letter-spacing: 0px;
+    text-align: center;
+}
+.bedrooms-form {
+    width: 388px;
+    height: 354px;
+    opacity: 1;
+    gap: 12px;
+    border-width: 1px;
+    padding: 10px;
+    border-right: 1px solid #46818F;
+}
+.form-select-bedroom {
+    width: 150px !important;
+    border-radius: 5px !important;
+    border: 1px solid #777777 !important;
+    padding: 4px 15px !important;
+}
+.input-bedcount {
+    width: 150px;
+    border-radius: 5px;
+    border: 1px solid #777777;
+    padding: 4px 15px;
+    background-color:transparent;
+}
+
+.input-bedcount:focus, .form-select-bedroom:focus {
+    outline: 1px solid #46818F !important;
+    border: 1px solid #46818F !important;
+}
+.addRoom-btn {
+    background-color: #09B3C8;
+    border-radius:8px;
+    border:none;
+    outline:none;
+    color:#FFFFFF;
+    width:150px;
+    height:35px;
+
+}
+.bedcount-list{
+    background-color:transparent !important;
+
+}
+.bedroom-list-scroll {
+    max-height: 200px;
+    overflow-y: auto; 
+    background-color:transparent;
+}
+
+.radio-check-bool {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 28px;
+    height: 28px;
+    border: 2px solid #00717F;
+    border-radius: 50%;
+    cursor: pointer;
+    position: relative;
+    vertical-align: middle;
+    background-color: white;
+    transition: all 0.2s ease;
+}
+
+.radio-check-bool:checked {
+    border-color: #09B3C8;
+}
+
+.radio-check-bool:checked::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #09B3C8;
+    transform: translate(-50%, -50%);
+}
+
+.bool-label {
+    margin-left: 8px;
+    font-family: Inter;
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 2;
+}
+.bool-radio-div{
+    width:62px;
+    display:flex;
+    justify-content:space-between;
+}
+.label-for-bools {
+    font-family: Inter;
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 100%;
+    letter-spacing: 0px;
+    text-align: center;
+    margin-bottom:18px;
+}
+.second-block {
+    width: 433px;
+    height: 354px;
+    opacity: 1;
+    gap: 16px;
+    padding: 10px;
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-right: 1px solid #46818F;
+}
