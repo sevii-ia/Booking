@@ -8,37 +8,48 @@ namespace BookingApp.Configurations
     public static class DbSeeder
     {
         public static async Task SeedUsersAsync(IServiceProvider services)
-    {
-        var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
-
-        // Check if users exist before seeding to avoid duplicates
-        if (!userManager.Users.Any())
         {
-            var users = new List<ApplicationUser>
-            {
-                new ApplicationUser {
-                    Id = 1, UserName = "realtor_lviv", Email = "realtor.lviv@example.com",
-                    FirstName = "Іван", LastName = "Львівський", PhoneNumber = "+380501112233",
-                    // ... set other properties here ...
-                },
-                // add other users here
-            };
+            var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
 
-            foreach (var user in users)
+            if (!userManager.Users.Any(u => u.UserName == "realtor_lviv"))
             {
-                var existingUser = await userManager.FindByNameAsync(user.UserName);
-                if (existingUser == null)
+                var realtor = new ApplicationUser
                 {
-                    var result = await userManager.CreateAsync(user, "YourSecurePassword123!");
-                    if (!result.Succeeded)
-                    {
-                        // log or handle errors
-                    }
+                    Id = 1,
+                    UserName = "realtor_lviv",
+                    Email = "realtor.lviv@example.com",
+                    FirstName = "Іван",
+                    LastName = "Львівський",
+                    PhoneNumber = "+380501112233"
+                };
+
+                await userManager.CreateAsync(realtor, "YourSecurePassword123!");
+            }
+
+            var adminEmail = "admin@livo.com";
+            var adminUser = await userManager.FindByEmailAsync(adminEmail);
+
+            if (adminUser == null)
+            {
+                var newAdmin = new ApplicationUser
+                {
+                    UserName = "admin",
+                    Email = adminEmail,
+                    EmailConfirmed = true,
+                    FirstName = "Admin",
+                    LastName = "Booking",
+                    PhoneNumber = "+380111111111"
+                };
+
+                var result = await userManager.CreateAsync(newAdmin, "Admin123!");
+                if (result.Succeeded)
+                {
+                    await userManager.AddToRoleAsync(newAdmin, "Admin");
                 }
             }
         }
-    }
-        public static void SeedData(this ModelBuilder modelBuilder)
+
+public static void SeedData(this ModelBuilder modelBuilder)
         {
             // 1. Countries
             modelBuilder.Entity<Country>().HasData(
