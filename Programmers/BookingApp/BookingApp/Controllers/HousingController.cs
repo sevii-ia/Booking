@@ -89,6 +89,21 @@ public class HousingController : Controller
 
         if (!string.IsNullOrEmpty(continueStep))
         {
+            if (listing.GuestsCount < 1)
+            {
+                ModelState.AddModelError("Listing.GuestsCount", "Має бути хоча б 1 гість");
+            }
+
+            if (listing.Bedrooms == null || listing.Bedrooms.Count == 0)
+            {
+                ModelState.AddModelError("Listing.Bedrooms", "Додайте хоча б одну кімнату");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View(new StepBedroomsViewModel { Listing = listing });
+            }
+
             HttpContext.Session.SetString(ListingSessionKey, JsonConvert.SerializeObject(listing));
             DebugSession();
             return RedirectToAction("StepNine");

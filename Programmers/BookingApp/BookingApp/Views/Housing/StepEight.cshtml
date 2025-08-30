@@ -51,6 +51,7 @@
                         </li>
                     }
                 </ul>
+                <span asp-validation-for="Listing.Bedrooms" class="text-danger d-block mt-1"></span>
             </div>
 
 
@@ -110,23 +111,71 @@
 
 
             <!-- 3-й блок: кількість гостей та ванних -->
-            <div class="form8-block  d-flex flex-column">
-                <p class="form8-label">Місткість</p>
-                <div>
-                    <label>
-                        Кількість гостей:
-                        <input asp-for="Listing.GuestsCount" type="number" min="1" max="50" />
-                    </label>
+            <div class="form8-block d-flex flex-column">
+
+                <!-- Guests -->
+                <div class="counter-block">
+                    <p class="counter-label">Скільки гостей можуть зупинитися в помешканні?</p>
+                    <div class="counter">
+                        <button type="button" class="counter-btn" onclick="changeValue('GuestsCount', -1)">−</button>
+                        <span id="GuestsCountDisplay">@Model.Listing.GuestsCount</span>
+                        <button type="button" class="counter-btn" onclick="changeValue('GuestsCount', 1)">+</button>
+                    </div>
+                    <input asp-for="Listing.GuestsCount"
+                           type="hidden"
+                           id="GuestsCount"
+                          value="@(Model.Listing.GuestsCount == 0 ? 1 : Model.Listing.GuestsCount)" />
+
+                    <span asp-validation-for="Listing.GuestsCount" class="text-danger d-block mt-1"></span>
                 </div>
-                <div>
-                    <label>
-                        Кількість ванних кімнат:
-                        <input asp-for="Listing.BathroomsCount" type="number" min="0" max="20" />
-                    </label>
+
+                <!-- Bathrooms -->
+                <div class="counter-block">
+                    <p class="counter-label">Скільки ванних кімнат у помешканні?</p>
+                    <div class="counter">
+                        <button type="button" class="counter-btn" onclick="changeValue('BathroomsCount', -1)">−</button>
+                        <span id="BathroomsCountDisplay">@((Model.Listing.BathroomsCount ?? 0))</span>
+
+                        <button type="button" class="counter-btn" onclick="changeValue('BathroomsCount', 1)">+</button>
+                    </div>
+                    <input asp-for="Listing.BathroomsCount"
+                           type="hidden"
+                           id="BathroomsCount"
+                           value="@(Model.Listing.BathroomsCount ?? 0)" />
+
                 </div>
+
             </div>
         </div>
 
-        <button type="submit" name="continueStep" value="true">Продовжити</button>
+        <button type="submit" name="continueStep" class="submit-button-basic" style="margin-top:42px;" value="true">Продовжити</button>
+@*         <span asp-validation-for="Listing.GuestsCount" class="text-danger"></span>
+        <span asp-validation-for="Listing.Bedrooms" class="text-danger"></span> *@
     </form>
+
+    <div class="w-100 d-flex justify-content-center align-content-center" style="margin-top:42px;">
+        <a class="back-link" href="@Url.Action("StepTwo", "Housing")">Повернутися назад</a>
+    </div>
 </div>
+@section Scripts {
+    <script>
+        function changeValue(field, delta) {
+            const input = document.getElementById(field);
+            const display = document.getElementById(field + "Display");
+
+            let value = parseInt(input.value);
+            if (isNaN(value)) value = 0;
+
+            if (field === "GuestsCount") {
+                value = Math.min(50, Math.max(1, value + delta));
+            } else if (field === "BathroomsCount") {
+                value = Math.min(20, Math.max(0, value + delta));
+            }
+
+            input.value = value;
+            display.textContent = value;
+        }
+
+
+    </script>
+}
