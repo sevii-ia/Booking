@@ -58,7 +58,10 @@ namespace BookingApp.Models.Dtos
         public List<string> PhotoPaths { get; set; } = new();
         public List<ListingBedroomsDto> Bedrooms { get; set; } = new List<ListingBedroomsDto>();
     }
-    //public class StepEightDto
+
+
+
+    //public class StepEightViewModel
     //{
     //    public bool AllowsChildren { get; set; }
     //    public bool ProvidesCribs { get; set; }
@@ -67,9 +70,22 @@ namespace BookingApp.Models.Dtos
     //    public List<ListingBedroomsDto> Bedrooms { get; set; } = new();
 
     //    public string NewRoomType { get; set; } = "Спальня";
+    //    [Range(1, 20, ErrorMessage = "Кількість спальних місць має бути від 1 до 20")]
     //    public int NewBedsCount { get; set; } = 1;
+
+    //    [Range(1, 50, ErrorMessage = "Має бути хоча б 1 гість")]
+    //    public int GuestsCount { get; set; } = 1;
+
+    //    [Range(0, 20, ErrorMessage = "Кількість ванних кімнат має бути від 0 до 20")]
+    //    public int BathroomsCount { get; set; } = 0;
     //}
-   
+
+    public class StepNineViewModel
+    {
+        public List<int> SelectedAmenitiesIds { get; set; } = new();
+        public List<Amenities> Amenities { get; set; } = new();
+    }
+
 
 
     public class ListingBedroomsDto
@@ -85,6 +101,7 @@ namespace BookingApp.Models.Dtos
         public string NewRoomType { get; set; } = "Спальня";
         public int NewBedsCount { get; set; } = 1;
     }
+ 
     public class StepFourViewModel
     {
         public int StayTypeId { get; set; } 

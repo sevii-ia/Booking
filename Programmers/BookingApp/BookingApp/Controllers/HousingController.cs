@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
+using System.Diagnostics;
 
 public class HousingController : Controller
 {
@@ -45,7 +46,42 @@ public class HousingController : Controller
         return RedirectToAction("Details", "Listings", new { id = listingId });
     }
 
+    [HttpGet]
+    public async Task<IActionResult> StepNine()
+    {
+        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        var listing = !string.IsNullOrEmpty(sessionData)
+            ? JsonConvert.DeserializeObject<ListingCreationDto>(sessionData)
+            : new ListingCreationDto();
 
+        var amenities = await _listingService.GetAmenitiesAsync();
+
+        var selectedIdsJson = HttpContext.Session.GetString("SelectedAmenitiesIds");
+        var selectedIds = !string.IsNullOrEmpty(selectedIdsJson)
+            ? JsonConvert.DeserializeObject<List<int>>(selectedIdsJson)
+            : new List<int>();
+
+        var model = new StepNineViewModel
+        {
+            Amenities = amenities,
+            SelectedAmenitiesIds = selectedIds
+        };
+
+        return View(model);
+    }
+    [HttpPost]
+    public IActionResult StepNine(StepNineViewModel model, string continueStep)
+    {
+        HttpContext.Session.SetString("SelectedAmenitiesIds",
+            JsonConvert.SerializeObject(model.SelectedAmenitiesIds));
+        DebugSession();
+        if (!string.IsNullOrEmpty(continueStep))
+        {
+            return RedirectToAction("StepTen");
+        }
+
+        return View(model);
+    }
     [HttpGet]
     public async Task<IActionResult> StepEight()
     {
@@ -99,10 +135,10 @@ public class HousingController : Controller
                 ModelState.AddModelError("Listing.Bedrooms", "Додайте хоча б одну кімнату");
             }
 
-            if (!ModelState.IsValid)
-            {
-                return View(new StepBedroomsViewModel { Listing = listing });
-            }
+            //if (!ModelState.IsValid)
+            //{
+            //    return View(new StepBedroomsViewModel { Listing = listing });
+            //}
 
             HttpContext.Session.SetString(ListingSessionKey, JsonConvert.SerializeObject(listing));
             DebugSession();
@@ -111,6 +147,7 @@ public class HousingController : Controller
 
         return View(new StepBedroomsViewModel { Listing = listing });
     }
+
     [HttpGet]
     public async Task<IActionResult> StepSeven()
     {
@@ -320,16 +357,46 @@ public class HousingController : Controller
         return RedirectToAction("StepFour");
     }
 
+    //public IActionResult DebugSession()
+    //{
+
+    //    var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+    //    if (string.IsNullOrEmpty(sessionData))
+    //        return Content("Session is empty");
+
+    //    var listing = JsonConvert.DeserializeObject<ListingCreationDto>(sessionData);
+    //    var prettyJson = JsonConvert.SerializeObject(listing, Formatting.Indented);
+
+    //    Console.WriteLine(prettyJson);
+    //    return Content(prettyJson, "application/json");
+    //}
     public IActionResult DebugSession()
     {
-       
-        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
-        if (string.IsNullOrEmpty(sessionData))
-            return Content("Session is empty");
+        var allKeys = new List<string> { ListingSessionKey, "SelectedAmenitiesIds" };
+        var debugData = new Dictionary<string, object>();
 
-        var listing = JsonConvert.DeserializeObject<ListingCreationDto>(sessionData);
-        var prettyJson = JsonConvert.SerializeObject(listing, Formatting.Indented);
+        foreach (var key in allKeys)
+        {
+            var value = HttpContext.Session.GetString(key);
+            if (!string.IsNullOrEmpty(value))
+            {
+                try
+                {
+                    var obj = JsonConvert.DeserializeObject(value);
+                    debugData[key] = obj;
+                }
+                catch
+                {
+                    debugData[key] = value;
+                }
+            }
+            else
+            {
+                debugData[key] = null;
+            }
+        }
 
+        var prettyJson = JsonConvert.SerializeObject(debugData, Formatting.Indented);
         Console.WriteLine(prettyJson);
         return Content(prettyJson, "application/json");
     }
