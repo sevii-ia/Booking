@@ -488,3 +488,49 @@
     border-bottom-width: 1px;
     border-right: 1px solid #46818F;
 }
+.counter-block {
+    margin-bottom: 24px;
+    text-align: center;
+}
+
+.counter-label {
+    font-weight: 600;
+    font-size: 16px;
+    margin-bottom: 12px;
+}
+
+.counter {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+}
+
+.counter-btn {
+    width: 40px;
+    height: 40px;
+    border: 2px solid #00717F;
+    border-radius: 50%;
+    background: white;
+    font-size: 24px;
+    font-weight: bold;
+    color: #00717F;
+    cursor: pointer;
+    line-height: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: all 0.2s ease;
+}
+
+.counter-btn:hover {
+    background: #09B3C8;
+    color: white;
+}
+
+.counter span {
+    font-size: 18px;
+    font-weight: 600;
+    min-width: 24px;
+    text-align: center;
+}
