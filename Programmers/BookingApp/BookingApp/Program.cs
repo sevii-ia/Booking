@@ -132,7 +132,7 @@ namespace BookingApp
                 var services = scope.ServiceProvider;
 
                 var roleManager = services.GetRequiredService<RoleManager<IdentityRole<int>>>();
-                string[] roleNames = { "User", "Host" };
+                string[] roleNames = { "User", "Host", "Admin" };
                 foreach (var roleName in roleNames)
                 {
                     if (!await roleManager.RoleExistsAsync(roleName))

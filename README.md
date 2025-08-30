@@ -1,5 +1,7 @@
-# Booking
-Clone Booking
+
+# Livo
+Livo clone Booking
+
 
 # DevOps:
 ## AWS:
