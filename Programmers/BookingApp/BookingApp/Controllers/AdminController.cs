@@ -19,7 +19,7 @@ namespace BookingApp.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Admin()
         {
             var users = await _userManager.Users.ToListAsync();
             return View(MapToDto(users));
@@ -28,19 +28,19 @@ namespace BookingApp.Controllers
         public async Task<IActionResult> Clients()
         {
             var clients = await _userManager.GetUsersInRoleAsync("User");
-            return View("Index", MapToDto(clients));
+            return View("Admin", MapToDto(clients));
         }
 
         public async Task<IActionResult> Hosts()
         {
             var hosts = await _userManager.GetUsersInRoleAsync("Host");
-            return View("Index", MapToDto(hosts));
+            return View("Admin", MapToDto(hosts));
         }
 
         public async Task<IActionResult> Realtors()
         {
             var realtors = await _userManager.GetUsersInRoleAsync("Realtor");
-            return View("Index", MapToDto(realtors));
+            return View("Admin", MapToDto(realtors));
         }
 
         [HttpPost]
@@ -50,7 +50,7 @@ namespace BookingApp.Controllers
             if (user == null)
             {
                 TempData["Error"] = "Користувача не знайдено.";
-                return RedirectToAction("Index");
+                return RedirectToAction("Admin");
             }
 
             user.IsBlocked = !user.IsBlocked;
@@ -67,12 +67,7 @@ namespace BookingApp.Controllers
 
             await _context.SaveChangesAsync();
             TempData["Info"] = $"Користувача {(user.IsBlocked ? "заблоковано" : "розблоковано")}.";
-            return RedirectToAction("Index");
-        }
-        public async Task<IActionResult> Logs()
-        {
-            var logs = await _context.AdminLogs.Include(l => l.Admin).ToListAsync();
-            return View(logs);
+            return RedirectToAction("Admin");
         }
 
         [HttpGet]
@@ -99,7 +94,7 @@ namespace BookingApp.Controllers
             {
                 await _userManager.AddToRoleAsync(user, "Admin");
                 TempData["Info"] = "Адміністратора створено успішно.";
-                return RedirectToAction("Index");
+                return RedirectToAction("Admin");
             }
 
             foreach (var error in result.Errors)

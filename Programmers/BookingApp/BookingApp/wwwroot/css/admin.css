@@ -1,0 +1,89 @@
+body {
+    background-color: #F5F9F9;
+    font-family: 'Inter', sans-serif;
+    margin: 0;
+}
+
+.admin-container {
+    max-width: 900px;
+    margin: 40px auto;
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.08);
+    padding: 40px 32px;
+}
+
+h2 {
+    font-weight: 700;
+    font-size: 32px;
+    color: #2c3e50;
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    font-size: 16px;
+}
+
+.table th {
+    background: #F8F9FA;
+    color: #34495e;
+    font-weight: 600;
+    text-align: center;
+    padding: 16px;
+    border-bottom: 2px solid #eaeaea;
+}
+
+.table td {
+    vertical-align: middle;
+    text-align: center;
+    padding: 14px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.btn-block,
+.btn-unblock {
+    padding: 8px 20px;
+    font-size: 15px;
+    border-radius: 8px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin: 0 2px;
+}
+
+.btn-block {
+    background: #e74c3c;
+    color: #fff;
+}
+
+.btn-block:hover {
+    background: #c0392b;
+}
+
+.btn-unblock {
+    background: #27ae60;
+    color: #fff;
+}
+
+.btn-unblock:hover {
+    background: #219150;
+}
+
+.status-active {
+    color: #27ae60;
+    font-weight: 600;
+}
+
+.status-blocked {
+    color: #e74c3c;
+    font-weight: 600;
+}
