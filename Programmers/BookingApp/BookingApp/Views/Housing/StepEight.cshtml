@@ -8,10 +8,10 @@
     <p class="page6-step" style="margin-bottom:42px;">8/14</p>
     <p class="page6-title">
         Інформація про помешкання
-        </p>
+    </p>
     <p class="page6-desc" style="margin-bottom:42px !important;">
         Виберіть будь ласка свої варіанти
-        </p>
+    </p>
     <form asp-action="StepEight" method="post">
         <div class="form8-div  d-flex flex-row  align-content-center">
             <!-- 1-й блок: додавання кімнат -->
@@ -58,7 +58,7 @@
             <!-- 2-й блок: дозволи -->
             <div class="form8-block d-flex flex-column second-block">
 
-                <div class="bool-row d-flex flex-column" >
+                <div class="bool-row d-flex flex-column">
                     <span class="label-for-bools" style="margin-top:10px;">Чи дозволено у вас розміщення з дітьми?</span>
                     <div class="d-flex flex-row justify-content-center px-3">
                         <div class="bool-radio-div" style="margin-right: 49px;">
@@ -69,9 +69,9 @@
                             <input asp-for="Listing.AllowsChildren" type="radio" id="childrenNo" value="false" class="radio-check-bool" />
                             <label for="childrenNo" class="bool-label">Ні</label>
                         </div>
-                       
+
                     </div>
-                    
+
                 </div>
 
                 <div class="bool-row d-flex flex-column">
@@ -93,7 +93,7 @@
                         Чи дозволено у вас розміщення
                         з тваринами?
                     </span>
-                    <div class="d-flex flex-row justify-content-center px-3" >
+                    <div class="d-flex flex-row justify-content-center px-3">
                         <div class="bool-radio-div" style="margin-right: 49px;">
                             <input asp-for="Listing.AllowsPets" type="radio" id="petsYes" value="true" class="radio-check-bool" />
                             <label for="petsYes" class="bool-label">Так</label>
@@ -103,9 +103,9 @@
                             <label for="petsNo" class="bool-label">Ні</label>
                         </div>
                     </div>
-                   
 
-                 
+
+
                 </div>
             </div>
 
@@ -124,7 +124,7 @@
                     <input asp-for="Listing.GuestsCount"
                            type="hidden"
                            id="GuestsCount"
-                          value="@(Model.Listing.GuestsCount == 0 ? 1 : Model.Listing.GuestsCount)" />
+                           value="@(Model.Listing.GuestsCount == 0 ? 1 : Model.Listing.GuestsCount)" />
 
                     <span asp-validation-for="Listing.GuestsCount" class="text-danger d-block mt-1"></span>
                 </div>
@@ -149,7 +149,7 @@
         </div>
 
         <button type="submit" name="continueStep" class="submit-button-basic" style="margin-top:42px;" value="true">Продовжити</button>
-@*         <span asp-validation-for="Listing.GuestsCount" class="text-danger"></span>
+        @*         <span asp-validation-for="Listing.GuestsCount" class="text-danger"></span>
         <span asp-validation-for="Listing.Bedrooms" class="text-danger"></span> *@
     </form>
 

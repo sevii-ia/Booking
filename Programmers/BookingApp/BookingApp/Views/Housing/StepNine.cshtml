@@ -1,0 +1,29 @@
+﻿@using BookingApp.Models.Dtos
+@model StepNineViewModel
+@{
+    Layout = "HouseRegisterLayout";
+}
+<div class="step9-container text-center">
+    <p class="page6-step" style="margin-bottom: 32px;">9/14</p>
+    <p class="page6-title">Чим можуть користуватися гості у вашому помешканні?</p>
+    <p class="page6-desc" style="margin-bottom:32px !important;">Виберіть будь ласка свої варіанти</p>
+
+    <form asp-action="StepNine" method="post">
+        <div class="amenities-list d-flex flex-wrap gap-3 justify-content-center" style="margin-top: 20px;">
+            @foreach (var amenity in Model.Amenities)
+            {
+                var isChecked = Model.SelectedAmenitiesIds.Contains(amenity.Id) ? "checked" : "";
+                <label class="amenity-checkbox">
+                    <input type="checkbox" name="SelectedAmenitiesIds" value="@amenity.Id" @isChecked />
+                    <span>@amenity.Name</span>
+                </label>
+            }
+        </div>
+
+
+        <button type="submit" name="continueStep" class="submit-button-basic" style="margin-top:32px;" value="true">Продовжити</button>
+    </form>
+    <div class="w-100 d-flex justify-content-center align-content-center" style="margin-top:32px;">
+        <a class="back-link" href="@Url.Action("StepEight", "Housing")">Повернутися назад</a>
+    </div>
+</div>
