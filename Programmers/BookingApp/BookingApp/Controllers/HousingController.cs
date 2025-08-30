@@ -25,6 +25,92 @@ public class HousingController : Controller
         _listingService = listingService;
     }
 
+    [HttpPost]
+    public async Task<IActionResult> FinalizeListing()
+    {
+        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        if (string.IsNullOrEmpty(sessionData))
+            return RedirectToAction("StepThree");
+
+        var dto = JsonConvert.DeserializeObject<ListingCreationDto>(sessionData);
+        if (dto == null)
+            return RedirectToAction("StepThree");
+
+        var userId = _userManager.GetUserId(User);
+
+        var listingId = await _listingService.CreateListingAsync(dto, userId);
+
+        HttpContext.Session.Remove(ListingSessionKey);
+
+        return RedirectToAction("Details", "Listings", new { id = listingId });
+    }
+
+
+    [HttpGet]
+    public async Task<IActionResult> StepEight()
+    {
+        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        var listing = !string.IsNullOrEmpty(sessionData)
+            ? JsonConvert.DeserializeObject<ListingCreationDto>(sessionData)
+            : new ListingCreationDto();
+
+        return View(new StepBedroomsViewModel { Listing = listing });
+    }
+    [HttpPost]
+    public IActionResult StepEight(StepBedroomsViewModel model, string addRoom, string continueStep)
+    {
+        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        var listing = !string.IsNullOrEmpty(sessionData)
+            ? JsonConvert.DeserializeObject<ListingCreationDto>(sessionData)
+            : new ListingCreationDto();
+
+        listing.AllowsChildren = model.Listing?.AllowsChildren ?? false;
+        listing.ProvidesCribs = model.Listing?.ProvidesCribs ?? false;
+        listing.AllowsPets = model.Listing?.AllowsPets ?? false;
+        listing.GuestsCount = model.Listing?.GuestsCount ?? 1;
+        listing.BathroomsCount = model.Listing?.BathroomsCount ?? 0;
+
+        if (!string.IsNullOrEmpty(addRoom))
+        {
+            var sameTypeCount = listing.Bedrooms.Count(b => b.RoomType.StartsWith(model.NewRoomType)) + 1;
+            var roomName = model.NewRoomType;
+            if (model.NewRoomType == "Спальня") roomName += $" {sameTypeCount}";
+
+            listing.Bedrooms.Add(new ListingBedroomsDto
+            {
+                RoomType = roomName,
+                BedsCount = model.NewBedsCount
+            });
+
+            model.NewBedsCount = 1;
+            HttpContext.Session.SetString(ListingSessionKey, JsonConvert.SerializeObject(listing));
+            return RedirectToAction("StepEight");
+        }
+
+        if (!string.IsNullOrEmpty(continueStep))
+        {
+            if (listing.GuestsCount < 1)
+            {
+                ModelState.AddModelError("Listing.GuestsCount", "Має бути хоча б 1 гість");
+            }
+
+            if (listing.Bedrooms == null || listing.Bedrooms.Count == 0)
+            {
+                ModelState.AddModelError("Listing.Bedrooms", "Додайте хоча б одну кімнату");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View(new StepBedroomsViewModel { Listing = listing });
+            }
+
+            HttpContext.Session.SetString(ListingSessionKey, JsonConvert.SerializeObject(listing));
+            DebugSession();
+            return RedirectToAction("StepNine");
+        }
+
+        return View(new StepBedroomsViewModel { Listing = listing });
+    }
     [HttpGet]
     public async Task<IActionResult> StepSeven()
     {

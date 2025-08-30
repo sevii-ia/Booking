@@ -47,6 +47,59 @@ namespace BookingApp.Services
             _amenitiesRepository = amenitiesRepository;
             _listingCategories = listingCategories;
         }
+        public async Task<int> CreateListingAsync(ListingCreationDto dto, string userId)
+        {
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null)
+                throw new ArgumentException("User not found");
+
+            var listing = new Listing
+            {
+                Title = dto.Title,
+                Description = dto.Description,
+                AddressId = dto.AddressId,
+                Latitude = dto.Latitude,
+                Longitude = dto.Longitude,
+                Size = dto.Size,
+                GuestsCount = dto.GuestsCount,
+                PricePerDay = dto.PricePerDay,
+                RealtorId = user.Id,
+                StayTypeId = dto.StayTypeId,
+                PropertyTypeId = dto.PropertyTypeId,
+                CategoryId = dto.CategoryId,
+                AllowsChildren = dto.AllowsChildren,
+                ProvidesCribs = dto.ProvidesCribs,
+                AllowsPets = dto.AllowsPets,
+                BathroomsCount = dto.BathroomsCount,
+                CheckInFrom = dto.CheckInFrom,
+                CheckInTo = dto.CheckInTo,
+                CheckOutFrom = dto.CheckOutFrom,
+                CheckOutTo = dto.CheckOutTo,
+                AcceptLongBookings = dto.AcceptLongBookings,
+                AvailableFrom = dto.AvailableFrom,
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow,
+                Photos = dto.PhotoPaths.Select(p => new ListingPhoto { Url = p }).ToList()
+            };
+
+            await _listingRepository.AddAsync(listing);
+            await _listingRepository.SaveAsync(); 
+
+            foreach (var roomDto in dto.Bedrooms)
+            {
+                var bedroom = new ListingBedrooms
+                {
+                    ListingId = listing.Id,
+                    RoomType = roomDto.RoomType,
+                    BedsCount = roomDto.BedsCount
+                };
+                await _bedroomsRepository.AddAsync(bedroom);
+            }
+            await _bedroomsRepository.SaveAsync();
+
+            return listing.Id;
+        }
+
         public async Task<List<ListingCategories>> GetListingCategoriesAsync()
         {
             return await _listingCategories.GetAllAsync();
@@ -135,46 +188,46 @@ namespace BookingApp.Services
         {
             return await _stayTypesRepository.GetAsync();
         }
-        public async Task<int> CreateListingAsync(ListingCreationDto dto, string userId)
-        {
-            var user = await _userManager.FindByIdAsync(userId);
-            if (user == null)
-                throw new ArgumentException("User not found");
+        //public async Task<int> CreateListingAsync(ListingCreationDto dto, string userId)
+        //{
+        //    var user = await _userManager.FindByIdAsync(userId);
+        //    if (user == null)
+        //        throw new ArgumentException("User not found");
 
-            var listing = new Listing
-            {
-                Title = dto.Title,
-                Description = dto.Description,
-                AddressId = dto.AddressId,
-                Latitude = dto.Latitude,
-                Longitude = dto.Longitude,
-                Size = dto.Size,
-                GuestsCount = dto.GuestsCount,
-                PricePerDay = dto.PricePerDay,
-                RealtorId = user.Id,
-                StayTypeId = dto.StayTypeId,
-                PropertyTypeId = dto.PropertyTypeId,
-                CategoryId = dto.CategoryId,
-                AllowsChildren = dto.AllowsChildren,
-                ProvidesCribs = dto.ProvidesCribs,
-                AllowsPets = dto.AllowsPets,
-                BathroomsCount = dto.BathroomsCount,
-                CheckInFrom = dto.CheckInFrom,
-                CheckInTo = dto.CheckInTo,
-                CheckOutFrom = dto.CheckOutFrom,
-                CheckOutTo = dto.CheckOutTo,
-                AcceptLongBookings = dto.AcceptLongBookings,
-                AvailableFrom = dto.AvailableFrom,
-                IsActive = true,
-                CreatedAt = DateTime.UtcNow,
-                Photos = dto.PhotoPaths.Select(p => new ListingPhoto { Url = p }).ToList()
-            };
+        //    var listing = new Listing
+        //    {
+        //        Title = dto.Title,
+        //        Description = dto.Description,
+        //        AddressId = dto.AddressId,
+        //        Latitude = dto.Latitude,
+        //        Longitude = dto.Longitude,
+        //        Size = dto.Size,
+        //        GuestsCount = dto.GuestsCount,
+        //        PricePerDay = dto.PricePerDay,
+        //        RealtorId = user.Id,
+        //        StayTypeId = dto.StayTypeId,
+        //        PropertyTypeId = dto.PropertyTypeId,
+        //        CategoryId = dto.CategoryId,
+        //        AllowsChildren = dto.AllowsChildren,
+        //        ProvidesCribs = dto.ProvidesCribs,
+        //        AllowsPets = dto.AllowsPets,
+        //        BathroomsCount = dto.BathroomsCount,
+        //        CheckInFrom = dto.CheckInFrom,
+        //        CheckInTo = dto.CheckInTo,
+        //        CheckOutFrom = dto.CheckOutFrom,
+        //        CheckOutTo = dto.CheckOutTo,
+        //        AcceptLongBookings = dto.AcceptLongBookings,
+        //        AvailableFrom = dto.AvailableFrom,
+        //        IsActive = true,
+        //        CreatedAt = DateTime.UtcNow,
+        //        Photos = dto.PhotoPaths.Select(p => new ListingPhoto { Url = p }).ToList()
+        //    };
 
-            await _listingRepository.AddAsync(listing);
-            await _listingRepository.SaveAsync();
+        //    await _listingRepository.AddAsync(listing);
+        //    await _listingRepository.SaveAsync();
 
-            return listing.Id;
-        }
+        //    return listing.Id;
+        //}
 
         public async Task<ListingDetailsDto> GetListingDetailsAsync(int listingId)
         {

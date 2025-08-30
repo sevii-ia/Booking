@@ -49,6 +49,7 @@ namespace BookingApp.Models.Entities
         public ICollection<ListingPhoto> Photos { get; set; } = new List<ListingPhoto>();
         public ICollection<Booking> Bookings { get; set; } = new List<Booking>();
         public ICollection<Review> Reviews { get; set; } = new List<Review>();
+        public ICollection<ListingBedrooms> Bedrooms { get; set; } = new List<ListingBedrooms>();
         public ICollection<ListingAvailability> ListingAvailabilities { get; set; } = new List<ListingAvailability>();
 
     }
