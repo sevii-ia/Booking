@@ -1,0 +1,181 @@
+﻿@using BookingApp.Models.Dtos
+@model StepBedroomsViewModel
+@{
+    Layout = "HouseRegisterLayout";
+}
+
+<div class="step8-container text-center">
+    <p class="page6-step" style="margin-bottom:42px;">8/14</p>
+    <p class="page6-title">
+        Інформація про помешкання
+    </p>
+    <p class="page6-desc" style="margin-bottom:42px !important;">
+        Виберіть будь ласка свої варіанти
+    </p>
+    <form asp-action="StepEight" method="post">
+        <div class="form8-div  d-flex flex-row  align-content-center">
+            <!-- 1-й блок: додавання кімнат -->
+            <div class="form8-block d-flex flex-column bedrooms-form  ">
+                <p class="form8-label">
+                    Де гості можуть переночувати?
+                </p>
+
+                <div class="d-flex flex-row px-3 justify-content-between">
+                    <div class="d-flex flex-column">
+                        <label class="mb-1">Тип кімнати:</label>
+                        <select asp-for="NewRoomType" class="form-select-bedroom">
+                            <option>Спальня</option>
+                            <option>Вітальня</option>
+                            <option>Інші місця</option>
+                        </select>
+                    </div>
+
+                    <div class="d-flex flex-column">
+                        <label class="mb-1">Кількість місць:</label>
+                        <input asp-for="NewBedsCount" type="number" min="1" max="20" class="input-bedcount" />
+                    </div>
+                </div>
+
+                <button type="submit" name="addRoom" value="true" class="addRoom-btn align-self-center mt-2">
+                    Додати кімнату
+                </button>
+
+                <hr />
+
+                <p class="form8-label mb-1">Список доданих кімнат</p>
+                <ul class="list-group list-group-flush mb-0 bedroom-list-scroll">
+                    @foreach (var room in Model.Listing.Bedrooms)
+                    {
+                        <li class="list-group-item py-1 bedcount-list">
+                            @room.RoomType - @room.BedsCount спальних місць
+                        </li>
+                    }
+                </ul>
+                <span asp-validation-for="Listing.Bedrooms" class="text-danger d-block mt-1"></span>
+            </div>
+
+
+            <!-- 2-й блок: дозволи -->
+            <div class="form8-block d-flex flex-column second-block">
+
+                <div class="bool-row d-flex flex-column">
+                    <span class="label-for-bools" style="margin-top:10px;">Чи дозволено у вас розміщення з дітьми?</span>
+                    <div class="d-flex flex-row justify-content-center px-3">
+                        <div class="bool-radio-div" style="margin-right: 49px;">
+                            <input asp-for="Listing.AllowsChildren" type="radio" id="childrenYes" value="true" class="radio-check-bool" />
+                            <label for="childrenYes" class="bool-label">Так</label>
+                        </div>
+                        <div class="bool-radio-div">
+                            <input asp-for="Listing.AllowsChildren" type="radio" id="childrenNo" value="false" class="radio-check-bool" />
+                            <label for="childrenNo" class="bool-label">Ні</label>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="bool-row d-flex flex-column">
+                    <span class="label-for-bools">Ви пропонуєте дитячі ліжечка?</span>
+                    <div class="d-flex flex-row justify-content-center px-3">
+                        <div class="bool-radio-div" style="margin-right: 49px;">
+                            <input asp-for="Listing.ProvidesCribs" type="radio" id="cribsYes" value="true" class="radio-check-bool" />
+                            <label for="cribsYes" class="bool-label">Так</label>
+                        </div>
+                        <div class="bool-radio-div">
+                            <input asp-for="Listing.ProvidesCribs" type="radio" id="cribsNo" value="false" class="radio-check-bool" />
+                            <label for="cribsNo" class="bool-label">Ні</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bool-row d-flex flex-column">
+                    <span class="label-for-bools" style="width: 413px;height: 44px;">
+                        Чи дозволено у вас розміщення
+                        з тваринами?
+                    </span>
+                    <div class="d-flex flex-row justify-content-center px-3">
+                        <div class="bool-radio-div" style="margin-right: 49px;">
+                            <input asp-for="Listing.AllowsPets" type="radio" id="petsYes" value="true" class="radio-check-bool" />
+                            <label for="petsYes" class="bool-label">Так</label>
+                        </div>
+                        <div class="bool-radio-div">
+                            <input asp-for="Listing.AllowsPets" type="radio" id="petsNo" value="false" class="radio-check-bool" />
+                            <label for="petsNo" class="bool-label">Ні</label>
+                        </div>
+                    </div>
+
+
+
+                </div>
+            </div>
+
+
+            <!-- 3-й блок: кількість гостей та ванних -->
+            <div class="form8-block d-flex flex-column">
+
+                <!-- Guests -->
+                <div class="counter-block">
+                    <p class="counter-label">Скільки гостей можуть зупинитися в помешканні?</p>
+                    <div class="counter">
+                        <button type="button" class="counter-btn" onclick="changeValue('GuestsCount', -1)">−</button>
+                        <span id="GuestsCountDisplay">@Model.Listing.GuestsCount</span>
+                        <button type="button" class="counter-btn" onclick="changeValue('GuestsCount', 1)">+</button>
+                    </div>
+                    <input asp-for="Listing.GuestsCount"
+                           type="hidden"
+                           id="GuestsCount"
+                           value="@(Model.Listing.GuestsCount == 0 ? 1 : Model.Listing.GuestsCount)" />
+
+                    <span asp-validation-for="Listing.GuestsCount" class="text-danger d-block mt-1"></span>
+                </div>
+
+                <!-- Bathrooms -->
+                <div class="counter-block">
+                    <p class="counter-label">Скільки ванних кімнат у помешканні?</p>
+                    <div class="counter">
+                        <button type="button" class="counter-btn" onclick="changeValue('BathroomsCount', -1)">−</button>
+                        <span id="BathroomsCountDisplay">@((Model.Listing.BathroomsCount ?? 0))</span>
+
+                        <button type="button" class="counter-btn" onclick="changeValue('BathroomsCount', 1)">+</button>
+                    </div>
+                    <input asp-for="Listing.BathroomsCount"
+                           type="hidden"
+                           id="BathroomsCount"
+                           value="@(Model.Listing.BathroomsCount ?? 0)" />
+
+                </div>
+
+            </div>
+        </div>
+
+        <button type="submit" name="continueStep" class="submit-button-basic" style="margin-top:42px;" value="true">Продовжити</button>
+        @*         <span asp-validation-for="Listing.GuestsCount" class="text-danger"></span>
+        <span asp-validation-for="Listing.Bedrooms" class="text-danger"></span> *@
+    </form>
+
+    <div class="w-100 d-flex justify-content-center align-content-center" style="margin-top:42px;">
+        <a class="back-link" href="@Url.Action("StepTwo", "Housing")">Повернутися назад</a>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        function changeValue(field, delta) {
+            const input = document.getElementById(field);
+            const display = document.getElementById(field + "Display");
+
+            let value = parseInt(input.value);
+            if (isNaN(value)) value = 0;
+
+            if (field === "GuestsCount") {
+                value = Math.min(50, Math.max(1, value + delta));
+            } else if (field === "BathroomsCount") {
+                value = Math.min(20, Math.max(0, value + delta));
+            }
+
+            input.value = value;
+            display.textContent = value;
+        }
+
+
+    </script>
+}

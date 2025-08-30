@@ -1,0 +1,17 @@
+﻿################################################################################
+# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
+################################################################################
+
+/DevOps/Test/BackEnd/Amazon-clone/ShopApi/obj/ShopApi.csproj.nuget.g.targets
+/DevOps/Test/BackEnd/Amazon-clone/.vs/ProjectEvaluation/shopapi.metadata.v9.bin
+*.bin
+/DevOps/Test/BackEnd/Amazon-clone/.vs/ShopApi/CopilotIndices/17.13.444.19527/CodeChunks.db
+*.db
+*.txt
+*.cache
+/DevOps/Test/BackEnd/Amazon-clone/ShopApi/obj
+/DevOps/Test/BackEnd/Amazon-clone/Infrastructure/obj/Debug/net6.0
+/DevOps/Test/BackEnd/Amazon-clone/Infrastructure/obj
+/DevOps/Test/BackEnd/Amazon-clone/DAL/obj
+/DevOps/Test/BackEnd/Amazon-clone/.vs/ShopApi/v17
+/DevOps/Test/BackEnd/Amazon-clone/.vs/ShopApi

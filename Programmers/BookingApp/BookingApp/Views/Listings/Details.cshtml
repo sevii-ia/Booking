@@ -1,0 +1,838 @@
+﻿@model BookingApp.Models.ViewModels.ListingViewModel
+
+@{
+    ViewData["Title"] = Model.Title ?? "Деталі оголошення";
+}
+
+@await Html.PartialAsync("_HeaderSection")
+<div class="min-h-screen hotel-bg">
+    <!-- Breadcrumb Navigation -->
+    <div class="max-w-7xl mx-auto px-4 lg:px-6 pt-4 lg:pt-8">
+        <div class="flex items-center gap-2 lg:gap-3.5 text-xs lg:text-sm text-[#00717F] overflow-x-auto scrollbar-hide">
+            <span class="whitespace-nowrap">Головна</span>
+            <svg class="w-3 h-4 lg:w-4 lg:h-6 text-[#000000] flex-shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+            <span class="whitespace-nowrap">@(Model.CountryName ?? "Україна")</span>
+            <svg class="w-3 h-4 lg:w-4 lg:h-6 text-[#000000] flex-shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+            <span class="whitespace-nowrap">@(Model.RegionName ?? "Львівська область")</span>
+            <svg class="w-3 h-4 lg:w-4 lg:h-6 text-[#000000] flex-shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+            <span class="whitespace-nowrap">@(Model.CityName ?? "Львів")</span>
+            <svg class="w-3 h-4 lg:w-4 lg:h-6 text-[#000000] flex-shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+            <span class="text-[#484E27] whitespace-nowrap">Пропозиції в @(Model.Title ?? "Готель") (@(Model.PropertyType ?? "Готель")), @(Model.CityName ?? "Львів") (@(Model.CountryName ?? "Україна"))</span>
+        </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-7xl mx-auto px-4 lg:px-6 mt-4 lg:mt-8">
+        <div class="flex items-center gap-4 lg:gap-8 xl:gap-12 overflow-x-auto scrollbar-hide pb-2">
+            <a href="#overview"
+               class="flex-1 flex px-2.5 py-2.5 justify-center items-center gap-2.5 rounded-lg border border-[#4AE9F0] bg-[#FFFFFF] whitespace-nowrap">
+                <span class="text-[#00717F] text-sm lg:text-base font-normal">Огляд</span>
+            </a>
+            <a href="#info"
+               class="flex-1 flex px-2.5 py-2.5 justify-center items-center gap-2.5 rounded-lg border border-[#4AE9F0] whitespace-nowrap">
+                <span class="text-[#484E27] text-sm lg:text-base font-normal">Інформація та ціни</span>
+            </a>
+            <a href="#amenities"
+               class="flex-1 flex px-2.5 py-2.5 justify-center items-center gap-2.5 rounded-lg border border-[#4AE9F0] whitespace-nowrap">
+                <span class="text-[#484E27] text-sm lg:text-base font-normal">Зручності</span>
+            </a>
+            <a href="#attention"
+               class="flex-1 flex px-2.5 py-2.5 justify-center items-center gap-2.5 rounded-lg border border-[#4AE9F0] whitespace-nowrap">
+                <span class="text-[#484E27] text-sm lg:text-base font-normal">Зверніть увагу</span>
+            </a>
+            <a href="#details"
+               class="flex-1 flex px-2.5 py-2.5 justify-center items-center gap-2.5 rounded-lg border border-[#4AE9F0] whitespace-nowrap">
+                <span class="text-[#484E27] text-sm lg:text-base font-normal">Подробиці</span>
+            </a>
+            <a href="#reviews"
+               class="flex-1 flex px-2.5 py-2.5 justify-center items-center gap-2.5 rounded-lg border border-[#4AE9F0] whitespace-nowrap">
+                <span class="text-[#484E27] text-sm lg:text-base font-normal">
+                    Відгуки гостей (@(Model.Reviews?.Count() ?? 0))
+                </span>
+            </a>
+        </div>
+    </div>
+
+
+    <!-- Hotel Header -->
+    <div id="overview" class="max-w-7xl mx-auto px-4 lg:px-6 mt-4 lg:mt-8">
+        <div class="flex flex-col lg:flex-row lg:justify-between lg:items-end gap-4 lg:gap-0 mb-6 lg:mb-8">
+            <div class="flex flex-col gap-2.5">
+                <div class="flex flex-col lg:flex-row lg:items-end gap-2 lg:gap-1.5">
+                    <h1 class="text-xl lg:text-2xl font-bold text-[#000000]">@(Model.Title ?? "ANTARES Apart hotel")</h1>
+                    <div class="flex items-center lg:items-end gap-2.5">
+                        <div class="flex w-10 px-2.5 py-2.5 flex-col justify-center items-center gap-2.5
+            rounded-lg rounded-bl-none bg-[#4AE9F0]">
+                            <span class="text-[#000000] text-sm font-normal">
+                                @(Model.AverageRating?.ToString("F1") ?? "9,6")
+                            </span>
+                        </div>
+
+                        <div class="flex w-14 h-6 px-1.5 py-1.5 justify-center items-center gap-2.5 rounded-lg bg-[#4AE9F0]">
+                            <span class="text-[#000000] text-base font-bold">Align</span>
+                        </div>
+                        <svg class="w-4.5 h-4.5 text-[#FBBF24]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20H4v-4a1 1 0 011-1h3v-4H4a1 1 0 01-1-1V8a1 1 0 011-1h4.017c.163 0 .326-.02.485-.06L14 3.5V10zM6 17h.008v.008H6v-.008zM6 9h.008v.008H6V9z" /></svg>
+                    </div>
+                </div>
+                <div class="flex flex-col lg:flex-row lg:items-end gap-2 lg:gap-1.5">
+                    <div class="flex items-start lg:items-end gap-1.5">
+                        <svg class="w-5 h-5 lg:w-6 lg:h-6 text-[#000000] flex-shrink-0 mt-0.5 lg:mt-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                        <span class="text-[#000000] text-sm lg:text-base font-normal">@(Model.AddressStreet ?? "Hertsena Street 3"), @(Model.CityName ?? "Львів"), @(Model.CountryName ?? "Україна")</span>
+                    </div>
+                </div>
+                <span class="text-[#00717F] text-sm lg:text-base font-normal">Відмінне розташування - показати на карті</span>
+            </div>
+            <div class="flex flex-row lg:flex-row items-center lg:items-end justify-between lg:justify-end gap-4 lg:gap-13">
+                <div class="flex items-center gap-4">
+                    <svg class="w-5 h-5 lg:w-6 lg:h-6 text-[#000000]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>
+                    <svg class="w-5 h-5 lg:w-6 lg:h-6 text-[#000000]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" /></svg>
+                </div>
+                <div class="flex px-3 py-3 justify-center items-center gap-2 rounded-lg bg-[#09B3C8]">
+                    <span class="text-[#FFFFFF] text-sm font-medium">Забронювати зараз</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Image Gallery -->
+        <div class="flex flex-col gap-4 lg:gap-5 w-full mx-auto">
+            <div class="flex flex-col lg:flex-row w-full items-center gap-4 lg:gap-5">
+                @if (Model.PhotoUrls != null && Model.PhotoUrls.Any())
+                {
+                    <!-- Головне фото розтягуємо на всю ширину -->
+                    <img class="w-full h-48 lg:h-80 rounded-lg object-cover" src="/@Model.PhotoUrls.FirstOrDefault()" alt="Main view" />
+
+                    @* <!-- Другорядні фото --> *@
+                    @* <div class="flex flex-row lg:flex-row gap-4 w-full"> *@
+                    @*     @if (Model.PhotoUrls.Count() > 1) *@
+                    @*     { *@
+                    @*         <img class="flex-1 h-32 lg:h-36 rounded-lg object-cover" src="@Model.PhotoUrls.ElementAtOrDefault(1)" alt="Room" /> *@
+                    @*     } *@
+                    @*     @if (Model.PhotoUrls.Count() > 2) *@
+                    @*     { *@
+                    @*         <img class="flex-1 h-32 lg:h-36 rounded-lg object-cover" src="@Model.PhotoUrls.ElementAtOrDefault(2)" alt="Amenities" /> *@
+                    @*     } *@
+                    @* </div> *@
+                }
+            </div>
+
+            <!-- Додаткові фото -->
+            @* <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 lg:gap-5 w-full"> *@
+            @*     @if (Model.PhotoUrls != null && Model.PhotoUrls.Count() > 3) *@
+            @*     { *@
+            @*         for (int i = 3; i < Math.Min(8, Model.PhotoUrls.Count()); i++) *@
+            @*         { *@
+            @*             <img class="w-full h-24 lg:h-28 rounded-lg object-cover" src="@Model.PhotoUrls[i]" alt="Additional photo" /> *@
+            @*         } *@
+            @*     } *@
+            @* </div> *@
+        </div>
+    </div>
+
+    <!-- Hotel Description -->
+    <div id="info" class="max-w-7xl mx-auto px-4 lg:px-6 mt-6 lg:mt-8">
+        <div class="flex flex-col gap-1 p-4 lg:p-2.5 rounded-lg border border-[#4AE9F0]">
+            <div class="flex flex-col gap-3 lg:gap-1.5">
+                <p class="text-[#000000] text-sm lg:text-base font-normal leading-relaxed">@(Model.Description ?? "Опис помешкання відсутній.")</p>
+            </div>
+            <div class="flex justify-center items-center gap-3 mt-4">
+                <span class="text-[#00717F] text-sm font-normal">Показати більше</span>
+                <svg class="w-2 h-3 rotate-90 text-[#00717F]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popular Amenities -->
+    <div class="max-w-7xl mx-auto px-4 lg:px-6 mt-6 lg:mt-8">
+        <div class="flex p-4 lg:p-2.5 flex-col gap-4 lg:gap-6.5 rounded-lg border border-[#4AE9F0]">
+            <h2 class="text-[#000000] text-lg font-bold">Найпопулярніші зручності в помешканні</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+                <div class="flex flex-col gap-3">
+                    @if (Model.Amenities != null && Model.Amenities.Any())
+                    {
+                        var leftAmenities = Model.Amenities.Take(5);
+                        foreach (var amenity in leftAmenities)
+                        {
+                            <div class="flex items-center gap-3">
+                                <div class="w-6 h-6 bg-[#00717F] rounded flex-shrink-0"></div>
+                                <span class="text-[#000000] text-sm lg:text-base font-normal">@amenity</span>
+                            </div>
+                        }
+                    }
+                </div>
+                <div class="flex flex-col gap-3">
+                    @if (Model.Amenities != null && Model.Amenities.Count() > 5)
+                    {
+                        var rightAmenities = Model.Amenities.Skip(5).Take(5);
+                        foreach (var amenity in rightAmenities)
+                        {
+                            <div class="flex items-center gap-3">
+                                <div class="w-6 h-6 bg-[#00717F] rounded flex-shrink-0"></div>
+                                <span class="text-[#000000] text-sm lg:text-base font-normal">@amenity</span>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Room Availability -->
+    <div class="max-w-7xl mx-auto px-4 lg:px-6 mt-6 lg:mt-8">
+        <div class="flex flex-col gap-4 lg:gap-5">
+            <h2 class="text-[#000000] text-xl lg:text-2xl font-bold">Наявність місць</h2>
+            <div class="flex flex-col lg:flex-row items-stretch gap-2 lg:gap-1">
+                <div class="flex h-12 lg:h-15 px-3 lg:px-3.5 py-2 lg:py-2.5 justify-center items-center gap-2 rounded-lg border border-[#575C58] bg-[#FFFFFF]">
+                    <svg class="w-5 h-5 lg:w-6 lg:h-6 text-[#575C58] flex-shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                    <span class="text-[#575C58] text-center text-sm lg:text-base font-semibold whitespace-nowrap">@(Model.AvailableFrom.ToShortDateString()) - @(Model.AvailableFrom.AddDays(3).ToShortDateString())</span>
+                </div>
+                <div class="flex h-12 lg:h-15 px-3 lg:px-3.5 py-2 lg:py-2.5 justify-center items-center gap-2 rounded-lg border border-[#575C58] bg-[#FFFFFF]">
+                    <svg class="w-5 h-5 lg:w-6 lg:h-6 text-[#575C58] flex-shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+                    <span class="text-[#575C58] text-center text-sm lg:text-base font-semibold whitespace-nowrap">@(Model.GuestsCount) гостей</span>
+                </div>
+                <div class="flex h-12 lg:h-15 px-4 lg:px-6 py-2 lg:py-3 justify-center items-center gap-2 flex-1 rounded-lg border border-[#FFFFFF] bg-[#09B3C8]">
+                    <svg class="w-5 h-5 lg:w-6 lg:h-6 text-[#FFFFFF] flex-shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                    <span class="text-[#FFFFFF] text-center text-sm lg:text-base font-semibold">Шукати</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Room Listings - Mobile Table -->
+    <div class="max-w-7xl mx-auto px-4 lg:px-6 mt-6 lg:mt-8 lg:hidden">
+        <div class="space-y-4">
+            <!-- Mobile Room Card -->
+            <div class="bg-[#FFFFFF] rounded-lg border border-[#4AE9F0] p-4">
+                <div class="space-y-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-[#000000] mb-2">@(Model.PropertyType ?? "Стандартний номер")</h3>
+                        <p class="text-[#00717F] text-sm">Доступно з @(Model.AvailableFrom.ToShortDateString())</p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <h4 class="text-base font-bold text-[#000000]">Спальні:</h4>
+                        <div class="space-y-2">
+                            @if (Model.Bedrooms != null && Model.Bedrooms.Any())
+                            {
+                                foreach (var bedroom in Model.Bedrooms)
+                                {
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-4 h-4 border-2 border-[#4AE9F0] bg-[#FFFFFF] rounded"></div>
+                                        <span class="text-sm text-[#000000]">@(bedroom.RoomType ?? "Тип") - @(bedroom.BedsCount) ліжок</span>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="text-[#F8312F] text-sm font-bold line-through">
+                                    UAH @(Model.PricePerDay * 1.2m)
+                                </span>
+                                <span class="text-[#000000] text-sm font-bold">UAH @Model.PricePerDay</span>
+                            </div>
+                            <p class="text-[#00717F] text-xs">Включає податки та збори</p>
+                            <div class="flex gap-2 mt-2">
+                                <span class="px-2 py-1 bg-[#FFCE31] text-[#000000] text-xs rounded">-28%</span>
+                                <span class="px-2 py-1 bg-[#4AE9F0] text-[#000000] text-xs rounded font-bold">Align</span>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <div class="flex items-center gap-2 mb-2">
+                                <button class="w-8 h-8 rounded border border-[#4AE9F0] flex items-center justify-center">
+                                    <svg class="w-4 h-4 text-[#00717F]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4" /></svg>
+                                </button>
+                                <span class="text-[#000000] font-medium">1</span>
+                                <button class="w-8 h-8 rounded border border-[#4AE9F0] flex items-center justify-center">
+                                    <svg class="w-4 h-4 text-[#00717F]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+                                </button>
+                            </div>
+                            <button class="px-4 py-2 bg-[#09B3C8] text-[#FFFFFF] text-sm font-medium rounded">
+                                Забронювати
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Room Listings - Desktop Table -->
+    <div class="max-w-7xl mx-auto px-4 lg:px-6 mt-6 lg:mt-8 hidden lg:block">
+        <!-- Table Header -->
+        <div class="flex items-center w-full">
+            <div class="flex min-w-[320px] px-2.5 py-5 justify-center items-center gap-2.5 border-t border-b border-l border-[#575C58] bg-[#4AE9F0]">
+                <span class="text-[#000000] text-base font-normal">Тип номера</span>
+            </div>
+            <div class="flex min-w-[176px] px-2.5 py-5 justify-center items-center gap-2.5 border border-[#575C58] bg-[#4AE9F0]">
+                <span class="text-[#000000] text-base font-normal">Кількість гостей</span>
+            </div>
+            <div class="flex min-w-[208px] px-2.5 py-5 justify-center items-center gap-2.5 border-t border-r border-b border-[#575C58] bg-[#4AE9F0]">
+                <span class="text-[#000000] text-base font-normal">Ціна за 2 ночі</span>
+            </div>
+            <div class="flex min-w-[256px] px-2.5 py-5 justify-center items-center gap-2.5 border-t border-r border-b border-[#575C58] bg-[#4AE9F0]">
+                <span class="text-[#000000] text-base font-normal">На ваш вибір</span>
+            </div>
+            <div class="flex min-w-[128px] px-2.5 py-5 justify-center items-center gap-2.5 border-t border-r border-b border-[#575C58] bg-[#4AE9F0]">
+                <span class="text-[#000000] text-base font-normal">К-ть номерів</span>
+            </div>
+            <div class="flex min-w-[160px] px-2.5 py-5 justify-center items-center gap-2.5 border-t border-r border-b border-[#575C58] bg-[#4AE9F0]">
+                <span class="text-[#000000] text-base font-normal">Інше</span>
+            </div>
+        </div>
+
+        <!-- Room Listing Row -->
+        <div class="flex border-b border-[#09B3C8]">
+            <!-- Room Details -->
+            <div class="flex min-w-[320px] p-2.5 flex-col gap-2.5 border-r border-l border-[#09B3C8] bg-[#FFFFFF]">
+                <div class="flex flex-col gap-2.5">
+                    <h3 class="text-[#000000] text-xl font-bold">@(Model.PropertyType ?? "Стандартний номер")</h3>
+                    <p class="text-[#00717F] text-base font-normal">Доступно з @(Model.AvailableFrom.ToShortDateString())</p>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <div class="flex flex-col gap-2.5">
+                        <h4 class="text-[#000000] text-lg font-bold">Спальні</h4>
+                        @if (Model.Bedrooms != null && Model.Bedrooms.Any())
+                        {
+                            foreach (var bedroom in Model.Bedrooms)
+                            {
+                                <div class="flex items-center">
+                                    <div class="flex items-start gap-3.5">
+                                        <div class="w-5 h-5 border-2 border-[#4AE9F0] bg-[#FFFFFF] rounded"></div>
+                                        <span class="text-[#000000] text-base font-normal">@(bedroom.RoomType ?? "Тип") - @(bedroom.BedsCount) ліжок</span>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Guest Count -->
+            <div class="flex min-w-[176px] p-2.5 flex-col justify-center items-center gap-2.5 bg-[#FFFFFF] border-r border-[#09B3C8]">
+                <div class="flex px-2.5 items-center gap-4 rounded-lg border border-[#4AE9F0]">
+                    <svg class="w-5 h-5 text-[#00717F]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+                    <span class="text-[#000000] text-base font-normal">@Model.GuestsCount</span>
+                    <svg class="w-5 h-5 text-[#00717F]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4" /></svg>
+                </div>
+            </div>
+
+            <!-- Price -->
+            <div class="flex min-w-[208px] px-2.5 py-2.5 flex-col gap-2 border-r border-[#09B3C8] bg-[#FFFFFF]">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-[#F8312F] text-xs font-bold line-through">
+                        UAH @(Model.PricePerDay * 2m * 1.2m)
+                    </span>
+                    <span class="text-[#000000] text-xs font-bold">UAH @(Model.PricePerDay * 2)</span>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <span class="text-[#00717F] text-sm font-normal">Включає податки та збори</span>
+                    <div class="flex flex-col gap-2">
+                        <div class="flex h-6 px-2.5 py-1 justify-center items-center rounded-lg bg-[#FFCE31]">
+                            <span class="text-[#000000] text-sm font-normal">-28 %</span>
+                        </div>
+                        <div class="flex w-12 h-6 px-1.5 py-1 justify-center items-center bg-[#4AE9F0]">
+                            <span class="text-[#000000] text-sm font-bold">Align</span>
+                        </div>
+                        <div class="flex h-6 px-2.5 py-1 justify-center items-center rounded-lg bg-[#FFCE31]">
+                            <span class="text-[#000000] text-sm font-normal">Сезонна пропозиція</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Booking Options -->
+            <div class="flex min-w-[256px] p-2.5 flex-col gap-4 border-r border-[#09B3C8] bg-[#FFFFFF]">
+                <span class="text-[#000000] text-sm font-normal">Ціна за добу: @(Model.PricePerDay.ToString("C"))</span>
+                <div class="flex flex-col gap-2.5">
+                    <h4 class="text-[#000000] text-sm font-bold">Додатково</h4>
+                    <div class="flex flex-col gap-2">
+                        <div class="flex items-start gap-2">
+                            <div class="w-4 h-4 rounded border-2 border-[#4AE9F0] bg-[#FFFFFF] flex-shrink-0 mt-1"></div>
+                            <span class="text-[#000000] text-sm font-normal">Безкоштовне скасування</span>
+                        </div>
+                        <div class="flex items-start gap-2">
+                            <div class="w-4 h-4 rounded border-2 border-[#4AE9F0] bg-[#FFFFFF] flex-shrink-0 mt-1"></div>
+                            <span class="text-[#000000] text-sm font-normal">Оплата перед заїздом</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Room Count -->
+            <div class="flex min-w-[128px] p-2.5 flex-col justify-center items-center gap-2.5 bg-[#FFFFFF] border-r border-[#09B3C8]">
+                <div class="flex px-2.5 justify-center items-center gap-4 rounded-lg border border-[#4AE9F0]">
+                    <svg class="w-5 h-5 text-[#00717F]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+                    <span class="text-[#000000] text-base font-normal">1</span>
+                    <svg class="w-5 h-5 text-[#00717F]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4" /></svg>
+                </div>
+            </div>
+
+            <!-- Book Now -->
+            <div class="flex min-w-[160px] p-2.5 flex-col items-center gap-2.5 border-r border-[#09B3C8] bg-[#FFFFFF]">
+                <div class="flex px-3 py-2.5 justify-center items-center gap-2 rounded-lg bg-[#09B3C8]">
+                    <span class="text-[#FFFFFF] text-sm font-medium">Я забронюю</span>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <div class="flex items-start gap-1">
+                        <svg class="w-4 h-4 text-[#000000] flex-shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                        <span class="text-[#000000] text-sm font-normal">Це займе лише 2 хв.</span>
+                    </div>
+                    <div class="flex items-start gap-1">
+                        <svg class="w-4 h-4 text-[#000000] flex-shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                        <span class="text-[#000000] text-sm font-normal">Зараз із вас не стягуватиметься оплата</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Guest Reviews Section -->
+    <div id="reviews" class="max-w-7xl mx-auto px-4 lg:px-6 mt-6 lg:mt-20">
+        <div class="flex flex-col gap-6 lg:gap-20 p-4 lg:p-6 rounded-lg border border-[#4AE9F0] bg-[#FFFFFF]">
+            <!-- Reviews Header -->
+            <div class="flex flex-col gap-6">
+                <h2 class="text-xl lg:text-2xl font-bold text-[#000000]">Відгуки наших гостей</h2>
+                <div class="flex flex-col lg:flex-row lg:justify-between lg:items-end gap-4">
+                    <div class="flex items-end gap-4 lg:gap-6">
+                        <div class="flex items-end gap-4">
+                            <div class="flex w-10 lg:w-12 px-2.5 py-2.5 justify-center items-center
+            rounded-2xl rounded-bl-none bg-[#4AE9F0]">
+                                <span class="text-[#000000] text-sm font-normal">
+                                    @(Model.AverageRating?.ToString("F1") ?? "9,0")
+                                </span>
+                            </div>
+
+                            <div class="flex flex-col items-center gap-4">
+                                <span class="text-[#000000] text-center text-sm font-normal">Чудово</span>
+                                <span class="text-[#575C58] text-center text-xs font-normal">@(Model.Reviews?.Count() ?? 0) відгуків</span>
+                            </div>
+                        </div>
+                    </div>
+                    <span class="text-[#00717F] text-sm font-normal cursor-pointer">Читати усі відгуки</span>
+                </div>
+            </div>
+
+            <!-- Review Categories -->
+            <div class="flex flex-col lg:flex-row gap-8 lg:gap-36">
+                <!-- Left Column -->
+                <div class="flex flex-col gap-6">
+                    <h3 class="text-lg font-bold text-[#000000]">Категорії</h3>
+                    <div class="flex flex-col gap-2">
+                        <div class="flex items-center gap-4">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-6 h-6 rounded border-2 border-[#4AE9F0] bg-[#FFFFFF]"></div>
+                                <span class="text-[#000000] text-lg font-normal">Персонал</span>
+                            </div>
+                            <span class="text-[#000000] text-lg font-normal">9,5</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-6 h-6 rounded border-2 border-[#4AE9F0] bg-[#FFFFFF]"></div>
+                                <span class="text-[#000000] text-lg font-normal">Комфорт</span>
+                            </div>
+                            <span class="text-[#000000] text-lg font-normal">9,2</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-6 h-6 rounded border-2 border-[#4AE9F0] bg-[#FFFFFF]"></div>
+                                <span class="text-[#000000] text-lg font-normal">Безкоштовний WI-FI</span>
+                            </div>
+                            <span class="text-[#000000] text-lg font-normal">8,5</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Middle Column -->
+                <div class="flex flex-col gap-2 mt-auto">
+                    <div class="flex items-center gap-6">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-6 h-6 rounded border-2 border-[#4AE9F0] bg-[#FFFFFF]"></div>
+                            <span class="text-[#000000] text-lg font-normal">Зручності</span>
+                        </div>
+                        <span class="text-[#000000] text-lg font-normal">9,1</span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-6 h-6 rounded border-2 border-[#4AE9F0] bg-[#FFFFFF]"></div>
+                            <span class="text-[#000000] text-lg font-normal">Співвідношення ціна/якість</span>
+                        </div>
+                        <span class="text-[#000000] text-lg font-normal">9,1</span>
+                    </div>
+                    <div class="flex items-center gap-5">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-6 h-6 rounded border-2 border-[#4AE9F0] bg-[#FFFFFF]"></div>
+                            <span class="text-[#000000] text-lg font-normal">Чистота</span>
+                        </div>
+                        <span class="text-[#000000] text-lg font-normal">9,2</span>
+                    </div>
+                </div>
+
+                <!-- Right Column -->
+                <div class="flex flex-col gap-2 mt-auto">
+                    <div class="flex items-center gap-5">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-6 h-6 rounded border-2 border-[#4AE9F0] bg-[#FFFFFF]"></div>
+                            <span class="text-[#000000] text-lg font-normal">Розташування</span>
+                        </div>
+                        <span class="text-[#000000] text-lg font-normal">9,5</span>
+                    </div>
+                    <div class="flex items-center gap-11">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-6 h-6 rounded border-2 border-[#4AE9F0] bg-[#FFFFFF]"></div>
+                            <span class="text-[#000000] text-lg font-normal">Смачна їжа</span>
+                        </div>
+                        <span class="text-[#000000] text-lg font-normal">9,3</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Review Filter and Cards Section -->
+    <div class="max-w-7xl mx-auto px-4 lg:px-6 mt-6">
+        <div class="flex flex-col gap-6 p-4 lg:p-6">
+            <!-- Filter Options -->
+            <div class="flex flex-col gap-6">
+                <h3 class="text-lg font-bold text-[#000000]">Ви можете обрати категорії які вас цікавлять:</h3>
+                <div class="flex flex-wrap gap-4 lg:gap-10">
+                    <div class="flex px-2.5 py-2.5 justify-center items-center rounded-lg border-2 border-[#00717F] bg-[#FFFFFF]">
+                        <span class="text-[#000000] text-sm font-normal">Номер</span>
+                    </div>
+                    <div class="flex px-2.5 py-2.5 justify-center items-center">
+                        <span class="text-[#000000] text-sm font-normal">Розташування</span>
+                    </div>
+                    <div class="flex px-2.5 py-2.5 justify-center items-center">
+                        <span class="text-[#000000] text-sm font-normal">Чистота</span>
+                    </div>
+                    <div class="flex px-2.5 py-2.5 justify-center items-center">
+                        <span class="text-[#000000] text-sm font-normal">Ліжко</span>
+                    </div>
+                    <div class="flex px-2.5 py-2.5 justify-center items-center">
+                        <span class="text-[#000000] text-sm font-normal">Сніданок</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Review Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                @if (Model.Reviews != null && Model.Reviews.Any())
+                {
+                    var reviewCount = 0;
+                    foreach (var review in Model.Reviews)
+                    {
+                        if (reviewCount >= 4) break;
+                        <div class="flex flex-col gap-3 p-4 rounded-lg border border-[#4AE9F0] bg-[#FFFFFF]">
+                            <div class="flex items-center gap-2.5">
+                                <img class="w-10 h-10 rounded-full" src="https://via.placeholder.com/82" alt="@(review.ClientName ?? "Анонім")" />
+                                <div class="flex flex-col">
+                                    <span class="text-[#000000] text-lg font-bold">@(review.ClientName ?? "Анонім")</span>
+                                    <span class="text-[#575C58] text-sm font-normal">@(Model.CountryName ?? "Україна")</span>
+                                </div>
+                            </div>
+                            <div class="flex flex-col gap-3">
+                                <p class="text-[#000000] text-sm font-normal">@(review.Comment ?? "Без коментаря")</p>
+                                <span class="text-[#00717F] text-sm font-normal cursor-pointer">Докладніше</span>
+                            </div>
+                        </div>
+                        reviewCount++;
+                    }
+                }
+                else
+                {
+                    <p>Відгуків немає.</p>
+                }
+            </div>
+
+            <!-- Read All Reviews Button -->
+            <div class="flex items-center justify-center lg:justify-start gap-4">
+                <div class="flex px-4 py-2.5 justify-center items-center gap-1.5 rounded-lg border-2 border-[#00717F]">
+                    <span class="text-[#000000] text-sm font-normal">Читати всі відгуки</span>
+                    <svg class="w-4 h-6 text-[#000000]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                </div>
+                <div class="flex px-3 py-3 justify-center items-center gap-2 rounded-lg bg-[#09B3C8]">
+                    <span class="text-[#FFFFFF] text-sm font-medium">Переглянути наявність місць</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- What's Around the Hotel Section -->
+    <div id="details" class="max-w-7xl mx-auto px-4 lg:px-6 mt-6 lg:mt-8">
+        <div class="flex flex-col gap-8 p-4 lg:p-6">
+            <!-- Section Header -->
+            <div class="flex flex-col gap-6">
+                <h2 class="text-xl lg:text-2xl font-bold text-[#000000]">Що знаходиться навколо готелю?</h2>
+                <div class="flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-6">
+                    <span class="text-[#000000] text-base font-normal">Гостям сподобалося розташування готелю!</span>
+                    <span class="text-[#00717F] text-base font-normal cursor-pointer">Відмінне розташування - показати на карті</span>
+                </div>
+            </div>
+
+            <!-- Location Details (hardcoded as model doesn't have this data) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-24">
+                <!-- Left Column -->
+                <div class="flex flex-col gap-8">
+                    <!-- What's Nearby -->
+                    <div class="flex flex-col gap-5">
+                        <h3 class="text-lg font-bold text-[#000000]">Що поблизу</h3>
+                        <div class="flex flex-col gap-5">
+                            <div class="flex justify-between items-center">
+                                <span class="text-[#000000] text-lg font-normal">Площа Ринок</span>
+                                <span class="text-[#000000] text-lg font-normal">550 м</span>
+                            </div>
+                            <!-- Add more as needed -->
+                        </div>
+                    </div>
+
+                    <!-- Restaurants and Cafes -->
+                    <div class="flex flex-col gap-5">
+                        <h3 class="text-lg font-bold text-[#000000]">Ресторани та кафе</h3>
+                        <div class="flex flex-col gap-4">
+                            <div class="flex justify-between items-center">
+                                <span class="text-[#000000] text-lg font-normal">Кафе/бар - Scottish Coffee</span>
+                                <span class="text-[#000000] text-lg font-normal">100 м</span>
+                            </div>
+                            <!-- Add more as needed -->
+                        </div>
+                    </div>
+
+                    <!-- Nearest Airports -->
+                    <div class="flex flex-col gap-4">
+                        <h3 class="text-lg font-bold text-[#000000]">Найближчі аеропорти</h3>
+                        <div class="flex justify-between items-center">
+                            <span class="text-[#000000] text-lg font-normal">Міжнародний аеропорт «Львів»</span>
+                            <span class="text-[#000000] text-lg font-normal">6 км</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column -->
+                <div class="flex flex-col gap-8">
+                    <!-- Landmarks -->
+                    <div class="flex flex-col gap-5">
+                        <h3 class="text-lg font-bold text-[#000000]">Визначні пам'ятки</h3>
+                        <div class="flex flex-col gap-6">
+                            <div class="flex justify-between items-center">
+                                <span class="text-[#000000] text-lg font-normal">Палац Корнякта</span>
+                                <span class="text-[#000000] text-lg font-normal">750 м</span>
+                            </div>
+                            <!-- Add more as needed -->
+                        </div>
+                    </div>
+
+                    <!-- Public Transport -->
+                    <div class="flex flex-col gap-5">
+                        <h3 class="text-lg font-bold text-[#000000]">Громадський транспорт</h3>
+                        <div class="flex flex-col gap-4">
+                            <div class="flex justify-between items-center">
+                                <span class="text-[#000000] text-lg font-normal">Поїзд - Паркова</span>
+                                <span class="text-[#000000] text-lg font-normal">1,9 км</span>
+                            </div>
+                            <!-- Add more as needed -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hotel Amenities Section -->
+    <div id="amenities" class="max-w-7xl mx-auto px-4 lg:px-6 mt-6 lg:mt-8">
+        <div class="flex flex-col gap-7 p-4 lg:p-6">
+            <!-- Section Header -->
+            <div class="flex flex-col gap-4">
+                <h2 class="text-xl lg:text-2xl font-bold text-[#000000]">Зручності у @(Model.Title ?? "помешканні")</h2>
+                <div class="flex items-center gap-6">
+                    <span class="text-[#000000] text-base font-normal">Відмінні зручності!</span>
+                    <span class="text-[#00717F] text-base font-normal">Оцінка @(Model.AverageRating?.ToString("F1") ?? "9,6")</span>
+                </div>
+            </div>
+
+            <!-- Amenities Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-28">
+                <!-- Left Column -->
+                <div class="flex flex-col gap-8">
+                    <!-- Bathroom (example, filter from amenities if possible) -->
+                    <div class="flex flex-col gap-2.5">
+                        <div class="flex items-end gap-1.5">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <!-- SVG path for bathroom icon -->
+                            </svg>
+                            <h3 class="text-lg font-bold text-[#000000]">Ванна кімната</h3>
+                        </div>
+                        <div class="flex flex-col gap-2.5">
+                            @if (Model.BathroomsCount > 0)
+                            {
+                                <div class="flex items-center gap-1.5">
+                                    <svg class="w-4 h-4 text-[#000000]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                                    <span class="text-[#000000] text-base font-normal">Кількість ванних: @Model.BathroomsCount</span>
+                                </div>
+                            }
+                            <!-- Add filtered amenities -->
+                        </div>
+                    </div>
+
+                    <!-- Bedroom -->
+                    <div class="flex flex-col gap-2.5">
+                        <div class="flex items-end gap-1.5">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <!-- SVG path for bedroom icon -->
+                            </svg>
+                            <h3 class="text-lg font-bold text-[#000000]">Спальня</h3>
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            @if (Model.Bedrooms != null && Model.Bedrooms.Any())
+                            {
+                                foreach (var bedroom in Model.Bedrooms)
+                                {
+                                    <div class="flex items-center gap-1.5">
+                                        <svg class="w-4 h-4 text-[#000000]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                                        <span class="text-[#000000] text-base font-normal">@(bedroom.RoomType ?? "Спальня"): @(bedroom.BedsCount) ліжок</span>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Kitchen (if in amenities) -->
+                    <!-- ... similar for other sections ... -->
+                </div>
+
+                <!-- Right Column -->
+                <div class="flex flex-col gap-8">
+                    <!-- Cleaning Service -->
+                    <!-- ... adapt from amenities ... -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Important Information Section -->
+    <div id="attention" class="max-w-7xl mx-auto px-4 lg:px-6 mt-6 lg:mt-8 mb-5">
+        <div class="flex flex-col gap-6 p-4 lg:p-6 rounded-lg border border-[#4AE9F0] bg-[#FFFFFF]">
+            <!-- Section Header -->
+            <div class="flex flex-col gap-2.5">
+                <h2 class="text-xl lg:text-2xl font-bold text-[#000000]">Зверніть увагу</h2>
+                <p class="text-[#000000] text-base font-normal">@(Model.Title ?? "Помешкання") приймає особливі побажання! Ви можете додати їх при бронюванні.</p>
+            </div>
+
+            <!-- Check-in -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-start">
+                <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-2">
+                        <svg width="25" height="24" viewBox="0 0 25 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <line x1="24.5" y1="0.5" x2="24.5" y2="23.5" stroke="black" stroke-linecap="round" />
+                            <path d="M19.2107 12.3536C19.406 12.1583 19.406 11.8417 19.2107 11.6464L16.0287 8.46447C15.8335 8.2692 15.5169 8.2692 15.3216 8.46447C15.1263 8.65973 15.1263 8.97631 15.3216 9.17157L18.15 12L15.3216 14.8284C15.1263 15.0237 15.1263 15.3403 15.3216 15.5355C15.5169 15.7308 15.8335 15.7308 16.0287 15.5355L19.2107 12.3536ZM0 12V12.5H18.8571V12V11.5H0V12Z" fill="black" />
+                        </svg>
+
+                    </div>
+                    <h3 class="text-lg font-bold text-[#000000]">Реєстрація заїзду</h3>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <span class="text-[#000000] text-base font-normal">З @(Model.CheckInFrom ?? "14:00") до @(Model.CheckInTo ?? "00:00")</span>
+                    <span class="text-[#000000] text-base font-normal">Будь ласка заздалегідь повідомте адміністрації помешкання свій час заїзду</span>
+                </div>
+            </div>
+
+            <!-- Check-out -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-center">
+                <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-2">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <line x1="0.5" y1="0.5" x2="0.499999" y2="23.5" stroke="black" stroke-linecap="round" />
+                            <path d="M6.04645 11.6464C5.85119 11.8417 5.85119 12.1583 6.04645 12.3536L9.22843 15.5355C9.42369 15.7308 9.74027 15.7308 9.93554 15.5355C10.1308 15.3403 10.1308 15.0237 9.93554 14.8284L7.10711 12L9.93554 9.17157C10.1308 8.97631 10.1308 8.65973 9.93554 8.46447C9.74027 8.2692 9.42369 8.2692 9.22843 8.46447L6.04645 11.6464ZM24 12V11.5H6.4V12V12.5H24V12Z" fill="black" />
+                        </svg>
+
+                    </div>
+                    <h3 class="text-lg font-bold text-[#000000]">Реєстрація виїзду</h3>
+                </div>
+                <span class="text-[#000000] text-base font-normal">До @(Model.CheckOutTo ?? "11:00")</span>
+            </div>
+
+            <!-- Cancellation Policy -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-start">
+                <div class="flex items-center gap-4">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 21C16.9706 21 21 16.9706 21 12C21 7.02944 16.9706 3 12 3C7.02944 3 3 7.02944 3 12C3 16.9706 7.02944 21 12 21Z" stroke="black" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M12 16H12.01V16.01H12V16Z" stroke="black" stroke-width="1.5" stroke-linejoin="round" />
+                        <path d="M12 12V8" stroke="black" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+
+                    <h3 class="text-lg font-bold text-[#000000]">Скасування/ передплата</h3>
+                </div>
+                <p class="text-[#000000] text-base font-normal">
+                    Правила передоплати й скасування бронювання можуть змінюватися залежно від типу розміщення. Перевірте, які саме
+                    <span class="text-[#00717F] underline">умови</span> можуть застосовуватися до кожного варіанта, перед тим як ви зробите вибір.
+                </p>
+            </div>
+
+            <!-- Children and Beds -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-start">
+                <div class="flex items-center gap-4">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M19.25 24V20.333C19.25 19.188 20.034 18.259 21 18.259V12.037C21 12.037 19.688 11 17.5 11C15.312 11 14 12.037 14 12.037V18.259C14.967 18.259 15.75 19.188 15.75 20.334V24M9 24V17.5C9 16.9695 9.21071 16.4608 9.58579 16.0857C9.96086 15.7107 10.4696 15.5 11 15.5V7.49995C11 7.49995 9.5 6.49995 7 6.49995C4.5 6.49995 3 7.49995 3 7.49995V15.5C3.53043 15.5 4.03914 15.7107 4.41421 16.0857C4.78929 16.4608 5 16.9695 5 17.5V24M17.373 8.99995C17.373 8.99995 16 8.12495 16 7.03095C16 6.18595 16.672 5.49995 17.502 5.49995C18.332 5.49995 19 6.18595 19 7.03095C19 8.12495 17.63 8.99995 17.63 8.99995H17.373ZM6.85 4.49995C6.85 4.49995 5.25 3.49995 5.25 2.24995C5.25 1.78635 5.43416 1.34174 5.76198 1.01393C6.08979 0.686117 6.5344 0.501953 6.998 0.501953C7.4616 0.501953 7.90621 0.686117 8.23402 1.01393C8.56184 1.34174 8.746 1.78635 8.746 2.24995C8.746 3.49995 7.15 4.49995 7.15 4.49995H6.85Z" stroke="black" />
+                    </svg>
+                    <h3 class="text-lg font-bold text-[#000000]">Діти та ліжка</h3>
+                </div>
+                <div class="flex flex-col gap-4">
+                    <h4 class="text-lg font-bold text-[#000000]">Правила розміщення дітей</h4>
+                    <div class="flex flex-col gap-3">
+                        <span class="text-[#000000] text-base font-normal">Дозволене проживання дітей: @(Model.AllowsChildren ? "Так" : "Ні")</span>
+                        <span class="text-[#000000] text-base font-normal">Дитячі ліжечка: @(Model.ProvidesCribs ? "Так" : "Ні")</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pets -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-center">
+                <div class="flex items-center gap-4">
+                    <h3 class="text-lg font-bold text-[#000000]">Домашні тварини</h3>
+                </div>
+                <span class="text-[#000000] text-base font-normal">@(Model.AllowsPets ? "Дозволено" : "Розміщення з хатніми тваринами заборонено.")</span>
+            </div>
+
+            <!-- Payment Options -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-center">
+                <div class="flex items-center gap-4">
+                    <h3 class="text-lg font-bold text-[#000000]">Можливі варіанти оплати</h3>
+                </div>
+                <div class="flex items-center gap-4">
+                    <svg width="53" height="35" viewBox="0 0 53 35" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+                        <rect width="53" height="35" rx="8" fill="url(#pattern0_698_1008)" />
+                        <defs>
+                            <pattern id="pattern0_698_1008" patternContentUnits="objectBoundingBox" width="1" height="1">
+                                <use xlink:href="#image0_698_1008" transform="matrix(0.00595238 0 0 0.00892857 -0.0178571 -0.142857)" />
+                            </pattern>
+                            <image id="image0_698_1008" width="360" height="144" preserveAspectRatio="none" xlink:href="data:image/png;base64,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" />
+                        </defs>
+                    </svg>
+
+                    <svg width="52" height="35" viewBox="0 0 52 35" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+                        <rect width="52" height="35" rx="8" fill="url(#pattern0_701_1009)" />
+                        <defs>
+                            <pattern id="pattern0_701_1009" patternContentUnits="objectBoundingBox" width="1" height="1">
+                                <use xlink:href="#image0_701_1009" transform="matrix(0.00598802 0 0 0.00892857 -1.13772 -0.142857)" />
+                            </pattern>
+                            <image id="image0_701_1009" width="360" height="144" preserveAspectRatio="none" xlink:href="data:image/png;base64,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" />
+                        </defs>
+                    </svg>
+
+                    <div class="flex w-12 h-8 px-2 py-2 justify-center items-center rounded-lg bg-[#4AE9F0]">
+                        <span class="text-[#000000] text-xs font-normal">Готівка</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Final CTA Button -->
+            <div class="flex justify-end">
+                <button class="px-4 py-3 rounded-lg bg-[#09B3C8] text-[#FFFFFF] text-sm font-medium hover:bg-[#078a9b] transition-colors">
+                    Переглянути наявність місць
+                </button>
+            </div>
+        </div>
+    </div>
+    @await Html.PartialAsync("HomeSection/_FooterSection")
+
+</div>

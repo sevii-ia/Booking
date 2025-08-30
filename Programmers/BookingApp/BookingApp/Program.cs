@@ -37,13 +37,7 @@ namespace BookingApp
             );
 
             // MVC + FluentValidation
-            builder.Services.AddControllersWithViews()
-                .AddFluentValidation(fv =>
-                {
-                    fv.RegisterValidatorsFromAssemblyContaining<ResetPasswordDtoValidator>();
-                    fv.RegisterValidatorsFromAssemblyContaining<RegisterUserDtoValidator>();
-                    fv.DisableDataAnnotationsValidation = true;
-                });
+            builder.Services.AddControllersWithViews();
 
             // Add services to the container.
             // Identity
@@ -75,9 +69,21 @@ namespace BookingApp
             builder.Services.AddScoped<IEmailService, EmailService>();
             //builder.Services.AddScoped<IAuthService, AuthService>();
             builder.Services.AddScoped<IUserService, UserService>();
+            builder.Services.AddScoped<IListingService, ListingService>();
             builder.Services.AddScoped<IGoogleAuthService, GoogleAuthService>();
+            builder.Services.AddScoped<IGeocodingService, GeocodingService>();
             builder.Services.AddMemoryCache();
             builder.Services.AddHttpClient();
+
+            builder.Services.AddScoped<IRepository<Listing>, Repository<Listing>>();
+            builder.Services.AddScoped<IRepository<StayTypes>, Repository<StayTypes>>();
+            builder.Services.AddScoped<IRepository<PropertyTypes>, Repository<PropertyTypes>>();
+            builder.Services.AddScoped<IRepository<Country>, Repository<Country>>();
+            builder.Services.AddScoped<IRepository<Region>, Repository<Region>>();
+            builder.Services.AddScoped<IRepository<City>, Repository<City>>();
+            builder.Services.AddScoped<IRepository<Address>, Repository<Address>>();
+            builder.Services.AddScoped<IRepository<ListingBedrooms>, Repository<ListingBedrooms>>();
+            builder.Services.AddScoped<IRepository<ListingAmenities>, Repository<ListingAmenities>>();
 
 
             // Settings
@@ -126,7 +132,7 @@ namespace BookingApp
                 var services = scope.ServiceProvider;
 
                 var roleManager = services.GetRequiredService<RoleManager<IdentityRole<int>>>();
-                string[] roleNames = { "User", "Host" };
+                string[] roleNames = { "User", "Host", "Admin" };
                 foreach (var roleName in roleNames)
                 {
                     if (!await roleManager.RoleExistsAsync(roleName))

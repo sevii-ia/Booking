@@ -2,6 +2,7 @@
 using BookingApp.Models.Dtos;
 using BookingApp.Models.Entities;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace BookingApp.Services
 {
@@ -9,12 +10,50 @@ namespace BookingApp.Services
     {
         private readonly IRepository<Listing> _listingRepository;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IRepository<StayTypes> _stayTypesRepository;
+        private readonly IRepository<PropertyTypes> _propertyTypesRepo;
 
-        public ListingService(IRepository<Listing> listingRepository,
-                              UserManager<ApplicationUser> userManager)
+        private readonly IRepository<Country> _countryRepo;
+        private readonly IRepository<Region> _regionRepo;
+        private readonly IRepository<City> _cityRepo;
+        private readonly IRepository<Address> _addressRepo;
+        private readonly IRepository<Amenities> _amentitiesRepo;
+
+        private readonly IRepository<ListingBedrooms> _bedroomsRepository;
+        private readonly IRepository<ListingAmenities> _amenitiesRepository;
+        private readonly IRepository<ListingCategories> _listingCategories;
+
+        public ListingService(
+        IRepository<Listing> listingRepository,
+        UserManager<ApplicationUser> userManager,
+        IRepository<StayTypes> stayTypesRepository,
+        IRepository<Country> countryRepo,
+        IRepository<Region> regionRepo,
+        IRepository<City> cityRepo,
+        IRepository<Address> addressRepo,
+        IRepository<PropertyTypes> propertyTypesRepo,
+        IRepository<ListingBedrooms> bedroomsRepository,
+        IRepository<ListingAmenities> amenitiesRepository,
+        IRepository<ListingCategories> listingCategories,
+        IRepository<Amenities> amentitiesRepo)
         {
             _listingRepository = listingRepository;
             _userManager = userManager;
+            _stayTypesRepository = stayTypesRepository;
+            _countryRepo = countryRepo;
+            _regionRepo = regionRepo;
+            _cityRepo = cityRepo;
+            _addressRepo = addressRepo;
+            _propertyTypesRepo = propertyTypesRepo;
+            _bedroomsRepository = bedroomsRepository;
+            _amenitiesRepository = amenitiesRepository;
+            _listingCategories = listingCategories;
+            _amentitiesRepo = amentitiesRepo;
+
+        }
+        public async Task<List<Amenities>> GetAmenitiesAsync()
+        {
+            return await _amentitiesRepo.GetAllAsync();
         }
         public async Task<int> CreateListingAsync(ListingCreationDto dto, string userId)
         {
@@ -52,9 +91,231 @@ namespace BookingApp.Services
             };
 
             await _listingRepository.AddAsync(listing);
-            await _listingRepository.SaveAsync();
+            await _listingRepository.SaveAsync(); 
+
+            foreach (var roomDto in dto.Bedrooms)
+            {
+                var bedroom = new ListingBedrooms
+                {
+                    ListingId = listing.Id,
+                    RoomType = roomDto.RoomType,
+                    BedsCount = roomDto.BedsCount
+                };
+                await _bedroomsRepository.AddAsync(bedroom);
+            }
+            await _bedroomsRepository.SaveAsync();
+
+
 
             return listing.Id;
         }
+
+        public async Task<List<ListingCategories>> GetListingCategoriesAsync()
+        {
+            return await _listingCategories.GetAllAsync();
+        }
+        public async Task<List<PropertyTypes>> GetPropertyTypesAsync()
+        {
+            return await _propertyTypesRepo.GetAsync();
+        }
+        public async Task<Country> GetOrCreateCountryAsync(string countryName)
+        {
+            var country = (await _countryRepo.FindAsync(c => c.Name == countryName)).FirstOrDefault();
+            if (country == null)
+            {
+                country = new Country { Name = countryName };
+                await _countryRepo.AddAsync(country);
+                await _countryRepo.SaveAsync();
+            }
+            return country;
+        }
+        private string NormalizeRegionName(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+                return string.Empty;
+
+            name = name.Trim().ToLower();
+
+            name = name.Replace("область", "")
+                       .Replace("обл.", "")
+                       .Replace("обл", "");
+
+            return name.Trim();
+        }
+
+        public async Task<Region> GetOrCreateRegionAsync(string regionName, int countryId)
+        {
+            var normalized = NormalizeRegionName(regionName);
+
+            var region = (await _regionRepo.FindAsync(r =>
+                r.CountryId == countryId &&
+                r.Name.ToLower()
+                      .Replace("область", "")
+                      .Replace("обл.", "")
+                      .Replace("обл", "")
+                      .Trim() == normalized
+            )).FirstOrDefault();
+
+            if (region == null)
+            {
+                region = new Region { Name = regionName, CountryId = countryId };
+                await _regionRepo.AddAsync(region);
+                await _regionRepo.SaveAsync();
+            }
+
+            return region;
+        }
+
+
+        public async Task<City> GetOrCreateCityAsync(string cityName, int regionId, double lat, double lon)
+        {
+            var city = (await _cityRepo.FindAsync(c => c.Name == cityName && c.RegionId == regionId)).FirstOrDefault();
+            if (city == null)
+            {
+                city = new City { Name = cityName, RegionId = regionId, Latitude = lat, Longitude = lon };
+                await _cityRepo.AddAsync(city);
+                await _cityRepo.SaveAsync();
+            }
+            return city;
+        }
+
+        public async Task<Address> GetOrCreateAddressAsync(string street, string zip, string apartment, int cityId, double lat, double lon)
+        {
+            var address = (await _addressRepo.FindAsync(a => a.Street == street && a.ZipCode == zip && a.CityId == cityId)).FirstOrDefault();
+            if (address == null)
+            {
+                address = new Address
+                {
+                    Street = street,
+                    ZipCode = zip,
+                    ApartmentInfo = apartment,
+                    CityId = cityId,
+                    Latitude = (float)lat,
+                    Longitude = (float)lon,
+                    Name = street
+
+                };
+                await _addressRepo.AddAsync(address);
+                await _addressRepo.SaveAsync();
+            }
+            return address;
+        }
+
+        public async Task<List<StayTypes>> GetStayTypesAsync()
+        {
+            return await _stayTypesRepository.GetAsync();
+        }
+        //public async Task<int> CreateListingAsync(ListingCreationDto dto, string userId)
+        //{
+        //    var user = await _userManager.FindByIdAsync(userId);
+        //    if (user == null)
+        //        throw new ArgumentException("User not found");
+
+        //    var listing = new Listing
+        //    {
+        //        Title = dto.Title,
+        //        Description = dto.Description,
+        //        AddressId = dto.AddressId,
+        //        Latitude = dto.Latitude,
+        //        Longitude = dto.Longitude,
+        //        Size = dto.Size,
+        //        GuestsCount = dto.GuestsCount,
+        //        PricePerDay = dto.PricePerDay,
+        //        RealtorId = user.Id,
+        //        StayTypeId = dto.StayTypeId,
+        //        PropertyTypeId = dto.PropertyTypeId,
+        //        CategoryId = dto.CategoryId,
+        //        AllowsChildren = dto.AllowsChildren,
+        //        ProvidesCribs = dto.ProvidesCribs,
+        //        AllowsPets = dto.AllowsPets,
+        //        BathroomsCount = dto.BathroomsCount,
+        //        CheckInFrom = dto.CheckInFrom,
+        //        CheckInTo = dto.CheckInTo,
+        //        CheckOutFrom = dto.CheckOutFrom,
+        //        CheckOutTo = dto.CheckOutTo,
+        //        AcceptLongBookings = dto.AcceptLongBookings,
+        //        AvailableFrom = dto.AvailableFrom,
+        //        IsActive = true,
+        //        CreatedAt = DateTime.UtcNow,
+        //        Photos = dto.PhotoPaths.Select(p => new ListingPhoto { Url = p }).ToList()
+        //    };
+
+        //    await _listingRepository.AddAsync(listing);
+        //    await _listingRepository.SaveAsync();
+
+        //    return listing.Id;
+        //}
+
+        public async Task<ListingDetailsDto> GetListingDetailsAsync(int listingId)
+        {
+            // Додаємо логування для діагностики
+            Console.WriteLine($"_bedroomsRepository is null: {_bedroomsRepository == null}");
+            Console.WriteLine($"_amenitiesRepository is null: {_amenitiesRepository == null}");
+
+            // Завантажуємо основні дані Listing
+            var listings = await _listingRepository.GetAsync(
+                filter: l => l.Id == listingId,
+                includeProperties: "Photos,Reviews.Client,Address.City.Region.Country,Realtor,PropertyType,StayType,Category");
+
+            var listing = listings.FirstOrDefault();
+            if (listing == null)
+                throw new ArgumentException("Listing not found");
+
+            // Завантажуємо спальні
+            var bedrooms = await _bedroomsRepository.GetAsync(
+                filter: b => b.ListingId == listingId);
+
+            // Завантажуємо зручності
+            var amenities = await _amenitiesRepository.GetAsync(
+                filter: la => la.ListingId == listingId,
+                includeProperties: "Amenities");
+
+            var listingDto = new ListingDetailsDto
+            {
+                Id = listing.Id,
+                Title = listing.Title ?? string.Empty,
+                Description = listing.Description ?? string.Empty,
+                PricePerDay = listing.PricePerDay,
+                GuestsCount = listing.GuestsCount,
+                AllowsChildren = listing.AllowsChildren,
+                ProvidesCribs = listing.ProvidesCribs,
+                AllowsPets = listing.AllowsPets,
+                BathroomsCount = listing.BathroomsCount ?? 0,
+                Size = listing.Size,
+                CheckInFrom = listing.CheckInFrom,
+                CheckInTo = listing.CheckInTo,
+                CheckOutFrom = listing.CheckOutFrom,
+                CheckOutTo = listing.CheckOutTo,
+                AcceptLongBookings = listing.AcceptLongBookings,
+                AvailableFrom = listing.AvailableFrom,
+                CityName = listing.Address?.City?.Name ?? string.Empty,
+                CountryName = listing.Address?.City?.Region?.Country?.Name ?? string.Empty,
+                RegionName = listing.Address?.City?.Region?.Name ?? string.Empty,
+                AddressStreet = listing.Address?.Street ?? string.Empty,
+                RealtorName = $"{listing.Realtor?.FirstName} {listing.Realtor?.LastName}".Trim() ?? string.Empty,
+                PhotoUrls = listing.Photos?.Select(p => p.Url).ToList() ?? new List<string>(),
+                AverageRating = listing.Reviews.Any() ? listing.Reviews.Average(r => r.Rating) : null,
+                Reviews = listing.Reviews.Select(r => new ReviewDto
+                {
+                    Id = r.Id,
+                    Rating = r.Rating,
+                    Comment = r.Comment ?? string.Empty,
+                    ClientName = $"{r.Client?.FirstName} {r.Client?.LastName}".Trim() ?? string.Empty,
+                    CreatedAt = r.CreatedAt
+                }).ToList(),
+                PropertyType = listing.PropertyType?.Name ?? string.Empty,
+                StayType = listing.StayType?.Name ?? string.Empty,
+                Category = listing.Category?.Name ?? string.Empty,
+                Amenities = amenities.Select(la => la.Amenities?.Name).Where(name => !string.IsNullOrEmpty(name)).ToList() ?? new List<string>(),
+                Bedrooms = bedrooms.Select(b => new BedroomDto
+                {
+                    RoomType = b.RoomType ?? string.Empty,
+                    BedsCount = b.BedsCount
+                }).ToList() ?? new List<BedroomDto>()
+            };
+
+            return listingDto;
+        }
+
     }
 }
