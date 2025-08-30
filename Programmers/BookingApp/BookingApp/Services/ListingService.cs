@@ -17,6 +17,7 @@ namespace BookingApp.Services
         private readonly IRepository<Region> _regionRepo;
         private readonly IRepository<City> _cityRepo;
         private readonly IRepository<Address> _addressRepo;
+        private readonly IRepository<Amenities> _amentitiesRepo;
 
         private readonly IRepository<ListingBedrooms> _bedroomsRepository;
         private readonly IRepository<ListingAmenities> _amenitiesRepository;
@@ -33,7 +34,8 @@ namespace BookingApp.Services
         IRepository<PropertyTypes> propertyTypesRepo,
         IRepository<ListingBedrooms> bedroomsRepository,
         IRepository<ListingAmenities> amenitiesRepository,
-        IRepository<ListingCategories> listingCategories)
+        IRepository<ListingCategories> listingCategories,
+        IRepository<Amenities> amentitiesRepo)
         {
             _listingRepository = listingRepository;
             _userManager = userManager;
@@ -46,6 +48,12 @@ namespace BookingApp.Services
             _bedroomsRepository = bedroomsRepository;
             _amenitiesRepository = amenitiesRepository;
             _listingCategories = listingCategories;
+            _amentitiesRepo = amentitiesRepo;
+
+        }
+        public async Task<List<Amenities>> GetAmenitiesAsync()
+        {
+            return await _amentitiesRepo.GetAllAsync();
         }
         public async Task<int> CreateListingAsync(ListingCreationDto dto, string userId)
         {
@@ -97,6 +105,8 @@ namespace BookingApp.Services
             }
             await _bedroomsRepository.SaveAsync();
 
+
+
             return listing.Id;
         }
 
@@ -137,8 +147,14 @@ namespace BookingApp.Services
         {
             var normalized = NormalizeRegionName(regionName);
 
-            var region = (await _regionRepo.FindAsync(r => NormalizeRegionName(r.Name) == normalized && r.CountryId == countryId))
-                         .FirstOrDefault();
+            var region = (await _regionRepo.FindAsync(r =>
+                r.CountryId == countryId &&
+                r.Name.ToLower()
+                      .Replace("область", "")
+                      .Replace("обл.", "")
+                      .Replace("обл", "")
+                      .Trim() == normalized
+            )).FirstOrDefault();
 
             if (region == null)
             {
@@ -149,6 +165,7 @@ namespace BookingApp.Services
 
             return region;
         }
+
 
         public async Task<City> GetOrCreateCityAsync(string cityName, int regionId, double lat, double lon)
         {

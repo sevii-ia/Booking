@@ -534,3 +534,49 @@
     min-width: 24px;
     text-align: center;
 }
+/*Step9*/
+.step9-container {
+    width: 1110px;
+    height: 535px;
+    top: 48px;
+    left: 405px;
+    border-radius: 20px;
+    padding-top: 60px;
+    padding-right: 90px;
+    padding-bottom: 60px;
+    padding-left: 90px;
+    gap: 10px;
+    opacity: 1;
+    background-color: #F0F0F0;
+}
+.amenities-list label.amenity-checkbox {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    cursor: pointer;
+    background-color: transparent;
+    transition: background-color 0.2s, border-color 0.2s;
+    min-width: 150px;
+    font-family: Inter;
+    font-weight: 400;
+    font-style: normal;
+    font-size: 16px;
+    line-height: 22px;
+    letter-spacing: 0;
+}
+
+.amenities-list label.amenity-checkbox:hover {
+    background-color: #e0f7fb;
+}
+
+.amenities-list input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #09B3C8; 
+    cursor: pointer;
+}
+
+
