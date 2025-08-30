@@ -1,0 +1,37 @@
+﻿@model List<BookingApp.Models.Dtos.UserAdminViewDto>
+
+@{
+    ViewData["Title"] = "Адмін-панель";
+}
+
+<h2>Користувачі</h2>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Email</th>
+            <th>Ім'я</th>
+            <th>Ролі</th>
+            <th>Статус</th>
+            <th>Дії</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var user in Model)
+        {
+            <tr>
+                <td>@user.Email</td>
+                <td>@user.FirstName @user.LastName</td>
+                <td>@string.Join(", ", user.Roles)</td>
+                <td>@(user.IsBlocked ? "Заблокований" : "Активний")</td>
+                <td>
+                    <form asp-action="ToggleBlock" method="post">
+                        <input type="hidden" name="id" value="@user.Id" />
+                        <button class="btn btn-sm @(user.IsBlocked ? "btn-success" : "btn-danger")">
+                            @(user.IsBlocked ? "Розблокувати" : "Заблокувати")
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

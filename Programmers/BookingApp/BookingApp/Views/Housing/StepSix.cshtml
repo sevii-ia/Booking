@@ -1,0 +1,42 @@
+﻿@using BookingApp.Models.Dtos
+@model StepSixViewModel
+@{
+    Layout = "HouseRegisterLayout";
+    ViewBag.Title = "Property type";
+}
+
+<div class="stepsix-container">
+    <p class="page6-step" style="margin-bottom:48px;">6/14</p>
+    <p class="page6-title">Додайте своє помешкання на Livo і  можна приймати гостей!</p>
+    <p class="page6-desc">
+        Для того щоб почати, виберіть тип помешкання, який Ви хочете зареєструвати на Livo
+    </p>
+
+    <div class="row">
+    @for (int i = 0; i < Model.PropertyTypes.Count; i++)
+    {
+        var type = Model.PropertyTypes[i];
+        var imgPath = Url.Content($"~/images/ui/images/property{i + 1}.svg");
+
+        <div class="col-md-3 mb-4">
+            <div class="card text-center" >
+                <img src="@imgPath" class="card-img-top mx-auto mt-3" style="width: 50px; height: 50px;" alt="@type.Name" />
+                    <div class="card-body">
+                    <h5 class="card-title">@type.Name</h5>
+                    <p class="card-text">@type.Description</p>
+
+                    <form asp-action="StepSix" method="post">
+                            <input type="hidden" name="PropertyTypeId" value="@type.Id"  />
+                            <button type="submit" class="choose-btn" style="margin-top:50px!important;">
+                            Зареєструйте своє помешкання
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+    </div>
+    <div class="w-100 d-flex justify-content-center align-content-center" style="margin-top:48px;">
+        <a class="back-link" href="@Url.Action("StepFive", "Housing")">Повернутися назад</a>
+    </div>
+</div>
