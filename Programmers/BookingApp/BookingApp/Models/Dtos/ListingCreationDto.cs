@@ -59,27 +59,19 @@ namespace BookingApp.Models.Dtos
         public List<ListingBedroomsDto> Bedrooms { get; set; } = new List<ListingBedroomsDto>();
     }
 
+    public class StepTenViewModel
+    {
+        [Required(ErrorMessage = "Назва обов'язкова для заповнення")]
+        [StringLength(100, ErrorMessage = "Назва не може перевищувати 100 символів")]
+        public string Title { get; set; } = string.Empty;
 
+        [Required(ErrorMessage = "Опис обов'язковий для заповнення")]
+        [StringLength(1500, ErrorMessage = "Опис не може перевищувати 1500 символів")]
+        public string Description { get; set; } = string.Empty;
 
-    //public class StepEightViewModel
-    //{
-    //    public bool AllowsChildren { get; set; }
-    //    public bool ProvidesCribs { get; set; }
-    //    public bool AllowsPets { get; set; }
-
-    //    public List<ListingBedroomsDto> Bedrooms { get; set; } = new();
-
-    //    public string NewRoomType { get; set; } = "Спальня";
-    //    [Range(1, 20, ErrorMessage = "Кількість спальних місць має бути від 1 до 20")]
-    //    public int NewBedsCount { get; set; } = 1;
-
-    //    [Range(1, 50, ErrorMessage = "Має бути хоча б 1 гість")]
-    //    public int GuestsCount { get; set; } = 1;
-
-    //    [Range(0, 20, ErrorMessage = "Кількість ванних кімнат має бути від 0 до 20")]
-    //    public int BathroomsCount { get; set; } = 0;
-    //}
-
+        [Range(1, 10000, ErrorMessage = "Розмір повинен бути більший за 0")]
+        public float Size { get; set; }
+    }
     public class StepNineViewModel
     {
         public List<int> SelectedAmenitiesIds { get; set; } = new();

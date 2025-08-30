@@ -1,0 +1,52 @@
+﻿@using BookingApp.Models.Dtos
+@model StepTenViewModel
+@{
+    Layout = "HouseRegisterLayout";
+}
+<div class="step10-container text-center">
+    <p class="page6-step">10/14</p>
+    <p class="page6-title">Інформація про помешкання</p>
+    <p class="page6-desc">Введіть будь ласка необхідну інформацію</p>
+
+    <form asp-action="StepTen" method="post" class="step10-form">
+        <div class="form10-group">
+            <label asp-for="Title" class="form10-label">Назва вашого помешкання</label>
+            <input asp-for="Title" class="form10-input" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+
+        <div class="form10-group">
+            <label asp-for="Description" class="form10-label">Опишіть своє помешкання</label>
+            <textarea asp-for="Description" class="form10-input form10-textarea"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="form10-group">
+            <label asp-for="Size" class="form10-label">Розміри вашого помешкання (м&sup2;)</label>
+            <input asp-for="Size" class="form10-input" type="number" step="0.1" min="0" />
+            <span asp-validation-for="Size" class="text-danger"></span>
+        </div>
+
+        <button type="submit" name="continueStep" value="true" class="submit-button-basic">
+            Продовжити
+        </button>
+    </form>
+
+    <div class="back-container">
+        <a class="back-link" href="@Url.Action("StepNine", "Housing")">Повернутися назад</a>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const sizeInput = document.querySelector("input[name='Size']");
+            sizeInput.addEventListener("input", function () {
+                if (this.value < 0) {
+                    this.value = 0;
+                }
+            });
+        });
+    </script>
+}

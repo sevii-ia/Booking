@@ -580,3 +580,58 @@
 }
 
 
+/*Step10*/
+.step10-container {
+    width: 743px;
+    min-height: 653px;
+    border-radius: 20px;
+    padding: 60px 90px;
+    background-color: #F0F0F0;
+    margin: 0 auto;
+    text-align: left;
+}
+
+
+.step10-form {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+
+.form10-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form10-label {
+    font-size: 16px;
+    color: #000000;
+    font-family: Inter;
+    font-weight: 400;
+    font-style: normal;
+    line-height: 100%;
+    letter-spacing: 0;
+}
+
+.form10-input {
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-family: Inter, sans-serif;
+    background-color: transparent;
+    transition: border-color 0.2s;
+}
+
+.form10-input:focus {
+    outline: none;
+    border: 1px solid #46818F !important;
+    box-shadow: none;
+}
+
+.form10-textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+

@@ -25,7 +25,7 @@ public class HousingController : Controller
         _userManager = userManager;
         _listingService = listingService;
     }
-
+ 
     [HttpPost]
     public async Task<IActionResult> FinalizeListing()
     {
@@ -45,6 +45,54 @@ public class HousingController : Controller
 
         return RedirectToAction("Details", "Listings", new { id = listingId });
     }
+
+    [HttpGet]
+    public IActionResult StepTen()
+    {
+        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        var listing = !string.IsNullOrEmpty(sessionData)
+            ? JsonConvert.DeserializeObject<ListingCreationDto>(sessionData)
+            : new ListingCreationDto();
+
+        var model = new StepTenViewModel
+        {
+            Title = listing.Title,
+            Description = listing.Description,
+            Size = listing.Size
+        };
+
+        return View(model);
+    }
+
+    [HttpPost]
+    public IActionResult StepTen(StepTenViewModel model, string continueStep)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        var listing = !string.IsNullOrEmpty(sessionData)
+            ? JsonConvert.DeserializeObject<ListingCreationDto>(sessionData)
+            : new ListingCreationDto();
+
+        listing.Title = model.Title;
+        listing.Description = model.Description;
+        listing.Size = model.Size;
+
+        HttpContext.Session.SetString(ListingSessionKey, JsonConvert.SerializeObject(listing));
+
+        DebugSession();
+
+        if (!string.IsNullOrEmpty(continueStep))
+        {
+            return RedirectToAction("StepEleven");
+        }
+
+        return View(model);
+    }
+
 
     [HttpGet]
     public async Task<IActionResult> StepNine()
@@ -125,20 +173,24 @@ public class HousingController : Controller
 
         if (!string.IsNullOrEmpty(continueStep))
         {
+            bool hasErrors = false;
+
             if (listing.GuestsCount < 1)
             {
                 ModelState.AddModelError("Listing.GuestsCount", "Має бути хоча б 1 гість");
+                hasErrors = true;
             }
 
             if (listing.Bedrooms == null || listing.Bedrooms.Count == 0)
             {
                 ModelState.AddModelError("Listing.Bedrooms", "Додайте хоча б одну кімнату");
+                hasErrors = true;
             }
 
-            //if (!ModelState.IsValid)
-            //{
-            //    return View(new StepBedroomsViewModel { Listing = listing });
-            //}
+            if (hasErrors)
+            {
+                return View(new StepBedroomsViewModel { Listing = listing });
+            }
 
             HttpContext.Session.SetString(ListingSessionKey, JsonConvert.SerializeObject(listing));
             DebugSession();
