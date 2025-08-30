@@ -1,0 +1,53 @@
+﻿@using BookingApp.Models.Dtos
+@using BookingApp.Models.Entities
+
+@model StepFourViewModel
+@{
+    Layout = "HouseRegisterLayout";
+    ViewData["Title"] = "Тип бронювання";
+    var stayTypes = ViewBag.StayTypes as List<StayTypes>;
+}
+
+<div class="container">
+
+
+    <div class="stepfour-container">
+        <p class="page-step">4/14</p>
+        <p class="step5-title">Що можуть забронювати гості?</p>
+    <p class="step5-text">Виберіть будь ласка один варіант</p>
+
+        <div class="d-flex flex-row align-baseline w-100 justify-content-center align-items-center" >
+        @* Перша картка *@
+        <div class="stay-card p-3 text-center align-items-center" style="flex:1;">
+            <img src="~/images/ui/images/house-image1.svg" alt="@Model.StayTypes[0].Name" style="width:50px; height:50px;" />
+            <h5 class="stay-type-name">@Model.StayTypes[0].Name</h5>
+            <p class="stay-type-desc">
+                Гість може користуватися всім помешканням і не має ділити його з іншими гостями або господарем.
+            </p>
+            <form asp-action="StepFour" method="post">
+                <input type="hidden" name="stayTypeId" value="@Model.StayTypes[0].Id" />
+                <button type="submit" class="choose-btn">Зареєструйте своє помешкання</button>
+            </form>
+        </div>
+
+        @* Друга картка *@
+        <div class="stay-card p-3 text-center align-content-center align-items-center" style="flex:1;">
+            <img src="~/images/ui/images/house-image2.svg" alt="@Model.StayTypes[1].Name" style="width:50px; height:50px;" />
+            <h5 class="stay-type-name">@Model.StayTypes[1].Name</h5>
+            <p class="stay-type-desc">
+                Гість орендує кімнату в помешканні. Зони спільного користування він ділитиме з господарем або іншими гостями.
+            </p>
+            <form asp-action="StepFour" method="post">
+                <input type="hidden" name="stayTypeId" value="@Model.StayTypes[1].Id" />
+                <button type="submit" class="choose-btn">Зареєструйте своє помешкання</button>
+            </form>
+        </div>
+    </div>
+
+
+        <div class="w-100 d-flex justify-content-center align-content-center" style="margin-top:48px;">
+            <a class="back-link" href="@Url.Action("StepTwo", "Housing")">Повернутися назад</a>
+        </div>
+    </div>
+
+</div>

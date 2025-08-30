@@ -3,6 +3,7 @@ using BookingApp.Models.Dtos;
 using BookingApp.Models.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 
 public class HousingController : Controller
@@ -10,17 +11,255 @@ public class HousingController : Controller
     private readonly IUserService _userService;
     private readonly IEmailService _emailService;
     private readonly UserManager<ApplicationUser> _userManager;
-
+    private readonly IListingService _listingService;
     private const string ListingSessionKey = "ListingStepData";
 
     public HousingController(IUserService userService, 
         IEmailService emailService,
-         UserManager<ApplicationUser> userManager)
+         UserManager<ApplicationUser> userManager,
+         IListingService listingService)
     {
         _userService = userService;
         _emailService = emailService;
         _userManager = userManager;
+        _listingService = listingService;
     }
+
+    [HttpPost]
+    public async Task<IActionResult> FinalizeListing()
+    {
+        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        if (string.IsNullOrEmpty(sessionData))
+            return RedirectToAction("StepThree");
+
+        var dto = JsonConvert.DeserializeObject<ListingCreationDto>(sessionData);
+        if (dto == null)
+            return RedirectToAction("StepThree");
+
+        var userId = _userManager.GetUserId(User);
+
+        var listingId = await _listingService.CreateListingAsync(dto, userId);
+
+        HttpContext.Session.Remove(ListingSessionKey);
+
+        return RedirectToAction("Details", "Listings", new { id = listingId });
+    }
+
+
+    [HttpGet]
+    public async Task<IActionResult> StepEight()
+    {
+        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        var listing = !string.IsNullOrEmpty(sessionData)
+            ? JsonConvert.DeserializeObject<ListingCreationDto>(sessionData)
+            : new ListingCreationDto();
+
+        return View(new StepBedroomsViewModel { Listing = listing });
+    }
+    [HttpPost]
+    public IActionResult StepEight(StepBedroomsViewModel model, string addRoom, string continueStep)
+    {
+        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        var listing = !string.IsNullOrEmpty(sessionData)
+            ? JsonConvert.DeserializeObject<ListingCreationDto>(sessionData)
+            : new ListingCreationDto();
+
+        listing.AllowsChildren = model.Listing?.AllowsChildren ?? false;
+        listing.ProvidesCribs = model.Listing?.ProvidesCribs ?? false;
+        listing.AllowsPets = model.Listing?.AllowsPets ?? false;
+        listing.GuestsCount = model.Listing?.GuestsCount ?? 1;
+        listing.BathroomsCount = model.Listing?.BathroomsCount ?? 0;
+
+        if (!string.IsNullOrEmpty(addRoom))
+        {
+            var sameTypeCount = listing.Bedrooms.Count(b => b.RoomType.StartsWith(model.NewRoomType)) + 1;
+            var roomName = model.NewRoomType;
+            if (model.NewRoomType == "Спальня") roomName += $" {sameTypeCount}";
+
+            listing.Bedrooms.Add(new ListingBedroomsDto
+            {
+                RoomType = roomName,
+                BedsCount = model.NewBedsCount
+            });
+
+            model.NewBedsCount = 1;
+            HttpContext.Session.SetString(ListingSessionKey, JsonConvert.SerializeObject(listing));
+            return RedirectToAction("StepEight");
+        }
+
+        if (!string.IsNullOrEmpty(continueStep))
+        {
+            if (listing.GuestsCount < 1)
+            {
+                ModelState.AddModelError("Listing.GuestsCount", "Має бути хоча б 1 гість");
+            }
+
+            if (listing.Bedrooms == null || listing.Bedrooms.Count == 0)
+            {
+                ModelState.AddModelError("Listing.Bedrooms", "Додайте хоча б одну кімнату");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View(new StepBedroomsViewModel { Listing = listing });
+            }
+
+            HttpContext.Session.SetString(ListingSessionKey, JsonConvert.SerializeObject(listing));
+            DebugSession();
+            return RedirectToAction("StepNine");
+        }
+
+        return View(new StepBedroomsViewModel { Listing = listing });
+    }
+    [HttpGet]
+    public async Task<IActionResult> StepSeven()
+    {
+        var listingCategories = await _listingService.GetListingCategoriesAsync();
+        var vodel = new StepSevenViewModel
+        {
+            ListingCategories = listingCategories
+        };
+        return View(vodel);
+    }
+    [HttpPost]
+    public async Task<IActionResult> StepSeven(StepSevenViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            model.ListingCategories = await _listingService.GetListingCategoriesAsync();
+            return View(model);
+        }
+
+        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        var listing = !string.IsNullOrEmpty(sessionData)
+           ? JsonConvert.DeserializeObject<ListingCreationDto>(sessionData)
+           : new ListingCreationDto();
+
+        listing.CategoryId = model.CategoryId;
+
+        HttpContext.Session.SetString(ListingSessionKey, JsonConvert.SerializeObject(listing));
+
+        DebugSession();
+
+        return RedirectToAction("StepEight");
+    }
+    [HttpGet]
+    public async Task<IActionResult> StepSix()
+    {
+        var propertyTypes = await _listingService.GetPropertyTypesAsync();
+        var model = new StepSixViewModel
+        {
+            PropertyTypes = propertyTypes
+        };
+
+        return View(model);
+    }
+    [HttpPost]
+    public async Task<IActionResult> StepSix(StepSixViewModel model)
+    {
+        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        var listing = !string.IsNullOrEmpty(sessionData)
+           ? JsonConvert.DeserializeObject<ListingCreationDto>(sessionData)
+           : new ListingCreationDto();
+
+        listing.PropertyTypeId = model.PropertyTypeId;
+
+        HttpContext.Session.SetString(ListingSessionKey, JsonConvert.SerializeObject(listing));
+
+        DebugSession();
+        
+        return RedirectToAction("StepSeven");
+    }
+    [HttpGet]
+    public IActionResult StepFive()
+    {
+        return View(new StepFiveDto());
+       
+    }
+    [HttpPost]
+    public async Task<IActionResult> StepFive(StepFiveDto model, [FromServices] IGeocodingService geocodingService)
+    {
+        if (!ModelState.IsValid)
+            return View(model);
+
+        var cityCoords = await geocodingService.GetCityCoordinatesAsync(model.City, model.Country);
+
+        if (cityCoords == null)
+        {
+            ModelState.AddModelError("", "Не вдалося знайти координати для міста.");
+            return View(model);
+        }
+
+        double cityLat = cityCoords.Value.lat;
+        double cityLon = cityCoords.Value.lon;
+
+        var addressCoords = await geocodingService.GetAddressCoordinatesAsync(model.Street, model.City, model.Country, model.ZipCode);
+
+        if (addressCoords == null)
+        {
+            ModelState.AddModelError("", "Не вдалося знайти координати для цієї адреси.");
+            return View(model);
+        }
+
+        double addressLat = addressCoords.Value.lat;
+        double addressLon = addressCoords.Value.lon;
+
+        var country = await _listingService.GetOrCreateCountryAsync(model.Country);
+        var region = await _listingService.GetOrCreateRegionAsync(model.Region, country.Id);
+        var city = await _listingService.GetOrCreateCityAsync(model.City, region.Id, cityLat, cityLon);
+        var address = await _listingService.GetOrCreateAddressAsync(model.Street, model.ZipCode, model.ApartmentInfo, city.Id, addressLat, addressLon);
+
+        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        var listing = !string.IsNullOrEmpty(sessionData)
+            ? JsonConvert.DeserializeObject<ListingCreationDto>(sessionData)
+            : new ListingCreationDto();
+
+        listing.CityId = city.Id;
+        listing.AddressId = address.Id;
+        listing.Latitude = addressLat;
+        listing.Longitude = addressLon;
+
+        HttpContext.Session.SetString(ListingSessionKey, JsonConvert.SerializeObject(listing));
+
+        DebugSession();
+        return RedirectToAction("StepSix");
+    }
+
+
+    [HttpGet]
+    public async Task<IActionResult> StepFour()
+    {
+        var stayTypes = await _listingService.GetStayTypesAsync();
+
+        stayTypes = stayTypes.Take(2).ToList();
+
+        var model = new StepFourViewModel
+        {
+            StayTypes = stayTypes
+        };
+
+        return View(model);
+    }
+   
+
+    [HttpPost]
+    public IActionResult StepFour(int stayTypeId)
+    {
+        //HttpContext.Session.SetString("StayTypeId", stayTypeId.ToString());
+        //DebugSession();
+        //return RedirectToAction("StepFive");
+        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        var listing = !string.IsNullOrEmpty(sessionData)
+            ? JsonConvert.DeserializeObject<ListingCreationDto>(sessionData)
+            : new ListingCreationDto();
+
+        listing.StayTypeId = stayTypeId;
+
+        HttpContext.Session.SetString(ListingSessionKey, JsonConvert.SerializeObject(listing));
+
+        return RedirectToAction("StepFive");
+    }
+
     [HttpGet]
     public IActionResult StepThree()
     {
@@ -29,7 +268,15 @@ public class HousingController : Controller
 
         if (!string.IsNullOrEmpty(sessionData))
         {
-            model = JsonConvert.DeserializeObject<StepThreeDto>(sessionData);
+            var listing = JsonConvert.DeserializeObject<ListingCreationDto>(sessionData);
+            if (listing != null)
+            {
+                model = new StepThreeDto
+                {
+                    AvailableFrom = listing.AvailableFrom,
+                    AcceptLongBookings = listing.AcceptLongBookings
+                };
+            }
         }
 
         return View(model);
@@ -59,19 +306,32 @@ public class HousingController : Controller
         if (model.DateOption == "365")
             model.AvailableFrom = DateTime.Today;
 
-        HttpContext.Session.SetString("AvailableFrom", model.AvailableFrom.Value.ToString("O"));
-        HttpContext.Session.SetString("AcceptLongBookings", model.AcceptLongBookings.ToString());
+        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        var listing = !string.IsNullOrEmpty(sessionData)
+            ? JsonConvert.DeserializeObject<ListingCreationDto>(sessionData)
+            : new ListingCreationDto();
+
+        listing.AvailableFrom = model.AvailableFrom ?? DateTime.Today;
+        listing.AcceptLongBookings = model.AcceptLongBookings;
+
+        HttpContext.Session.SetString(ListingSessionKey, JsonConvert.SerializeObject(listing));
         DebugSession();
+
         return RedirectToAction("StepFour");
     }
 
     public IActionResult DebugSession()
     {
-        var availableFrom = HttpContext.Session.GetString("AvailableFrom");
-        var acceptLongBookings = HttpContext.Session.GetString("AcceptLongBookings");
-        Console.WriteLine($"AvailableFrom: {availableFrom}, AcceptLongBookings: {acceptLongBookings}");
+       
+        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        if (string.IsNullOrEmpty(sessionData))
+            return Content("Session is empty");
 
-        return Content($"AvailableFrom: {availableFrom}, AcceptLongBookings: {acceptLongBookings}");
+        var listing = JsonConvert.DeserializeObject<ListingCreationDto>(sessionData);
+        var prettyJson = JsonConvert.SerializeObject(listing, Formatting.Indented);
+
+        Console.WriteLine(prettyJson);
+        return Content(prettyJson, "application/json");
     }
 
 
@@ -87,7 +347,7 @@ public class HousingController : Controller
             return RedirectToAction("RegisterHost", "Auth");
 
         return View(new VerifyUserCodeDto { Email = email });
-        // return View(new VerifyUserCodeDto { Email = "osadets_ak21@nuwm.edu.ua" });
+        //return View(new VerifyUserCodeDto { Email = "osadets_ak21@nuwm.edu.ua" });
     }
 
     [HttpPost]
@@ -134,7 +394,7 @@ public class HousingController : Controller
     {
         var user = await _userManager.GetUserAsync(User);
         if (user == null)
-            return RedirectToAction("Login", "Auth");
+            return RedirectToAction("RegisterHost", "Auth");
 
         var model = new UpdateUserProfileDto
         {
