@@ -58,6 +58,29 @@ namespace BookingApp.Models.Dtos
         public List<string> PhotoPaths { get; set; } = new();
         public List<ListingBedroomsDto> Bedrooms { get; set; } = new List<ListingBedroomsDto>();
     }
+    public class StepThirteenViewModel
+    {
+        [Required(ErrorMessage = "Завантажте хоча б одне фото.")]
+        [MinPhotos(6, ErrorMessage = "Треба завантажити мінімум {0} фото.")]
+        public List<IFormFile> Photos { get; set; } = new();
+
+        public List<string> PhotoPaths { get; set; } = new();
+    }
+    public class MinPhotosAttribute : ValidationAttribute
+    {
+        private readonly int _minCount;
+        public MinPhotosAttribute(int minCount) => _minCount = minCount;
+
+        protected override ValidationResult IsValid(object value, ValidationContext validationContext)
+        {
+            var list = value as List<IFormFile>;
+            if (list != null && list.Count < _minCount)
+            {
+                return new ValidationResult(FormatErrorMessage(_minCount.ToString()));
+            }
+            return ValidationResult.Success;
+        }
+    }
     public class StepTwelveViewModel
     {
         [Range(1, 100000, ErrorMessage = "Ціна за день повинна бути більшою за 0")]
