@@ -1,0 +1,77 @@
+﻿@using BookingApp.Models.Dtos
+@model StepElevenViewModel
+@{
+    Layout = "HouseRegisterLayout";
+}
+
+<div class="step11-container text-center">
+    <p class="page6-step" style="margin-bottom:32px;">11/14</p>
+    <p class="page11-title" style="margin-bottom:32px;">
+        Порядок проживання
+    </p>
+
+
+    <form asp-action="StepEleven" method="post">
+        <!-- Заїзд -->
+        <div class="form-group step11-form">
+            <label for="checkin" >Заїзд</label>
+            <div class="d-flex gap-2">
+                <input asp-for="CheckInFrom" type="time"  class="form-control" placeholder="з 12:00" />
+                <input asp-for="CheckInTo" type="time" class="form-control" placeholder="до 14:00" />
+            </div>
+            <span asp-validation-for="CheckInFrom" class="text-danger text-center w-100"></span>
+            <span asp-validation-for="CheckInTo" class="text-danger text-center  w-100"></span>
+        </div>
+
+        <!-- Виїзд -->
+        <div class="form-group  step11-form" style="margin-top:20px;">
+            <label for="checkout">Виїзд</label>
+            <div class="d-flex gap-2">
+                <input asp-for="CheckOutFrom" type="time"  class="form-control" placeholder="з 12:00" />
+                <input asp-for="CheckOutTo" type="time"class="form-control" placeholder="до 14:00" />
+            </div>
+            <span asp-validation-for="CheckOutFrom" class="text-danger text-center  w-100"></span>
+            <span asp-validation-for="CheckOutTo" class="text-danger text-center  w-100"></span>
+        </div>
+
+        <div class="step11-info-block text-center">
+            <p class="edit-text">
+                Що якщо мої правила для проживання зміняться?
+            </p>
+            <p class="info-block-text" >
+                Ви зможете легко налаштувати їх пізніше і додати інші правила в розділі “Порядок налаштування” в Екстранеті після завершення реєстрації
+            </p>
+        </div>
+
+        <div style="margin-top:32px;">
+            <button type="submit" name="continueStep" value="true" class="submit-button-basic" >Продовжити</button>
+        </div>
+    </form>
+
+    <div class="w-100 d-flex justify-content-center align-content-center" style="margin-top:32px;">
+        <a class="back-link" href="@Url.Action("StepTen", "Housing")">Повернутися назад</a>
+    </div>
+</div>
+
+@* @section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const form = document.querySelector("form[asp-action='StepEleven']");
+            const inputs = Array.from(form.querySelectorAll("input"));
+
+            inputs.forEach((input, index) => {
+                input.addEventListener("keydown", function(e) {
+                    if (e.key === "Enter") {
+                        e.preventDefault(); 
+
+                        const nextInput = inputs[index + 1];
+                        if (nextInput) {
+                            nextInput.focus(); 
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+
+} *@
