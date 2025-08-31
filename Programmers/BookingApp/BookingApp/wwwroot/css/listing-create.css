@@ -831,3 +831,130 @@
     background-size: 23px 23px;
     padding-left: 28px;
 }
+
+/*step13*/
+.step13-container {
+    width: 697px;
+    min-height: 756px;
+    max-height: 1200px;
+    height: auto;
+
+    opacity: 1;
+    top: 188px;
+    left: 611px;
+    border-radius: 20px;
+    padding: 60px 90px;
+    gap: 10px;
+    background-color: #F0F0F0;
+    overflow-y: auto; 
+}
+
+.text13-subtitle{
+    width: 517px;
+    height: 57px;
+    opacity: 1;
+    font-family: Inter;
+    /*font-weight: 700;*/
+    font-style: normal;
+    font-size: 16px;
+    line-height: 100%;
+    letter-spacing: 0px;
+    text-align: center;
+}
+.info13-block {
+    width: 509px;
+    height: 117px;
+    opacity: 1;
+    /*gap: 8px;*/
+    padding: 10px;
+    background-color: #ECEBEB;
+    margin-top:32px;
+}
+.photo-form-label {
+    font-family: Inter;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 100%;
+    letter-spacing: 0px;
+    text-align: center;
+}
+.form-info {
+    font-family: Inter;
+    font-weight: 400;
+    font-style: normal;
+    font-size: 14px;
+    text-align:center;
+    line-height: 100%;
+    letter-spacing: 0px;
+    text-align: center;
+    margin-top:16px;
+}
+.form-photo {
+    width: 335px;
+    height: 137px;
+    opacity: 1;
+    gap: 20px;
+}
+.dropzone {
+    border: 2px dashed #757575;
+    text-align: center;
+    color: #666;
+    cursor: pointer;
+    transition: 0.3s;
+    background-color:transparent;
+    width: 335px;
+    height: 137px;
+    opacity: 1;
+    gap: 16px;
+    border-width: 1px;
+    padding: 10px;
+    border-style: dashed;
+}
+
+.dropzone.dragover {
+    background: #f0f8ff;
+    border-color: #0056b3;
+}
+    .dropzone .browse {
+        display: inline-block;
+        box-sizing: border-box; 
+        color: #09B3C8;
+        cursor: pointer;
+        width: 175px;
+        height: 34px;
+        line-height: 34px; 
+        border: 1px solid #09B3C8;
+        border-radius: 6px; 
+
+        background: url('/images/ui/icons/photo-icon.svg') no-repeat 8px center;
+        background-size: 23px 23px;
+        padding-left: 36px; 
+
+        font-family: Inter, sans-serif;
+        font-weight: 600;
+        font-size: 14px;
+        text-align: left; 
+
+        transition: background-color 0.2s, color 0.2s;
+    }
+/*
+        .dropzone .browse:hover {
+            background-color: #09B3C8;
+            color: white;
+        }*/
+
+
+.uploaded-photos img:hover {
+    transform: scale(1.05);
+    transition: transform 0.2s;
+}
+.dropzone-title {
+    font-family: Inter;
+    font-weight: 600;
+    font-style: normal;
+    font-size: 14px;
+    line-height: 100%;
+    letter-spacing: 0px;
+    text-align: center;
+
+}
