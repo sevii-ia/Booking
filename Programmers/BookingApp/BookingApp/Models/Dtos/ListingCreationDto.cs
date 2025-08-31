@@ -58,6 +58,10 @@ namespace BookingApp.Models.Dtos
         public List<string> PhotoPaths { get; set; } = new();
         public List<ListingBedroomsDto> Bedrooms { get; set; } = new List<ListingBedroomsDto>();
     }
+    public class FinalizeListingViewModel
+    {
+        public int ListingId { get; set; }
+    }
     public class StepThirteenViewModel
     {
         [Required(ErrorMessage = "Завантажте хоча б одне фото.")]

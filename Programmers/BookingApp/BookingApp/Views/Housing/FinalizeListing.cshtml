@@ -1,0 +1,11 @@
+﻿@using BookingApp.Models.Dtos
+@model FinalizeListingViewModel
+
+<div class="finalize-container text-center">
+    <h2>Ваше оголошення створено!</h2>
+
+    <div style="margin-top:20px;">
+        <a href="@Url.Action("Details", "Listings", new { id = Model.ListingId })" class="btn btn-primary">Переглянути оголошення</a>
+        <a href="@Url.Action("StepThree", "Housing")" class="btn btn-secondary">Створити ще одне</a>
+    </div>
+</div>
