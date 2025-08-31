@@ -1,6 +1,7 @@
 ﻿using BookingApp.Interfaces;
 using BookingApp.Models.Dtos;
 using BookingApp.Models.Entities;
+using BookingApp.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -14,16 +15,19 @@ public class HousingController : Controller
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IListingService _listingService;
     private const string ListingSessionKey = "ListingStepData";
+    private readonly IImageService _imageService;
 
     public HousingController(IUserService userService, 
         IEmailService emailService,
          UserManager<ApplicationUser> userManager,
-         IListingService listingService)
+         IListingService listingService,
+         IImageService imageService)
     {
         _userService = userService;
         _emailService = emailService;
         _userManager = userManager;
         _listingService = listingService;
+        _imageService = imageService;
     }
  
     [HttpPost]
@@ -45,6 +49,57 @@ public class HousingController : Controller
 
         return RedirectToAction("Details", "Listings", new { id = listingId });
     }
+
+    [HttpGet]
+    public IActionResult StepThirteen()
+    {
+        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        var listing = !string.IsNullOrEmpty(sessionData)
+            ? JsonConvert.DeserializeObject<ListingCreationDto>(sessionData)
+            : new ListingCreationDto();
+
+        var model = new StepThirteenViewModel
+        {
+            PhotoPaths = listing.PhotoPaths
+        };
+
+        return View(model);
+    }
+
+    [HttpPost]
+    public IActionResult StepThirteen(StepThirteenViewModel model, string continueStep)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        var listing = !string.IsNullOrEmpty(sessionData)
+            ? JsonConvert.DeserializeObject<ListingCreationDto>(sessionData)
+            : new ListingCreationDto();
+
+        foreach (var file in model.Photos)
+        {
+            var path = _imageService.SaveImage(file);
+            if (path != null)
+            {
+                listing.PhotoPaths.Add(path);
+            }
+        }
+
+        HttpContext.Session.SetString(ListingSessionKey, JsonConvert.SerializeObject(listing));
+        DebugSession();
+        if (!string.IsNullOrEmpty(continueStep))
+        {
+            return RedirectToAction("FinishListing"); 
+        }
+
+        model.PhotoPaths = listing.PhotoPaths;
+        return View(model);
+    }
+
+
     [HttpGet]
     public IActionResult StepTwelve()
     {
