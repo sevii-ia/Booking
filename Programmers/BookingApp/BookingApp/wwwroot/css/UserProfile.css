@@ -1,0 +1,185 @@
+﻿.page-wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 16px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1.8fr 1fr;
+    gap: 24px;
+}
+
+.card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.04);
+}
+
+.card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.card-body {
+    padding: 20px;
+}
+
+.user-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #60a5fa, #a78bfa);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 700;
+    font-size: 18px;
+}
+
+.user-name {
+    font-weight: 700;
+    font-size: 18px;
+}
+
+.rating {
+    color: #f59e0b;
+    font-weight: 600;
+}
+
+.hint-green {
+    border: 1px dashed #10b981;
+    background: #ecfdf5;
+    color: #065f46;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    margin-bottom: 16px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+    .form-group label {
+        font-weight: 600;
+    }
+
+.form-control {
+    padding: 8px 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+    .form-control:focus {
+        outline: none;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 2px rgba(59,130,246,0.2);
+    }
+
+.password-wrapper {
+    position: relative;
+}
+
+.password-field {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+    .password-field input {
+        width: 100%;
+        padding-right: 40px;
+    }
+
+.toggle-password {
+    position: absolute;
+    right: 10px;
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity 0.2s ease;
+}
+
+    .toggle-password:hover {
+        opacity: 1;
+    }
+
+.btn {
+    display: inline-block;
+    padding: 10px 16px;
+    border-radius: 6px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    border: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+/* Основна кнопка */
+.btn-primary {
+    background-color: #4CB4E7; /* основний колір */
+    border: 1px solid #4CB4E7;
+    color: #fff;
+}
+
+    .btn-primary:hover {
+        background-color: #3AA2D5; /* темніший відтінок при наведенні */
+        border-color: #3AA2D5;
+    }
+
+/* Прозора кнопка */
+.btn-ghost {
+    background-color: transparent;
+    border: 1px solid #D1D5DB;
+    color: #374151;
+}
+
+    .btn-ghost:hover {
+        background-color: #F3F4F6; /* легкий сірий фон при наведенні */
+    }
+
+/* Повна ширина */
+.btn-full {
+    width: 100%;
+}
+
+/* Контейнер з кнопками */
+.actions-col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.actions-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+@media (max-width: 768px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
