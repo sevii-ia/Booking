@@ -29,25 +29,19 @@ public class HousingController : Controller
         _listingService = listingService;
         _imageService = imageService;
     }
- 
-    [HttpPost]
-    public async Task<IActionResult> FinalizeListing()
+    [HttpGet]
+    public IActionResult FinalizeListing()
     {
-        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
-        if (string.IsNullOrEmpty(sessionData))
-            return RedirectToAction("StepThree");
+        if (TempData["ListingId"] == null)
+            return RedirectToAction("StepThree"); 
 
-        var dto = JsonConvert.DeserializeObject<ListingCreationDto>(sessionData);
-        if (dto == null)
-            return RedirectToAction("StepThree");
+        var listingId = (int)TempData["ListingId"];
+        var vm = new FinalizeListingViewModel
+        {
+            ListingId = listingId
+        };
 
-        var userId = _userManager.GetUserId(User);
-
-        var listingId = await _listingService.CreateListingAsync(dto, userId);
-
-        HttpContext.Session.Remove(ListingSessionKey);
-
-        return RedirectToAction("Details", "Listings", new { id = listingId });
+        return View(vm);
     }
 
     [HttpGet]
@@ -67,7 +61,7 @@ public class HousingController : Controller
     }
 
     [HttpPost]
-    public IActionResult StepThirteen(StepThirteenViewModel model, string continueStep)
+    public async Task<IActionResult> StepThirteen(StepThirteenViewModel model, string continueStep)
     {
         if (!ModelState.IsValid)
         {
@@ -75,7 +69,7 @@ public class HousingController : Controller
         }
 
         var sessionData = HttpContext.Session.GetString(ListingSessionKey);
-        var listing = !string.IsNullOrEmpty(sessionData)
+        var listingDto = !string.IsNullOrEmpty(sessionData)
             ? JsonConvert.DeserializeObject<ListingCreationDto>(sessionData)
             : new ListingCreationDto();
 
@@ -83,22 +77,19 @@ public class HousingController : Controller
         {
             var path = _imageService.SaveImage(file);
             if (path != null)
-            {
-                listing.PhotoPaths.Add(path);
-            }
+                listingDto.PhotoPaths.Add(path);
         }
 
-        HttpContext.Session.SetString(ListingSessionKey, JsonConvert.SerializeObject(listing));
-        DebugSession();
-        if (!string.IsNullOrEmpty(continueStep))
-        {
-            return RedirectToAction("FinishListing"); 
-        }
+        var userId = _userManager.GetUserId(User);
 
-        model.PhotoPaths = listing.PhotoPaths;
-        return View(model);
+        var listingId = await _listingService.CreateListingAsync(listingDto, userId);
+
+        HttpContext.Session.Remove(ListingSessionKey);
+
+        TempData["ListingId"] = listingId;
+
+        return RedirectToAction("FinalizeListing");
     }
-
 
     [HttpGet]
     public IActionResult StepTwelve()
@@ -472,9 +463,6 @@ public class HousingController : Controller
     [HttpPost]
     public IActionResult StepFour(int stayTypeId)
     {
-        //HttpContext.Session.SetString("StayTypeId", stayTypeId.ToString());
-        //DebugSession();
-        //return RedirectToAction("StepFive");
         var sessionData = HttpContext.Session.GetString(ListingSessionKey);
         var listing = !string.IsNullOrEmpty(sessionData)
             ? JsonConvert.DeserializeObject<ListingCreationDto>(sessionData)
@@ -547,19 +535,6 @@ public class HousingController : Controller
         return RedirectToAction("StepFour");
     }
 
-    //public IActionResult DebugSession()
-    //{
-
-    //    var sessionData = HttpContext.Session.GetString(ListingSessionKey);
-    //    if (string.IsNullOrEmpty(sessionData))
-    //        return Content("Session is empty");
-
-    //    var listing = JsonConvert.DeserializeObject<ListingCreationDto>(sessionData);
-    //    var prettyJson = JsonConvert.SerializeObject(listing, Formatting.Indented);
-
-    //    Console.WriteLine(prettyJson);
-    //    return Content(prettyJson, "application/json");
-    //}
     public IActionResult DebugSession()
     {
         var allKeys = new List<string> { ListingSessionKey, "SelectedAmenitiesIds" };
