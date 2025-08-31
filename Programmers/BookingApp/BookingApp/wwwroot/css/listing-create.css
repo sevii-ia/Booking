@@ -635,3 +635,107 @@
     min-height: 100px;
 }
 
+/*step11*/
+.step11-container {
+    width: 686px;
+    height: 704px;
+    opacity: 1;
+    top: 194px;
+    left: 617px;
+    border-radius: 20px;
+    padding-top: 60px;
+    padding-right: 90px;
+    padding-bottom: 60px;
+    padding-left: 90px;
+    gap: 10px;
+    background-color: #F0F0F0;
+}
+.page11-title {
+    font-family: Inter;
+    font-weight: 700;
+    font-style: normal;
+    font-size: 32px;
+    line-height: 31px;
+    letter-spacing: 0px;
+    text-align: center;
+}
+.step11-form label {
+    font-family: Inter;
+    font-weight: 400;
+    font-style: normal;
+    font-size: 14px;
+    line-height: 100%;
+    letter-spacing: 0;
+    color: #000000;
+}
+.step11-form input {
+    width: 242px;
+    height: 34px;
+    opacity: 1;
+    border-radius: 8px;
+    padding-top: 6px;
+    padding-right: 12px;
+    padding-bottom: 6px;
+    padding-left: 12px;
+    gap: 4px;
+    border-width: 1px;
+    border: 1px solid #BCBCBC;
+}
+.step11-form input:focus {
+    outline: none !important;
+    box-shadow: none !important;
+    border: 2px solid #46818F !important;
+}
+.step11-info-block {
+    width: 509px;
+    height: 105px;
+    opacity: 1;
+    gap: 8px;
+    padding: 10px;
+    background-color: #ECEBEB;
+    margin-top:32px;
+}
+.info-block-text {
+    width: 435px;
+    height: 38px;
+    opacity: 1;
+    font-family: Inter;
+    font-weight: 400;
+    font-style: normal;
+    font-size: 12px;
+    line-height: 22px;
+    letter-spacing: 0;
+}
+.step11-form {
+    position: relative;
+}
+
+.step11-form input[type="time"]::-webkit-calendar-picker-indicator {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 2; 
+}
+
+.step11-form input[type="time"] {
+    width: 242px;
+    height: 34px;
+    border-radius: 8px;
+    padding: 6px 35px 6px 12px; 
+    border: 1px solid #BCBCBC;
+    font-size: 14px;
+    color: #000;
+    background-color: #fff;
+    background-image: url('/images/ui/icons/down-arrow.svg');
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 14px;
+    cursor: pointer;
+    position: relative;
+    z-index: 1;
+}

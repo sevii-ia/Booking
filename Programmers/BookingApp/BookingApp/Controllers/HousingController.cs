@@ -45,7 +45,51 @@ public class HousingController : Controller
 
         return RedirectToAction("Details", "Listings", new { id = listingId });
     }
+    [HttpGet]
+    public IActionResult StepEleven()
+    {
+        //var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        //var listing = !string.IsNullOrEmpty(sessionData)
+        //    ? JsonConvert.DeserializeObject<ListingCreationDto>(sessionData)
+        //    : new ListingCreationDto();
+        //var model = new StepElevenViewModel
+        //{
+        //    CheckInFrom = listing.CheckInFrom,
+        //    CheckInTo = listing.CheckInTo,
+        //    CheckOutFrom = listing.CheckOutFrom,
+        //    CheckOutTo = listing.CheckOutTo,
+        //};
+        return View();
+    }
+    [HttpPost]
+    public IActionResult StepEleven(StepElevenViewModel model, string continueStep)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
 
+        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        var listing = !string.IsNullOrEmpty(sessionData)
+            ? JsonConvert.DeserializeObject<ListingCreationDto>(sessionData)
+            : new ListingCreationDto();
+
+        listing.CheckInFrom = model.CheckInFrom;
+        listing.CheckInTo = model.CheckInTo;
+        listing.CheckOutFrom = model.CheckOutFrom;
+        listing.CheckOutTo = model.CheckOutTo;
+
+        HttpContext.Session.SetString(ListingSessionKey, JsonConvert.SerializeObject(listing));
+
+        DebugSession();
+
+        if (!string.IsNullOrEmpty(continueStep))
+        {
+            return RedirectToAction("StepTwelve");
+        }
+
+        return View(model);
+    }
     [HttpGet]
     public IActionResult StepTen()
     {

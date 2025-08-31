@@ -58,7 +58,19 @@ namespace BookingApp.Models.Dtos
         public List<string> PhotoPaths { get; set; } = new();
         public List<ListingBedroomsDto> Bedrooms { get; set; } = new List<ListingBedroomsDto>();
     }
+    public class StepElevenViewModel
+    {
+        [Required(ErrorMessage = "Вкажіть час заселення (з)")]
+        public TimeSpan CheckInFrom { get; set; }
+        [Required(ErrorMessage = "Вкажіть час заселення (до)")]
+        public TimeSpan CheckInTo { get; set; }
 
+        [Required(ErrorMessage = "Вкажіть час виселення (з)")]
+        public TimeSpan CheckOutFrom { get; set; }
+
+        [Required(ErrorMessage = "Вкажіть час виселення (до)")]
+        public TimeSpan CheckOutTo { get; set; }
+    }
     public class StepTenViewModel
     {
         [Required(ErrorMessage = "Назва обов'язкова для заповнення")]
