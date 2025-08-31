@@ -46,20 +46,59 @@ public class HousingController : Controller
         return RedirectToAction("Details", "Listings", new { id = listingId });
     }
     [HttpGet]
+    public IActionResult StepTwelve()
+    {
+        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        var listing = !string.IsNullOrEmpty(sessionData)
+            ? JsonConvert.DeserializeObject<ListingCreationDto>(sessionData)
+            : new ListingCreationDto();
+
+        var model = new StepTwelveViewModel
+        {
+            PricePerDay = listing.PricePerDay
+        };
+        return View(model);
+    }
+
+    [HttpPost]
+    public IActionResult StepTwelve(StepTwelveViewModel model, string continueStep)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        var listing = !string.IsNullOrEmpty(sessionData)
+            ? JsonConvert.DeserializeObject<ListingCreationDto>(sessionData)
+            : new ListingCreationDto();
+        listing.PricePerDay = model.PricePerDay;
+
+        HttpContext.Session.SetString(ListingSessionKey, JsonConvert.SerializeObject(listing));
+
+        DebugSession();
+
+        if (!string.IsNullOrEmpty(continueStep))
+        {
+            return RedirectToAction("StepThirteen");
+        }
+
+        return View(model);
+    }
+    [HttpGet]
     public IActionResult StepEleven()
     {
-        //var sessionData = HttpContext.Session.GetString(ListingSessionKey);
-        //var listing = !string.IsNullOrEmpty(sessionData)
-        //    ? JsonConvert.DeserializeObject<ListingCreationDto>(sessionData)
-        //    : new ListingCreationDto();
-        //var model = new StepElevenViewModel
-        //{
-        //    CheckInFrom = listing.CheckInFrom,
-        //    CheckInTo = listing.CheckInTo,
-        //    CheckOutFrom = listing.CheckOutFrom,
-        //    CheckOutTo = listing.CheckOutTo,
-        //};
-        return View();
+        var sessionData = HttpContext.Session.GetString(ListingSessionKey);
+        var listing = !string.IsNullOrEmpty(sessionData)
+            ? JsonConvert.DeserializeObject<ListingCreationDto>(sessionData)
+            : new ListingCreationDto();
+        var model = new StepElevenViewModel
+        {
+            CheckInFrom = listing.CheckInFrom,
+            CheckInTo = listing.CheckInTo,
+            CheckOutFrom = listing.CheckOutFrom,
+            CheckOutTo = listing.CheckOutTo,
+        };
+        return View(model);
     }
     [HttpPost]
     public IActionResult StepEleven(StepElevenViewModel model, string continueStep)

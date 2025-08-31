@@ -24,7 +24,7 @@ namespace BookingApp.Models.Dtos
         [Range(1, 50, ErrorMessage = "Кількість гостей повинна бути від 1 до 50")]
         public int GuestsCount { get; set; }
         [Range(1, 100000, ErrorMessage = "Ціна за день повинна бути більшою за 0")]
-        public decimal PricePerDay { get; set; }
+        public decimal PricePerDay { get; set; }//!
         [Required(ErrorMessage = "Оберіть тип розміщення")]
 
         public int StayTypeId { get; set; }
@@ -57,6 +57,11 @@ namespace BookingApp.Models.Dtos
         [MinLength(1, ErrorMessage = "Додайте хоча б одне фото")]
         public List<string> PhotoPaths { get; set; } = new();
         public List<ListingBedroomsDto> Bedrooms { get; set; } = new List<ListingBedroomsDto>();
+    }
+    public class StepTwelveViewModel
+    {
+        [Range(1, 100000, ErrorMessage = "Ціна за день повинна бути більшою за 0")]
+        public decimal PricePerDay { get; set; }
     }
     public class StepElevenViewModel : IValidatableObject
     {

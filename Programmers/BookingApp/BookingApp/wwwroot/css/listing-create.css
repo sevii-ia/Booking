@@ -739,3 +739,95 @@
     position: relative;
     z-index: 1;
 }
+
+/*step12*/
+.step12-container {
+    width: 688px;
+    height: 680px;
+    opacity: 1;
+    top: 150px;
+    left: 616px;
+    border-radius: 20px;
+    padding-top: 60px;
+    padding-right: 90px;
+    padding-bottom: 60px;
+    padding-left: 90px;
+    gap: 10px;
+    background-color: #F0F0F0;
+}
+.text12-subtitle {
+    font-family: Inter;
+    font-weight: 600;
+    font-style: normal;
+    font-size: 20px;
+    line-height: 100%;
+    letter-spacing: 0;
+    vertical-align: middle;
+    margin-bottom: 12px;
+}
+.form12-label {
+    font-family: Inter;
+    font-weight: 400;
+    font-style: normal;
+    font-size: 12px;
+    line-height: 100%;
+    letter-spacing: 0;
+    color: #000000;
+}
+.form12-control {
+    width: 242px;
+    height: 34px;
+    opacity: 1;
+    border-radius: 8px;
+    padding-top: 6px;
+    padding-right: 12px;
+    padding-bottom: 6px;
+    padding-left: 12px;
+    gap: 4px;
+    border: 1px solid #BCBCBC;
+    font-family: Inter;
+    font-weight: 400;
+    font-style: normal;
+    font-size: 14px;
+    line-height: 22px;
+    letter-spacing: 0;
+    vertical-align: middle;
+    background-color:transparent;
+}
+.step12-info-block {
+    width: 509px;
+    height: 107px;
+    opacity: 1;
+   /* padding-right: 10px;
+    padding-bottom: 10px;
+    padding-left: 10px;
+    gap: 8px;*/
+    background-color: #ECEBEB;
+    margin-top:32px;
+}
+.info12-block-text {
+    width: 435px;
+    height: 66px;
+    opacity: 1;
+    font-family: Inter;
+    font-weight: 400;
+    font-style: normal;
+    font-size: 12px;
+    line-height: 22px;
+    letter-spacing: 0;
+    margin-top:8px;
+}
+.edit12-text {
+    font-family: Inter;
+    font-weight: 600;
+    font-style: normal;
+    font-size: 15px;
+    line-height: 22px;
+    letter-spacing: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: url('/images/ui/icons/edit-icon.svg') no-repeat left center;
+    background-size: 23px 23px;
+    padding-left: 28px;
+}
