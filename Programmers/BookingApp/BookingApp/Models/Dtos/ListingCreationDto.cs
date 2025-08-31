@@ -58,18 +58,46 @@ namespace BookingApp.Models.Dtos
         public List<string> PhotoPaths { get; set; } = new();
         public List<ListingBedroomsDto> Bedrooms { get; set; } = new List<ListingBedroomsDto>();
     }
-    public class StepElevenViewModel
+    public class StepElevenViewModel : IValidatableObject
     {
         [Required(ErrorMessage = "Вкажіть час заселення (з)")]
-        public TimeSpan CheckInFrom { get; set; }
+        public TimeSpan? CheckInFrom { get; set; }
+
         [Required(ErrorMessage = "Вкажіть час заселення (до)")]
-        public TimeSpan CheckInTo { get; set; }
+        public TimeSpan? CheckInTo { get; set; }
 
         [Required(ErrorMessage = "Вкажіть час виселення (з)")]
-        public TimeSpan CheckOutFrom { get; set; }
+        public TimeSpan? CheckOutFrom { get; set; }
 
         [Required(ErrorMessage = "Вкажіть час виселення (до)")]
-        public TimeSpan CheckOutTo { get; set; }
+        public TimeSpan? CheckOutTo { get; set; }
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (CheckInFrom.HasValue && CheckInTo.HasValue && CheckInFrom.Value >= CheckInTo.Value)
+            {
+                yield return new ValidationResult(
+                    "Час заселення 'з' повинен бути менший за 'до'",
+                    new[] { nameof(CheckInFrom), nameof(CheckInTo) }
+                );
+            }
+
+            if (CheckOutFrom.HasValue && CheckOutTo.HasValue && CheckOutFrom.Value >= CheckOutTo.Value)
+            {
+                yield return new ValidationResult(
+                    "Час виселення 'з' повинен бути менший за 'до'",
+                    new[] { nameof(CheckOutFrom), nameof(CheckOutTo) }
+                );
+            }
+
+            //if (CheckInTo.HasValue && CheckOutFrom.HasValue && CheckInTo.Value > CheckOutFrom.Value)
+            //{
+            //    yield return new ValidationResult(
+            //        "Час заселення (до) не може бути пізніше часу виселення (з)",
+            //        new[] { nameof(CheckInTo), nameof(CheckOutFrom) }
+            //    );
+            //}
+        }
     }
     public class StepTenViewModel
     {

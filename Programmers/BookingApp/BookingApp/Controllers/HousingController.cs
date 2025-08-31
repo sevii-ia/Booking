@@ -74,10 +74,10 @@ public class HousingController : Controller
             ? JsonConvert.DeserializeObject<ListingCreationDto>(sessionData)
             : new ListingCreationDto();
 
-        listing.CheckInFrom = model.CheckInFrom;
-        listing.CheckInTo = model.CheckInTo;
-        listing.CheckOutFrom = model.CheckOutFrom;
-        listing.CheckOutTo = model.CheckOutTo;
+        listing.CheckInFrom = (TimeSpan)model.CheckInFrom;
+        listing.CheckInTo = (TimeSpan)model.CheckInTo;
+        listing.CheckOutFrom = (TimeSpan)model.CheckOutFrom;
+        listing.CheckOutTo = (TimeSpan)model.CheckOutTo;
 
         HttpContext.Session.SetString(ListingSessionKey, JsonConvert.SerializeObject(listing));
 

@@ -16,22 +16,22 @@
         <div class="form-group step11-form">
             <label for="checkin" >Заїзд</label>
             <div class="d-flex gap-2">
-                <input asp-for="CheckInFrom" type="time" step="600" class="form-control" placeholder="з 12:00" />
-                <input asp-for="CheckInTo" type="time" step="600" class="form-control" placeholder="до 14:00" />
+                <input asp-for="CheckInFrom" type="time"  class="form-control" placeholder="з 12:00" />
+                <input asp-for="CheckInTo" type="time" class="form-control" placeholder="до 14:00" />
             </div>
-            <span asp-validation-for="CheckInFrom" class="text-danger"></span>
-            <span asp-validation-for="CheckInTo" class="text-danger"></span>
+            <span asp-validation-for="CheckInFrom" class="text-danger text-center w-100"></span>
+            <span asp-validation-for="CheckInTo" class="text-danger text-center  w-100"></span>
         </div>
 
         <!-- Виїзд -->
         <div class="form-group  step11-form" style="margin-top:20px;">
             <label for="checkout">Виїзд</label>
             <div class="d-flex gap-2">
-                <input asp-for="CheckOutFrom" type="time" step="600" class="form-control" placeholder="з 12:00" />
-                <input asp-for="CheckOutTo" type="time" step="600" class="form-control" placeholder="до 14:00" />
+                <input asp-for="CheckOutFrom" type="time"  class="form-control" placeholder="з 12:00" />
+                <input asp-for="CheckOutTo" type="time"class="form-control" placeholder="до 14:00" />
             </div>
-            <span asp-validation-for="CheckOutFrom" class="text-danger"></span>
-            <span asp-validation-for="CheckOutTo" class="text-danger"></span>
+            <span asp-validation-for="CheckOutFrom" class="text-danger text-center  w-100"></span>
+            <span asp-validation-for="CheckOutTo" class="text-danger text-center  w-100"></span>
         </div>
 
         <div class="step11-info-block text-center">
