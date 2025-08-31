@@ -1,0 +1,42 @@
+﻿@using BookingApp.Models.Dtos
+@model StepTwelveViewModel
+@{
+    Layout = "HouseRegisterLayout";
+}
+
+<div class="step12-container text-center">
+    <p class="page6-step" style="margin-bottom:32px;">12/14</p>
+    <p class="page11-title" style="margin-bottom:32px;">
+        Ціна за ніч
+    </p>
+    <p class="text-start text12-subtitle">
+        Скільки ви хочете отримати?
+    </p>
+
+    <form asp-action="StepTwelve" method="post">
+       <div class="d-flex flex-column">
+
+        <label for="price" class="form12-label">Ціна, яку платять гості</label>
+        <input asp-for="PricePerDay" type="number" class="form12-control" placeholder="1899" step="1" min="0" />
+       </div>
+
+
+        <div class="step12-info-block d-flex flex-column justify-content-center align-items-center">
+            <p class="edit12-text" style="margin-top:10px;">
+                Ще не визначилися з ціною?
+            </p>
+            <p class="info12-block-text">
+                Не турбуйтеся: ви зможете змінити її пізніше.
+            </p>
+        </div>
+        <span asp-validation-for="PricePerDay" class="text-danger"></span>
+
+        <div style="margin-top:32px;">
+            <button type="submit" name="continueStep" value="true" class="submit-button-basic">Продовжити</button>
+        </div>
+    </form>
+
+    <div class="w-100 d-flex justify-content-center align-content-center" style="margin-top:32px;">
+        <a class="back-link" href="@Url.Action("StepEleven", "Housing")">Повернутися назад</a>
+    </div>
+</div>
