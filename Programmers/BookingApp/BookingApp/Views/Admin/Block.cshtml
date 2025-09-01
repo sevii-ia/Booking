@@ -1,0 +1,62 @@
+﻿@using BookingApp.Models.ViewModels
+@model BlockUserViewModel
+
+@{
+    ViewData["Title"] = Model.LockoutEnd.HasValue ? "Змінити блокування" : "Блокування користувача";
+}
+
+<link rel="stylesheet" href="~/css/admin.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+
+<div class="container mt-5" style="max-width: 500px;">
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h3 class="card-title mb-4 text-center">
+                @(Model.LockoutEnd.HasValue ? "Змінити блокування" : "Блокування користувача")
+            </h3>
+
+            @if (Model.LockoutEnd.HasValue)
+            {
+                <div class="alert alert-warning text-center">
+                    Користувач уже заблокований до <strong>@Model.LockoutEnd.Value:g</strong>
+                </div>
+            }
+
+            <form asp-action="Block" method="post" novalidate>
+                <input type="hidden" asp-for="UserId" />
+
+                <div class="mb-3">
+                    <label asp-for="LockoutEnd" class="form-label fw-semibold">Дата закінчення блокування</label>
+                    <input asp-for="LockoutEnd" type="datetime-local" class="form-control form-control-lg" />
+                    <span asp-validation-for="LockoutEnd" class="text-danger small"></span>
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                    <button type="submit" class="btn btn-danger w-48">
+                        @(Model.LockoutEnd.HasValue ? "Змінити блокування" : "Заблокувати")
+                    </button>
+                    <a asp-action="Admin" class="btn btn-outline-secondary w-48">Скасувати</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .w-48 {
+        width: 48%;
+    }
+
+    .card {
+        border-radius: 12px;
+    }
+
+    .card-title {
+        font-weight: 600;
+    }
+
+    input.form-control:focus {
+        border-color: #dc3545;
+        box-shadow: 0 0 0 0.2rem rgba(220,53,69,.25);
+    }
+</style>

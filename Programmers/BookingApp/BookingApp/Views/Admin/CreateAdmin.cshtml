@@ -1,0 +1,70 @@
+﻿@model BookingApp.Models.Dtos.RegisterUserDto
+
+@{
+    ViewData["Title"] = "Створити адміністратора";
+    Layout = "_AdminLayout";
+}
+
+<div class="container mt-5" style="max-width: 500px;">
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h3 class="card-title mb-4 text-center">Створення нового адміністратора</h3>
+
+          
+
+            <form asp-action="CreateAdmin" method="post" novalidate>
+                <div class="mb-3">
+                    <label asp-for="UserName" class="form-label">Ім'я</label>
+                    <input asp-for="UserName" class="form-control" />
+                    <span asp-validation-for="UserName" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label">Email</label>
+                    <input asp-for="Email" type="email" class="form-control" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label">Пароль</label>
+                    <div class="password-field position-relative">
+                        <input asp-for="Password"
+                               class="form-control password-input"
+                               id="adminPassword"
+                               type="password"
+                               placeholder="Ваш пароль"
+                               autocomplete="off" />
+                        <button type="button" class="password-toggle" id="adminPasswordToggle">
+                            <img src="@Url.Content("~/images/ui/icons/eye.svg")" alt="Show" class="eye-icon" />
+                            <img src="@Url.Content("~/images/ui/icons/eye-off.svg")" alt="Hide" class="eye-off-icon d-none" />
+                        </button>
+                    </div>
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+
+
+
+                <div class="d-flex justify-content-between mt-4">
+                    <button type="submit" class="btn btn-primary w-48">Створити адміністратора</button>
+                    <a asp-action="Admin" class="btn btn-outline-secondary w-48">Скасувати</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const passwordToggle = document.getElementById("adminPasswordToggle");
+        const passwordInput = document.getElementById("adminPassword");
+        const eyeIcon = passwordToggle.querySelector(".eye-icon");
+        const eyeOffIcon = passwordToggle.querySelector(".eye-off-icon");
+
+        passwordToggle.addEventListener("click", function () {
+            const isVisible = passwordInput.type === "text";
+            passwordInput.type = isVisible ? "password" : "text";
+            eyeIcon.classList.toggle("d-none", !isVisible);
+            eyeOffIcon.classList.toggle("d-none", isVisible);
+        });
+    });
+</script>
