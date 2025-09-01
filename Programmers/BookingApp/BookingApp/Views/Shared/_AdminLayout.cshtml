@@ -22,13 +22,15 @@
                 @if (SignInManager.IsSignedIn(User))
                 {
                     var currentUser = await UserManager.FindByNameAsync(User.Identity.Name);
-                    @currentUser?.Email
+                    <a href="@Url.Action("Index", "Admin")">
+                        @currentUser?.Email
+                    </a>
                 }
             </span>
 
         </div>
         <div>
-            <a href="@Url.Action("Admin", "Admin")" class="btn btn-outline-secondary btn-sm">Користувач</a>
+            <a href="@Url.Action("Admin", "Admin")" class="btn btn-outline-secondary btn-sm">Користувачі</a>
             <a href="@Url.Action("CreateAdmin", "Admin")" class="btn btn-outline-success btn-sm">Додати адміна</a>
         </div>
     </header>
