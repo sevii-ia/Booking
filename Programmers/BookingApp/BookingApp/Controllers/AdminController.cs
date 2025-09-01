@@ -82,7 +82,6 @@ namespace BookingApp.Controllers
                 userDtos = userDtos.Where(u => u.Roles.Contains(role)).ToList();
             }
 
-            // Фільтр за статусом
             if (!string.IsNullOrEmpty(status))
             {
                 if (status == "blocked")
