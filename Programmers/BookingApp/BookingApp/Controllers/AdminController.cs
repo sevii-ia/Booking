@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using BookingApp.Models.ViewModels;
+using System.Data;
 
 namespace BookingApp.Controllers
 {
@@ -18,11 +20,81 @@ namespace BookingApp.Controllers
             _userManager = userManager;
             _context = context;
         }
-
-        public async Task<IActionResult> Admin()
+        [HttpGet]
+        public async Task<IActionResult> Block(int id)
         {
+            var user = await _userManager.FindByIdAsync(id.ToString());
+            if (user == null)
+            {
+                TempData["Error"] = "Користувача не знайдено.";
+                return RedirectToAction("Admin");
+            }
+
+            var vm = new BlockUserViewModel
+            {
+                UserId = user.Id,
+                LockoutEnd = user.LockoutEnd?.DateTime
+            };
+
+            return View(vm);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Block(BlockUserViewModel model)
+        {
+            var user = await _userManager.FindByIdAsync(model.UserId.ToString());
+            if (user == null) return NotFound();
+
+            if (model.LockoutEnd.HasValue)
+                await _userManager.SetLockoutEndDateAsync(user, model.LockoutEnd.Value);
+            else
+                await _userManager.SetLockoutEndDateAsync(user, null);
+
+            TempData["Info"] = model.LockoutEnd.HasValue
+                ? $"Користувача заблоковано до {model.LockoutEnd.Value:g}"
+                : "Користувача розблоковано";
+
+            return RedirectToAction("Admin");
+        }
+        [HttpPost]
+        public async Task<IActionResult> Unblock(int id)
+        {
+            var user = await _userManager.FindByIdAsync(id.ToString());
+            if (user == null) return NotFound();
+
+            await _userManager.SetLockoutEndDateAsync(user, null);
+            TempData["Info"] = $"Користувача {user.Email} розблоковано";
+
+            return RedirectToAction("Admin");
+        }
+
+
+        public async Task<IActionResult> Admin(string role = null, string status = null)
+        {
+            //var users = await _userManager.Users.ToListAsync();
+            //return View(MapToDto(users));
             var users = await _userManager.Users.ToListAsync();
-            return View(MapToDto(users));
+
+            var userDtos = MapToDto(users);
+
+            if (!string.IsNullOrEmpty(role))
+            {
+                userDtos = userDtos.Where(u => u.Roles.Contains(role)).ToList();
+            }
+
+            // Фільтр за статусом
+            if (!string.IsNullOrEmpty(status))
+            {
+                if (status == "blocked")
+                    userDtos = userDtos.Where(u => u.IsBlocked).ToList();
+                else if (status == "active")
+                    userDtos = userDtos.Where(u => !u.IsBlocked).ToList();
+            }
+
+            ViewData["SelectedRole"] = role;
+            ViewData["SelectedStatus"] = status;
+
+            return View(userDtos);
         }
 
         public async Task<IActionResult> Clients()
@@ -43,32 +115,7 @@ namespace BookingApp.Controllers
             return View("Admin", MapToDto(realtors));
         }
 
-        [HttpPost]
-        public async Task<IActionResult> Block(int id)
-        {
-            var user = await _userManager.FindByIdAsync(id.ToString());
-            if (user == null)
-            {
-                TempData["Error"] = "Користувача не знайдено.";
-                return RedirectToAction("Admin");
-            }
-
-            user.IsBlocked = !user.IsBlocked;
-            await _userManager.UpdateAsync(user);
-
-            var admin = await _userManager.GetUserAsync(User);
-            _context.AdminLogs.Add(new AdminLog
-            {
-                AdminId = admin.Id,
-                TargetId = user.Id,
-                Action = user.IsBlocked ? "Blocked user" : "Unblocked user",
-                CreatedAt = DateTime.UtcNow
-            });
-
-            await _context.SaveChangesAsync();
-            TempData["Info"] = $"Користувача {(user.IsBlocked ? "заблоковано" : "розблоковано")}.";
-            return RedirectToAction("Admin");
-        }
+     
 
         [HttpGet]
         public IActionResult CreateAdmin()
@@ -115,7 +162,7 @@ namespace BookingApp.Controllers
                     Email = user.Email,
                     FirstName = user.FirstName,
                     LastName = user.LastName,
-                    IsBlocked = user.IsBlocked,
+                    IsBlocked = user.LockoutEnd.HasValue && user.LockoutEnd > DateTimeOffset.UtcNow,
                     Roles = roles.ToList()
                 });
             }

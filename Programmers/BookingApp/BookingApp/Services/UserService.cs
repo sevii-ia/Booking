@@ -90,6 +90,8 @@ namespace BookingApp.Services
             var user = await _userManager.FindByEmailAsync(dto.Email);
             if (user == null)
                 throw new Exception("Неправильна пошта або пароль.");
+            if (user.LockoutEnd > DateTimeOffset.Now)
+                throw new Exception( $"Ваш акаунт заблокований до {user.LockoutEnd.Value.LocalDateTime}", null);
 
             var result = await _signInManager.PasswordSignInAsync(user, dto.Password, isPersistent: false, lockoutOnFailure: false);
             if (!result.Succeeded)
