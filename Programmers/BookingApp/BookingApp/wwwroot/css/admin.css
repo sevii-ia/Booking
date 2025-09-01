@@ -1,9 +1,30 @@
 body {
-    background-color: #F5F9F9;
-    font-family: 'Inter', sans-serif;
-    margin: 0;
+    background-color: #f8f9fa;
 }
 
+.admin-header {
+    background-color: #ffffff;
+    padding: 0.5rem 1rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.admin-header .btn {
+    margin-left: 0.5rem;
+}
+
+.admin-email {
+    /*font-family: Inter;*/
+    font-weight: 700;
+    font-style: normal;
+    font-size: 24px;
+    line-height: 100%;
+    letter-spacing: 0;
+    text-align: center;
+}
+
+.content-wrapper {
+    padding: 2rem 1rem;
+}
 .admin-container {
     max-width: 1200px;
     margin: 40px auto;
@@ -87,3 +108,33 @@ h2 {
     color: #e74c3c;
     font-weight: 600;
 }
+/*.btn-gotoLivo {
+    width: 157px;
+    height: 44px;
+    opacity: 1;
+    top: 712px;
+    left: 300px;
+    border-radius: 8px;
+    padding-top: 12px;
+    padding-right: 16px;
+    padding-bottom: 12px;
+    padding-left: 16px;
+    gap: 10px;
+    background-color: #46818F;
+    color: #fff;
+    text-decoration: none;
+    margin-right: 30px;
+    font-family: Inter;
+    font-weight: 500;
+    font-style: normal;
+    font-size: 17px;
+    line-height: 100%;
+    letter-spacing: 0;
+    text-align: center;
+}
+    .btn-gotoLivo:hover {
+        background-color: #fff;
+        color: #46818F;
+        border: 1px solid #46818F;
+        text-decoration: none;
+    }*/
