@@ -2,51 +2,76 @@
 
 @{
     ViewData["Title"] = "Адмін-панель";
+    var selectedRole = ViewData["SelectedRole"] as string;
+    var selectedStatus = ViewData["SelectedStatus"] as string;
 }
 
-<!DOCTYPE html>
-<html lang="uk">
-<head>
-    <meta charset="UTF-8">
-    <title>Вхід | Livo</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/admin.css" />
-</head>
-<body>
-    <div class="admin-container">
-        <h2>Користувачі</h2>
-        <table class="table">
-            <thead>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+
+<div class="container mt-4">
+    <h2>Користувачі</h2>
+
+    <form method="get" class="row g-3 mb-3">
+        <div class="col-auto">
+            <select name="role" class="form-select">
+                <option value="">Всі ролі</option>
+                <option value="Admin" selected="@(selectedRole=="Admin" ? "selected" : null)">Admin</option>
+                <option value="User" selected="@(selectedRole=="User" ? "selected" : null)">User</option>
+                <option value="Host" selected="@(selectedRole=="Host" ? "selected" : null)">Host</option>
+
+            </select>
+        </div>
+
+        <div class="col-auto">
+            <select name="status" class="form-select">
+                <option value="">Всі статуси</option>
+                <option value="active" selected="@(selectedStatus=="active" ? "selected" : null)">Активний</option>
+                <option value="blocked" selected="@(selectedStatus=="blocked" ? "selected" : null)">Заблокований</option>
+
+            </select>
+        </div>
+
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Фільтрувати</button>
+            <a href="@Url.Action("Admin")" class="btn btn-secondary">Скинути</a>
+        </div>
+    </form>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Email</th>
+                <th>Ім'я</th>
+                <th>Ролі</th>
+                <th>Статус</th>
+                <th>Дії</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model)
+            {
                 <tr>
-                    <th>Email</th>
-                    <th>Ім'я</th>
-                    <th>Ролі</th>
-                    <th>Статус</th>
-                    <th>Дії</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var user in Model)
-                {
-                    <tr>
-                        <td>@user.Email</td>
-                        <td>@user.FirstName @user.LastName</td>
-                        <td>@string.Join(", ", user.Roles)</td>
-                        <td class="@(user.IsBlocked ? "status-blocked" : "status-active")">
-                            @(user.IsBlocked ? "Заблокований" : "Активний")
-                        </td>
-                        <td>
-                            <form asp-action="Block" method="post">
+                    <td>@user.Email</td>
+                    <td>@user.FirstName @user.LastName</td>
+                    <td>@string.Join(", ", user.Roles)</td>
+                    <td class="@(user.IsBlocked ? "text-danger" : "text-success")">
+                        @(user.IsBlocked ? "Заблокований" : "Активний")
+                    </td>
+                    <td>
+                        @if (user.IsBlocked)
+                        {
+                            <form asp-action="Unblock" method="post" style="display:inline;">
                                 <input type="hidden" name="id" value="@user.Id" />
-                                <button class="@(user.IsBlocked ? "btn-unblock" : "btn-block")">
-                                    @(user.IsBlocked ? "Розблокувати" : "Заблокувати")
-                                </button>
+                                <button type="submit" class="btn btn-warning btn-sm">Розблокувати</button>
                             </form>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-</body>
-</html>
+                        }
+                        else
+                        {
+                            <a asp-action="Block" asp-route-id="@user.Id" class="btn btn-danger btn-sm">Заблокувати</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
