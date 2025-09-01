@@ -1,4 +1,5 @@
 ﻿using BookingApp.Models.Dtos;
+using BookingApp.Models.Entities;
 
 namespace BookingApp.Interfaces
 {
@@ -13,6 +14,8 @@ namespace BookingApp.Interfaces
         Task ResetPasswordAsync(ResetPasswordDto dto);
         Task SendVerificationCodeAsync(string email);
         Task UpdateHostProfileAsync(int userId, UpdateUserProfileDto dto);
+        Task<ApplicationUser> GetUserProfileAsync(int userId);
+        Task ChangePasswordAsync(int userId, ChangePasswordDto dto);
 
     }
 }
