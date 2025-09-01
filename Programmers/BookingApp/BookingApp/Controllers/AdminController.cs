@@ -21,6 +21,12 @@ namespace BookingApp.Controllers
             _context = context;
         }
         [HttpGet]
+        public async Task<IActionResult> Index()
+        {
+            var user = await _userManager.FindByNameAsync(User.Identity.Name);
+            return View(user);
+        }
+        [HttpGet]
         public async Task<IActionResult> Block(int id)
         {
             var user = await _userManager.FindByIdAsync(id.ToString());
