@@ -1,11 +1,36 @@
-﻿@using BookingApp.Models.Dtos
-@model FinalizeListingViewModel
-
+﻿
+@{
+    Layout = "HouseRegisterLayout";
+}
 <div class="finalize-container text-center">
-    <h2>Ваше оголошення створено!</h2>
+    <p class="page6-step" style="margin-bottom:32px;">14/14</p>
+    <p class="page11-title" style="margin-bottom:32px;">
+        Додати ще помешкання?
+    </p>
+    <p class="text14-subtitle">
+        <span style="font-weight:700">
+            Вітаю! Ви завершили першу реєстрацію житла.
+        </span>
+        Тепер ви можете додати ще житло якщо потрібно або пропустити і вийти вже на своє опубліковане оголошення
 
-    <div style="margin-top:20px;">
-        <a href="@Url.Action("Details", "Listings", new { id = Model.ListingId })" class="btn btn-primary">Переглянути оголошення</a>
-        <a href="@Url.Action("StepThree", "Housing")" class="btn btn-secondary">Створити ще одне</a>
+    </p>
+    <a href="@Url.Action("StepThree", "Housing")" class="add-more-btn">
+        <img src="/images/ui/icons/plus.svg" alt="">
+        Додати ще
+    </a>
+
+    <div class="info14-block d-flex flex-column justify-content-center align-items-center">
+        <p class="edit12-text" style="margin-top:10px;">
+            Як додати більшу кількість апартаментів?
+        </p>
+        <p class="info12-block-text" style="margin-top:0 !important;">
+            Після реєструвати першого житла тут ви можете додати ще апартаменти натиснувши “Додати ще”
+            Щоб додати ще житло натисність  в розділі налаштування “Додати житло”. Налаштування.
+        </p>
+    </div>
+    <div style="margin-top:32px;">
+        <form asp-controller="User" asp-action="MyListings" method="get">
+            <button type="submit" class="submit-button-basic">Продовжити</button>
+        </form>
     </div>
 </div>
