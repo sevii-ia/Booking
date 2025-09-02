@@ -32,12 +32,12 @@ public class AuthController : Controller
         _userManager = userManager;
         _env = env;
     }
-    //[HttpGet]
-    //public async Task<IActionResult> Logout()
-    //{
-    //    await _userService.LogoutAsync();
-    //    return RedirectToAction("Index", "Home");
-    //}
+    [HttpGet]
+    public IActionResult AccessDenied()
+    {
+        return View();
+    }
+
     [HttpGet]
     public async Task<IActionResult> RedirectToRegisterHost()
     {
