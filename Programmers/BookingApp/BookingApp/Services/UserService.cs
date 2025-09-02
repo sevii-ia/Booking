@@ -30,6 +30,11 @@ namespace BookingApp.Services
             user.OwnerType = dto.OwnerType;
             user.LastName = dto.LastName;
             user.Birthday = dto.Birthday;
+            user.FirstName = dto.FirstName; // Added
+            user.PhoneNumber = dto.PhoneNumber; // Added
+            user.Citizenship = dto.Citizenship; // Added
+            user.Sex = dto.Sex; // Added
+            user.Email = dto.Email; // Added, but email changes may need separate handling
 
             var result = await _userManager.UpdateAsync(user);
             if (!result.Succeeded)

@@ -1,0 +1,166 @@
+﻿<div class="min-h-screen bg-livo-gray-bg">
+    <!-- Header (same) -->
+    @await Html.PartialAsync("ProfileSection/_Header")
+    @await Html.PartialAsync("ProfileSection/_Account")
+
+    <!-- Main content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="space-y-6">
+            <!-- Trips and Bookings Section -->
+            <section>
+                <h2 class="text-xl font-semibold text-livo-text-primary mb-6">
+                    Поїздки та бронювання
+                </h2>
+
+                <div class="space-y-6">
+                    <!-- Hotel Booking Card -->
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+                        <div class="flex flex-col lg:flex-row">
+                            <div class="lg:w-64 h-48 lg:h-auto">
+                                <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                                     alt="Lev Lifestyle Hotel"
+                                     class="w-full h-full object-cover" />
+                            </div>
+                            <div class="flex-1 p-6">
+                                <div class="flex flex-col lg:flex-row lg:justify-between">
+                                    <div class="flex-1">
+                                        <div class="flex items-center space-x-2 mb-2">
+                                            <h3 class="text-lg font-semibold text-livo-text-primary">
+                                                Lev Lifestyle Hotel - Maestro
+                                            </h3>
+                                            <div class="flex text-yellow-400">
+                                                ⭐⭐⭐⭐⭐
+                                            </div>
+                                        </div>
+                                        <p class="text-sm text-livo-text-secondary mb-1">
+                                            Львів • Поселок на марші • 2.5 км від центру
+                                        </p>
+                                        <div class="bg-yellow-400 text-black px-2 py-1 rounded text-xs font-medium inline-block mb-4">
+                                            🏆 Відіонований відмінні
+                                        </div>
+
+                                        <div class="space-y-2 text-sm">
+                                            <p class="text-livo-text-primary">
+                                                <span class="font-medium">Стандартний двомісний номер з 1 двоспальним</span>
+                                            </p>
+                                            <p class="text-livo-text-primary">
+                                                <span class="font-medium">ліжкком для двох осіб, номер безкурчий</span>
+                                            </p>
+                                            <div class="flex items-center space-x-4 mt-3">
+                                                <span class="text-green-600">✓ Безплатний скасування</span>
+                                                <span class="text-green-600">✓ Без передплат • Сприятлива в кемпінген</span>
+                                            </div>
+                                            <p class="text-sm text-livo-text-secondary mt-2">
+                                                Гарантовне заречстрованій автомобіль 2024/ 2025р
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div class="lg:w-64 mt-4 lg:mt-0 lg:ml-6">
+                                        <div class="text-right">
+                                            <div class="bg-livo-teal text-white px-3 py-1 rounded-full text-xs font-medium inline-block mb-2">
+                                                9.0
+                                            </div>
+                                            <p class="text-xs text-livo-text-secondary">Відмінно</p>
+                                            <p class="text-xs text-livo-text-secondary">754 відгуки</p>
+                                        </div>
+                                        <div class="mt-4 text-right">
+                                            <div class="text-2xl font-bold text-livo-text-primary">
+                                                UAN 5,230
+                                            </div>
+                                            <p class="text-sm text-livo-text-secondary">
+                                                + UAH 596 податки й збори
+                                            </p>
+                                            <button class="mt-3 w-full bg-livo-teal text-white px-4 py-2 rounded font-medium hover:bg-livo-teal/90">
+                                                Резервації бронювання
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Car Rental Card -->
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+                        <div class="flex flex-col lg:flex-row">
+                            <div class="lg:w-64 h-48 lg:h-auto">
+                                <img src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                                     alt="Hyundai Cona"
+                                     class="w-full h-full object-cover" />
+                            </div>
+                            <div class="flex-1 p-6">
+                                <div class="flex flex-col lg:flex-row lg:justify-between">
+                                    <div class="flex-1">
+                                        <h3 class="text-lg font-semibold text-livo-text-primary mb-2">
+                                            Hyundai Cona або подібний економічних автомобіль
+                                        </h3>
+
+                                        <div class="grid grid-cols-2 gap-4 text-sm mb-4">
+                                            <div>
+                                                <p class="text-livo-text-secondary">4 сидіння</p>
+                                                <p class="text-livo-text-secondary">Механічна</p>
+                                                <p class="text-livo-text-secondary">Кондиціонована</p>
+                                            </div>
+                                            <div>
+                                                <p class="text-livo-text-secondary">1 велика сумка</p>
+                                                <p class="text-livo-text-secondary">1 мала сумка</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="space-y-2 text-sm">
+                                            <div class="flex items-center space-x-2">
+                                                <span class="text-green-600">📍</span>
+                                                <span class="text-livo-text-primary">Красна аеропорт</span>
+                                            </div>
+                                            <div class="flex items-center space-x-4">
+                                                <span class="text-green-600">✓ Безплатний скасування</span>
+                                                <span class="text-green-600">✓ Без передплат • Сприятлива в кемпінген</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="lg:w-64 mt-4 lg:mt-0 lg:ml-6">
+                                        <div class="text-right">
+                                            <div class="mb-2">
+                                                <div class="bg-yellow-400 text-black px-2 py-1 rounded text-xs font-medium inline-block">
+                                                    Економічний варіант
+                                                </div>
+                                                <img src="/api/placeholder/80/40" alt="GOLDCAR" class="mt-2 ml-auto" />
+                                            </div>
+                                            <div class="bg-livo-teal text-white px-3 py-1 rounded-full text-xs font-medium inline-block mb-2">
+                                                8.5
+                                            </div>
+                                            <p class="text-xs text-livo-text-secondary">Відмінно</p>
+                                            <p class="text-xs text-livo-text-secondary">754 відгуки</p>
+                                        </div>
+                                        <div class="mt-4 text-right">
+                                            <div class="text-2xl font-bold text-livo-text-primary">
+                                                UAN 8,320
+                                            </div>
+                                            <button class="mt-3 w-full bg-livo-teal text-white px-4 py-2 rounded font-medium hover:bg-livo-teal/90">
+                                                Резервації бронювання
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Plan Back Button -->
+                <div class="flex justify-center mt-8">
+                    <button class="flex items-center space-x-2 text-livo-teal hover:text-livo-teal/80 font-medium">
+                        <span class="text-xl">↻</span>
+                        <span>Планувать назад</span>
+                    </button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer (same) -->
+    @await Html.PartialAsync("HomeSection/_FooterSection")
+
+</div>
