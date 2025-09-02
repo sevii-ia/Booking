@@ -17,8 +17,48 @@ public class ProfileController : Controller
         _userManager = userManager;
     }
 
-    [HttpGet("/profile")]
+    [HttpGet("/travel-and-reservations")]
     public async Task<IActionResult> Index()
+    {
+        var userId = int.Parse(_userManager.GetUserId(User));
+        var user = await _userService.GetUserProfileAsync(userId);
+        var dto = new UpdateUserProfileDto
+        {
+            FirstName = user.FirstName,
+            LastName = user.LastName,
+            Sex = user.Sex,
+            Birthday = user.Birthday,
+            Email = user.Email,
+            Citizenship = user.Citizenship,
+            OwnerType = user.OwnerType,
+            PhoneNumber = user.PhoneNumber,
+            // Add others if fetched from DB/user
+        };
+        return View("~/Views/User/Index.cshtml", dto);
+    }
+
+    [HttpGet("/menu")]
+    public async Task<IActionResult> Menu()
+    {
+        var userId = int.Parse(_userManager.GetUserId(User));
+        var user = await _userService.GetUserProfileAsync(userId);
+        var dto = new UpdateUserProfileDto
+        {
+            FirstName = user.FirstName,
+            LastName = user.LastName,
+            Sex = user.Sex,
+            Birthday = user.Birthday,
+            Email = user.Email,
+            Citizenship = user.Citizenship,
+            OwnerType = user.OwnerType,
+            PhoneNumber = user.PhoneNumber,
+            // Add others if fetched from DB/user
+        };
+        return View("~/Views/User/Menu.cshtml", dto);
+    }
+
+    [HttpGet("/profile")]
+    public async Task<IActionResult> Profile()
     {
         var userId = int.Parse(_userManager.GetUserId(User));
         var user = await _userService.GetUserProfileAsync(userId);

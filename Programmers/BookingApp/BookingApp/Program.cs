@@ -87,6 +87,7 @@ namespace BookingApp
             builder.Services.AddScoped<IRepository<ListingAmenities>, Repository<ListingAmenities>>();
 
 
+
             // Settings
             builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("SmtpSettings"));
             builder.Logging.AddConsole();

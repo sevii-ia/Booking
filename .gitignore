@@ -1,0 +1,11 @@
+﻿################################################################################
+# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
+################################################################################
+
+/DevOps/Test/BackEnd/Amazon-clone/.vs/ProjectEvaluation
+/DevOps/Test/BackEnd/Amazon-clone/.vs/ShopApi
+/DevOps/Test/BackEnd/Amazon-clone/DAL/obj
+/DevOps/Test/BackEnd/Amazon-clone/Infrastructure/obj
+/DevOps/Test/BackEnd/Amazon-clone/ShopApi/obj/Debug/net6.0
+/DevOps/Test/BackEnd/Amazon-clone/ShopApi/obj
+/Programmers/BookingApp/BookingApp/Views/User/Profile.cshtml
