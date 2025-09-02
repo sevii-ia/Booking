@@ -33,7 +33,7 @@ public class HousingController : Controller
     public IActionResult FinalizeListing()
     {
         if (TempData["ListingId"] == null)
-            return RedirectToAction("StepThree"); 
+            return RedirectToAction("StepThree");
 
         var listingId = (int)TempData["ListingId"];
         var vm = new FinalizeListingViewModel
@@ -42,6 +42,7 @@ public class HousingController : Controller
         };
 
         return View(vm);
+
     }
 
     [HttpGet]
