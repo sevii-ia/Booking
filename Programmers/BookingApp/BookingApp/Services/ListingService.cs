@@ -115,7 +115,7 @@ namespace BookingApp.Services
                     var listingAmenity = new ListingAmenities
                     {
                         ListingId = listing.Id,
-                        AmenityId = amenityId
+                        AmenitiesId = amenityId
                     };
                     await _amenitiesRepository.AddAsync(listingAmenity);
                 }
