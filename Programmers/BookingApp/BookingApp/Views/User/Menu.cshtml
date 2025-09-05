@@ -1,36 +1,51 @@
 ﻿<div class="min-h-screen bg-livo-gray-bg">
-    <!-- Header (same as above, duplicated for "one file" concept but in practice use layout) -->
     @await Html.PartialAsync("ProfileSection/_Header")
     @await Html.PartialAsync("ProfileSection/_Account")
-    <!-- Main content -->
+
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="space-y-6">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 @{
                     var menuSections = new[]
                     {
-                        new { Title = "Подорожі", Items = new[] { "Поїздки та бронювання", "Збережене", "Віп тури" } },
-                        new { Title = "Керування акаунтом", Items = new[] { "Персональні дані", "Мандрівки" } },
-                        new { Title = "Керування помешкеннями", Items = new[] { "Додати помешкання", "Налаштування оголошеня" } },
-                        new { Title = "Налаштування", Items = new[] { "Налаштування розсилки" } }
-                    };
+                new { Title = "Подорожі", Items = new[] { "Поїздки та бронювання", "Збережене", "Віп тури" } },
+                new { Title = "Керування акаунтом", Items = new[] { "Персональні дані", "Мандрівки" } },
+                new { Title = "Керування помешкеннями", Items = new[] { "Додати помешкання", "Налаштування оголошеня" } },
+                new { Title = "Налаштування", Items = new[] { "Налаштування розсилки" } }
+                };
                 }
+
                 @foreach (var sectionn in menuSections)
                 {
                     <div class="bg-white rounded-lg border-2 border-[#09B3C8] p-6 hover:shadow-sm transition-shadow">
                         <h3 class="text-lg font-semibold text-livo-text-primary mb-4">
-                             @sectionn.Title
+                            @sectionn.Title
                         </h3>
                         <ul class="space-y-3">
                             @foreach (var item in sectionn.Items)
                             {
                                 <li class="rounded-lg border-2 border-[#BBBBBB] p-1.5">
-                                    <button class="flex items-center justify-between w-full text-left text-livo-text-secondary hover:text-livo-text-primary transition-colors">
-                                        <span>@item</span>
-                                        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                                        </svg>
-                                    </button>
+                                    @if (sectionn.Title == "Керування акаунтом" && item == "Персональні дані")
+                                    {
+                                        <a asp-controller="Profile" asp-action="Profile"
+                                           class="menu-link">
+                                            <span>@item</span>
+                                            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                      d="M9 5l7 7-7 7" />
+                                            </svg>
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <button class="menu-link">
+                                            <span>@item</span>
+                                            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                      d="M9 5l7 7-7 7" />
+                                            </svg>
+                                        </button>
+                                    }
                                 </li>
                             }
                         </ul>
@@ -40,7 +55,5 @@
         </div>
     </main>
 
-    <!-- Footer (same) -->
     @await Html.PartialAsync("HomeSection/_FooterSection")
-
 </div>

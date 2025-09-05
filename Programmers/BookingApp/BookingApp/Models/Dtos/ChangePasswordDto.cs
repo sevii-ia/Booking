@@ -10,9 +10,5 @@ namespace BookingApp.Models.Dtos
         [Required(ErrorMessage = "Вкажіть новий пароль")]
         [MinLength(6, ErrorMessage = "Пароль має містити мінімум 6 символів")]
         public string NewPassword { get; set; } = string.Empty;
-
-        [Required(ErrorMessage = "Підтвердіть новий пароль")]
-        [Compare("NewPassword", ErrorMessage = "Паролі не співпадають")]
-        public string ConfirmNewPassword { get; set; } = string.Empty;
     }
 }

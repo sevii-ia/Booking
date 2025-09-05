@@ -28,6 +28,7 @@ namespace BookingApp.Services
                 throw new Exception("Користувача не знайдено");
 
             user.OwnerType = dto.OwnerType;
+            user.UserName = dto.UserName;
             user.LastName = dto.LastName;
             user.Birthday = dto.Birthday;
             user.FirstName = dto.FirstName; // Added
@@ -39,6 +40,7 @@ namespace BookingApp.Services
             var result = await _userManager.UpdateAsync(user);
             if (!result.Succeeded)
                 throw new Exception(string.Join("; ", result.Errors.Select(e => e.Description)));
+
         }
 
         public async Task RegisterHostAsync(RegisterHostDto dto)
@@ -193,8 +195,52 @@ namespace BookingApp.Services
             var result = await _userManager.ChangePasswordAsync(user, dto.CurrentPassword, dto.NewPassword);
             if (!result.Succeeded)
                 throw new Exception(string.Join("; ", result.Errors.Select(e => e.Description)));
+
+            var subject = "Ваш пароль було змінено";
+            var body = $@"
+        <p>Вітаємо, {user.FirstName ?? user.UserName}!</p>
+        <p>Ваш пароль у сервісі <b>Booking</b> було успішно змінено {DateTime.Now:dd.MM.yyyy HH:mm}.</p>
+        <p>Якщо це були не ви — негайно зв'яжіться з підтримкою.</p>
+    ";
+
+            await _emailService.SendEmailAsync(new[] { user.Email }, subject, body, isHtml: true);
+        }
+        public async Task<IdentityResult> UpdateUserAsync(int userId, UpdateUserProfileDto dto)
+        {
+            var user = await _userManager.FindByIdAsync(userId.ToString());
+            if (user == null)
+                throw new Exception("Користувача не знайдено");
+
+            user.FirstName = dto.FirstName;
+            user.LastName = dto.LastName;
+            user.Birthday = dto.Birthday;
+            user.Email = dto.Email;
+            user.UserName = dto.UserName;
+            user.PhoneNumber = dto.PhoneNumber;
+            if (!string.IsNullOrWhiteSpace(dto.Citizenship))
+                user.Citizenship = dto.Citizenship;
+
+            if (!string.IsNullOrWhiteSpace(dto.Sex))
+                user.Sex = dto.Sex;
+
+            if (!string.IsNullOrWhiteSpace(dto.OwnerType))
+                user.OwnerType = dto.OwnerType;
+
+            if (!string.IsNullOrWhiteSpace(dto.UserPhotoUrl))
+                user.UserPhotoUrl = dto.UserPhotoUrl;
+
+
+            var result = await _userManager.UpdateAsync(user);
+
+            if (result.Succeeded)
+            {
+                await _signInManager.RefreshSignInAsync(user);
+            }
+
+            return result;
         }
 
-
     }
+
+
 }

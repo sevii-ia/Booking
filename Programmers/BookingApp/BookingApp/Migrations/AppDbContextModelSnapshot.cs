@@ -241,11 +241,10 @@ namespace BookingApp.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("int");
 
-                    b.Property<DateTime>("Birthday")
+                    b.Property<DateTime?>("Birthday")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Citizenship")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ConcurrencyStamp")
@@ -303,7 +302,6 @@ namespace BookingApp.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Sex")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("TwoFactorEnabled")
@@ -335,7 +333,7 @@ namespace BookingApp.Migrations
                             AccessFailedCount = 0,
                             Birthday = new DateTime(1985, 3, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Citizenship = "Україна",
-                            ConcurrencyStamp = "7d6f2e52-6667-41d1-bdcf-b9898bdde266",
+                            ConcurrencyStamp = "077ffea8-ccda-4a2a-8bc0-b89107cf2937",
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "realtor.lviv@example.com",
                             EmailConfirmed = true,
@@ -355,7 +353,7 @@ namespace BookingApp.Migrations
                             AccessFailedCount = 0,
                             Birthday = new DateTime(1990, 7, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Citizenship = "Україна",
-                            ConcurrencyStamp = "4f834381-2f79-4585-97d8-87b72d158bfe",
+                            ConcurrencyStamp = "eebe4996-23b8-45c1-ae94-4993ecc6f4ca",
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "realtor.kyiv@example.com",
                             EmailConfirmed = true,
@@ -375,7 +373,7 @@ namespace BookingApp.Migrations
                             AccessFailedCount = 0,
                             Birthday = new DateTime(1995, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Citizenship = "Україна",
-                            ConcurrencyStamp = "04495014-8947-47bb-bc47-94b1dce25ab7",
+                            ConcurrencyStamp = "66de2399-88b0-4853-a97a-7059299fefd9",
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "client1@example.com",
                             EmailConfirmed = true,
@@ -395,7 +393,7 @@ namespace BookingApp.Migrations
                             AccessFailedCount = 0,
                             Birthday = new DateTime(1993, 5, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Citizenship = "Україна",
-                            ConcurrencyStamp = "9d4d9284-64c0-4642-ad77-83b60612fcf7",
+                            ConcurrencyStamp = "8dc3febf-d10c-4ad8-a6a8-4f0547fa64e1",
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "client2@example.com",
                             EmailConfirmed = true,
@@ -1855,7 +1853,7 @@ namespace BookingApp.Migrations
             modelBuilder.Entity("BookingApp.Models.Entities.ListingBedrooms", b =>
                 {
                     b.HasOne("BookingApp.Models.Entities.Listing", "Listing")
-                        .WithMany()
+                        .WithMany("Bedrooms")
                         .HasForeignKey("ListingId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -2014,6 +2012,8 @@ namespace BookingApp.Migrations
 
             modelBuilder.Entity("BookingApp.Models.Entities.Listing", b =>
                 {
+                    b.Navigation("Bedrooms");
+
                     b.Navigation("Bookings");
 
                     b.Navigation("ListingAvailabilities");
