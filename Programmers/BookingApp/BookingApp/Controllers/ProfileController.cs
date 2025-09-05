@@ -10,11 +10,16 @@ public class ProfileController : Controller
 {
     private readonly IUserService _userService;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly SignInManager<ApplicationUser> _signInManager;
 
-    public ProfileController(IUserService userService, UserManager<ApplicationUser> userManager)
+    public ProfileController(
+        IUserService userService,
+        UserManager<ApplicationUser> userManager,
+        SignInManager<ApplicationUser> signInManager)
     {
         _userService = userService;
         _userManager = userManager;
+        _signInManager = signInManager;
     }
 
     [HttpGet("/travel-and-reservations")]
@@ -31,8 +36,7 @@ public class ProfileController : Controller
             Email = user.Email,
             Citizenship = user.Citizenship,
             OwnerType = user.OwnerType,
-            PhoneNumber = user.PhoneNumber,
-            // Add others if fetched from DB/user
+            PhoneNumber = user.PhoneNumber
         };
         return View("~/Views/User/Index.cshtml", dto);
     }
@@ -51,8 +55,7 @@ public class ProfileController : Controller
             Email = user.Email,
             Citizenship = user.Citizenship,
             OwnerType = user.OwnerType,
-            PhoneNumber = user.PhoneNumber,
-            // Add others if fetched from DB/user
+            PhoneNumber = user.PhoneNumber
         };
         return View("~/Views/User/Menu.cshtml", dto);
     }
@@ -72,19 +75,42 @@ public class ProfileController : Controller
             Email = user.Email,
             Citizenship = user.Citizenship,
             OwnerType = user.OwnerType,
-            PhoneNumber = user.PhoneNumber
+            PhoneNumber = user.PhoneNumber,
+            UserName = user.UserName,
+            UserPhotoUrl = user.UserPhotoUrl
         };
         return View("~/Views/User/Profile.cshtml", dto);
     }
 
-    [HttpPost("/profile")]
-    public async Task<IActionResult> Index(UpdateUserProfileDto dto)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> UpdateProfile(UpdateUserProfileDto dto)
     {
+        if (!ModelState.IsValid)
+        {
+            var errors = ModelState.Values
+                .SelectMany(v => v.Errors)
+                .Select(e => e.ErrorMessage);
+            TempData["Error"] = string.Join("; ", errors);
+            return View("~/Views/User/Profile.cshtml", dto);
+        }
+
         var userId = int.Parse(_userManager.GetUserId(User));
-        await _userService.UpdateHostProfileAsync(userId, dto);
+
+        var result = await _userService.UpdateUserAsync(userId, dto);
+
+        if (!result.Succeeded)
+        {
+            TempData["Error"] = string.Join("; ", result.Errors.Select(e => e.Description));
+            return View("~/Views/User/Profile.cshtml", dto);
+        }
+        var updatedUser = await _userManager.FindByIdAsync(userId.ToString());
+        await _signInManager.RefreshSignInAsync(updatedUser);
+
         TempData["Message"] = "Дані успішно оновлено ✅";
-        return Redirect("/profile");
+        return RedirectToAction("Profile");
     }
+
     [HttpPost("/profile/change-password")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ChangePassword(string CurrentPassword, string NewPassword, string ConfirmPassword)
@@ -107,5 +133,78 @@ public class ProfileController : Controller
             TempData["Error"] = ex.Message;
         }
         return Redirect("/profile");
+    }
+    [HttpPost("/profile/request-password-change")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RequestPasswordChange()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null)
+        {
+            TempData["Error"] = "Користувача не знайдено.";
+            return Redirect("/profile");
+        }
+
+        await _userService.SendPasswordResetCodeAsync(user.Email);
+        TempData["UserEmail"] = user.Email;
+        return RedirectToAction("EnterPasswordChangeCode");
+    }
+    [HttpGet("/profile/enter-password-change-code")]
+    public IActionResult EnterPasswordChangeCode()
+    {
+        return View("~/Views/User/EnterPasswordChangeCode.cshtml");
+    }
+
+    [HttpPost("/profile/verify-password-change-code")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> VerifyPasswordChangeCode(string code)
+    {
+        var email = TempData["UserEmail"]?.ToString();
+        if (string.IsNullOrEmpty(email))
+        {
+            TempData["Error"] = "Сесія зміни пароля втрачена.";
+            return Redirect("/profile");
+        }
+
+        var isValid = await _userService.ValidatePasswordResetCodeAsync(email, code);
+        if (!isValid)
+        {
+            TempData["Error"] = "Невірний код.";
+            return RedirectToAction("EnterPasswordChangeCode");
+        }
+
+        TempData["UserEmail"] = email;
+        return RedirectToAction("SetNewPassword");
+    }
+    [HttpGet("/profile/set-new-password")]
+    public IActionResult SetNewPassword()
+    {
+        var email = TempData["UserEmail"]?.ToString();
+        if (string.IsNullOrEmpty(email))
+        {
+            TempData["Error"] = "Сесія зміни пароля втрачена.";
+            return Redirect("/profile");
+        }
+        return View("~/Views/User/SetNewPassword.cshtml", new ResetPasswordDto { Email = email });
+    }
+
+    [HttpPost("/profile/set-new-password")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SetNewPassword(ResetPasswordDto dto)
+    {
+        if (!ModelState.IsValid)
+            return View("~/Views/User/SetNewPassword.cshtml", dto);
+
+        try
+        {
+            await _userService.ResetPasswordAsync(dto);
+            TempData["Message"] = "Пароль успішно змінено ✅";
+            return Redirect("/profile");
+        }
+        catch (Exception ex)
+        {
+            TempData["Error"] = ex.Message;
+            return View("~/Views/User/SetNewPassword.cshtml", dto);
+        }
     }
 }
