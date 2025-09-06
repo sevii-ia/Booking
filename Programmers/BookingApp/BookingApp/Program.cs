@@ -73,6 +73,7 @@ namespace BookingApp
             builder.Services.AddScoped<IGoogleAuthService, GoogleAuthService>();
             builder.Services.AddScoped<IGeocodingService, GeocodingService>();
             builder.Services.AddScoped<IImageService, ImageService>();
+            builder.Services.AddScoped<IFavoriteService, FavoriteService>();
             builder.Services.AddMemoryCache();
             builder.Services.AddHttpClient();
 
@@ -85,6 +86,7 @@ namespace BookingApp
             builder.Services.AddScoped<IRepository<Address>, Repository<Address>>();
             builder.Services.AddScoped<IRepository<ListingBedrooms>, Repository<ListingBedrooms>>();
             builder.Services.AddScoped<IRepository<ListingAmenities>, Repository<ListingAmenities>>();
+            builder.Services.AddScoped<IRepository<Favorite>, Repository<Favorite>>();
 
 
 

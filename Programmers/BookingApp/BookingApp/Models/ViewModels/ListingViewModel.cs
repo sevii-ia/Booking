@@ -31,6 +31,7 @@
         public string Category { get; set; }
         public List<string> Amenities { get; set; }
         public List<BedroomViewModel> Bedrooms { get; set; }
+        public bool IsFavorite { get; set; }
     }
 
     public class ReviewViewModel
