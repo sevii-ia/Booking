@@ -1,0 +1,40 @@
+﻿@model IEnumerable<BookingApp.Models.Entities.Booking>
+
+@{
+    ViewData["Title"] = "Bookings";
+}
+
+<h2>Bookings</h2>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Заїзд</th>
+            <th>Виїзд</th>
+            <th>К-сть ночей</th>
+            <th>Сума (UAH)</th>
+            <th>Статус</th>
+            <th>Оголошення</th>
+            <th>Клієнт</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            var nights = (item.CheckOutDate.Date - item.CheckInDate.Date).Days;
+            if (nights < 1) nights = 1; // мінімум 1 ніч
+            var total = nights * (item.Listing?.PricePerDay ?? 0);
+
+            <tr>
+                <td>@item.CheckInDate.ToString("dd.MM.yyyy HH:mm")</td>
+                <td>@item.CheckOutDate.ToString("dd.MM.yyyy HH:mm")</td>
+
+                <td>@nights</td>
+                <td>@total</td>
+                <td>@item.Status</td>
+                <td>@item.Listing?.Title</td>
+                <td>@item.Client?.UserName</td>
+            </tr>
+        }
+    </tbody>
+</table>

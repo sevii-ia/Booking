@@ -1,0 +1,104 @@
+﻿/* ---------------- TOP BAR ---------------- */
+.booking-topbar {
+    background-color: #6ed6dc;
+    padding: 10px 0;
+}
+
+    .booking-topbar .logo {
+        font-size: 22px;
+        font-weight: bold;
+        color: #003b46;
+    }
+
+    .booking-topbar .flag-icon {
+        width: 20px;
+        height: auto;
+        border-radius: 2px;
+    }
+
+/* ---------------- BOOKING LAYOUT ---------------- */
+.booking-container {
+    margin-top: 20px;
+}
+
+.booking-card {
+    background: #fff;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #e3e3e3;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.04);
+}
+
+.section-title {
+    font-weight: 600;
+    margin-bottom: 10px;
+    font-size: 16px;
+    color: #374151;
+}
+
+.old-price {
+    text-decoration: line-through;
+    color: #999;
+}
+
+.discount {
+    color: #d9534f;
+    font-weight: 600;
+}
+
+.total {
+    font-weight: 700;
+    color: #28a745;
+    font-size: 18px;
+}
+
+/* ---------------- FORM ELEMENTS ---------------- */
+.booking-form label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    font-size: 15px;
+    color: #374151;
+}
+
+/* Custom textarea */
+.booking-form .form-control.custom-textarea {
+    border: 2px solid #d1d5db !important;
+    border-radius: 12px !important;
+    padding: 14px 16px !important;
+    font-size: 15px !important;
+    line-height: 1.5 !important;
+    background-color: #fafafa !important;
+    resize: vertical;
+    min-height: 120px;
+    transition: all 0.2s ease-in-out;
+}
+
+    .booking-form .form-control.custom-textarea:focus {
+        border-color: #2563eb !important; /* blue */
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.25) !important;
+        background-color: #fff !important;
+        outline: none;
+    }
+
+/* Placeholder styling */
+.booking-form .form-control::placeholder {
+    color: #9ca3af;
+    font-style: italic;
+}
+
+/* ---------------- BUTTONS ---------------- */
+.btn-booking {
+    background-color: #20c997;
+    border: none;
+    padding: 12px;
+    font-weight: 600;
+    color: #fff;
+    border-radius: 8px;
+    transition: 0.2s ease-in-out;
+    width: 100%;
+}
+
+    .btn-booking:hover {
+        background-color: #17a589;
+    }

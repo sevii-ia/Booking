@@ -124,8 +124,9 @@ namespace BookingApp.Services
                         !_context.Bookings.Any(b =>
                             b.ListingId == l.Id &&
                             b.Status != BookingStatus.Pending &&
-                            (b.CheckInDate <= model.CheckOutDate.Value.TimeOfDay &&
-                             b.CheckOutDate >= model.CheckInDate.Value.TimeOfDay)
+                            (b.CheckInDate <= model.CheckOutDate.Value &&
+                            b.CheckOutDate >= model.CheckInDate.Value)
+
                         )
                     ));
                     _logger.LogInformation($"Applied date filter: CheckIn={model.CheckInDate.Value.Date}, CheckOut={model.CheckOutDate.Value.Date}");

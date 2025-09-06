@@ -27,14 +27,20 @@ namespace BookingApp.Services
             if (user == null)
                 throw new Exception("Користувача не знайдено");
 
-            user.OwnerType = dto.OwnerType;
+            user.FirstName = dto.FirstName;
             user.LastName = dto.LastName;
+            user.Sex = dto.Sex;
             user.Birthday = dto.Birthday;
+            user.Email = dto.Email;            // ⚠ if email is used for login, be careful (identity lockout rules apply)
+            user.Citizenship = dto.Citizenship;
+            user.OwnerType = dto.OwnerType;
+            user.PhoneNumber = dto.PhoneNumber;
 
             var result = await _userManager.UpdateAsync(user);
             if (!result.Succeeded)
                 throw new Exception(string.Join("; ", result.Errors.Select(e => e.Description)));
         }
+
 
         public async Task RegisterHostAsync(RegisterHostDto dto)
         {
@@ -110,36 +116,41 @@ namespace BookingApp.Services
                 throw new Exception("Користувача з такою поштою не знайдено.");
 
             var code = await _emailService.GenerateCodeAsync(email);
-            var subject = "Код підтвердження — Booking";
+            var subject = "Код підтвердження — Livo";
 
             var htmlBody = $@"
-        <!doctype html>
-        <html>
-        <head>
-        <meta charset='UTF-8'>
-        <meta name='viewport' content='width=device-width,initial-scale=1'>
-        <style>
-            body {{ margin: 0; padding: 0; background: #f4f4f8; font-family: Arial, sans-serif; }}
-            .container {{ max-width: 600px; margin: 40px auto; background: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }}
-            .header {{ background-color: #006cff; color: #fff; padding: 20px; text-align: center; font-size: 22px; font-weight: bold; }}
-            .content {{ padding: 30px; color: #333; }}
-            .code {{ display: block; background: #eef2ff; color: #006cff; font-size: 28px; font-weight: bold; text-align: center; padding: 20px; margin: 20px auto; width: fit-content; border-radius: 6px; letter-spacing: 4px; }}
-            .footer {{ padding: 20px; font-size: 14px; color: #777; text-align: center; background: #f9fafb; }}
-        </style>
-        </head>
-        <body>
-        <div class='container'>
-            <div class='header'>Booking</div>
-            <div class='content'>
-            <p>Привіт,</p>
-            <p>Ваш код для підтвердження особи:</p>
-            <span class='code'>{code}</span>
-            <p>Цей код дійсний протягом 10 хвилин. Якщо ви не надсилали цей запит — просто проігноруйте лист.</p>
+            <!doctype html>
+            <html>
+            <head>
+            <meta charset='UTF-8'>
+            <meta name='viewport' content='width=device-width,initial-scale=1'>
+            <style>
+                body {{ margin: 0; padding: 0; background: #f4f4f8; font-family: Arial, sans-serif; }}
+                .container {{ max-width: 600px; margin: 40px auto; background: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }}
+                .header {{ background-color: #46818F; color: #fff; padding: 20px; text-align: center; font-size: 22px; font-weight: bold; }}
+                .logo {{ display: block; margin: 0 auto 10px auto; width: 60px; height: auto; }}
+                .content {{ padding: 30px; color: #333; }}
+                .code {{ display: block; background: #eef2ff; color: #46818F; font-size: 28px; font-weight: bold; text-align: center; padding: 20px; margin: 20px auto; width: fit-content; border-radius: 6px; letter-spacing: 4px; }}
+                .footer {{ padding: 20px; font-size: 14px; color: #777; text-align: center; background: #f9fafb; }}
+            </style>
+            </head>
+            <body>
+            <div class='container'>
+                <div class='header'>
+                    <img src='@Url.Content(""~/images/ui/icons/logo.svg"")' alt='Livo Logo' class='logo' />
+                    Livo
+                </div>
+                <div class='content'>
+                    <p>Привіт,</p>
+                    <p>Ваш код для підтвердження особи:</p>
+                    <span class='code'>{{code}}</span>
+                    <p>Цей код дійсний протягом 10 хвилин. Якщо ви не надсилали цей запит — просто проігноруйте лист.</p>
+                </div>
+                <div class='footer'>© {{DateTime.UtcNow.Year}} Livo. Усі права захищені.</div>
             </div>
-            <div class='footer'>© {DateTime.UtcNow.Year} Booking. Ус права захищені.</div>
-        </div>
-        </body>
-        </html>
+            </body>
+            </html>
+
         ";
 
             await _emailService.SendEmailAsync(new[] { email }, subject, htmlBody, isHtml: true);

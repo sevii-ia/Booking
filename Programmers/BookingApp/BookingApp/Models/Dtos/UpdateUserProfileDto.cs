@@ -28,7 +28,9 @@ namespace BookingApp.Models.Dtos
         public string Citizenship { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Вкажіть стать")]
+        [RegularExpression("Male|Female|Other", ErrorMessage = "Некоректне значення статі")]
         public string Sex { get; set; } = string.Empty;
+
 
         [Required(ErrorMessage = "Вкажіть тип власника")]
         public string OwnerType { get; set; } = string.Empty;

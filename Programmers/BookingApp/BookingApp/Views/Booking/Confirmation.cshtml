@@ -1,0 +1,72 @@
+﻿@model BookingApp.Models.ViewModels.ConfirmationViewModel
+@await Html.PartialAsync("_HeaderSection")
+
+<div class="container mx-auto py-12 px-4">
+    <div class="max-w-5xl mx-auto bg-white rounded-2xl shadow-lg overflow-hidden">
+        <!-- Header -->
+        <div class="bg-blue-600 text-white px-8 py-6 flex justify-between items-center">
+            <h1 class="text-2xl font-bold">Підтвердження бронювання</h1>
+            <span class="text-sm">Booking ID: <strong>@Model.BookingId</strong></span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 p-8">
+            <!-- LEFT: Booking Summary -->
+            <div class="md:col-span-1 border-r pr-6">
+                <h2 class="text-lg font-semibold mb-4">Інформація про бронювання</h2>
+                <p><strong>Номер житла:</strong> @Model.ListingTitle</p>
+                <p><strong>Заїзд:</strong> @Model.CheckInDate.ToString("dd MMM, yyyy HH:mm")</p>
+                <p><strong>Виїзд:</strong> @Model.CheckOutDate.ToString("dd MMM, yyyy HH:mm")</p>
+                <hr class="my-4 border-gray-300" />
+                <h3 class="text-lg font-semibold mb-2">Деталі ціни</h3>
+                <p><strong>Всього:</strong> <span class="text-blue-600 font-bold">@Model.Total.ToString("C0", System.Globalization.CultureInfo.GetCultureInfo("uk-UA"))</span></p>
+                <p class="text-sm text-gray-500 mt-2">Ціна включає всі податки та збори.</p>
+            </div>
+
+            <!-- RIGHT: Guest Info & Payment -->
+            <div class="md:col-span-2 pl-6">
+                <h2 class="text-xl font-semibold mb-6">Інформація про гостя</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <div>
+                        <p class="text-gray-600 text-sm">Ім'я</p>
+                        <p class="font-medium">@Model.FirstName</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-600 text-sm">Прізвище</p>
+                        <p class="font-medium">@Model.LastName</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-600 text-sm">Email</p>
+                        <p class="font-medium">@Model.Email</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-600 text-sm">Телефон</p>
+                        <p class="font-medium">@Model.PhoneNumber</p>
+                    </div>
+                </div>
+
+                <h2 class="text-xl font-semibold mb-4">Платіжна інформація</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-gray-600 text-sm">Метод оплати</p>
+                        <p class="font-medium">@Model.PaymentMethod</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-600 text-sm">Останні 4 цифри картки</p>
+                        <p class="font-medium">@Model.CardLast4</p>
+                    </div>
+                </div>
+
+                <div class="mt-8 p-4 bg-green-50 border-l-4 border-green-400 text-green-700 rounded-lg shadow-sm">
+                    <p class="font-semibold">Ваше бронювання успішно підтверджено!</p>
+                    <p>Будь ласка, збережіть цей номер бронювання для підтвердження під час заїзду.</p>
+                </div>
+
+                <div class="mt-6 flex justify-end">
+                    <a asp-controller="Home" asp-action="Index" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow transition">
+                        Повернутись на головну
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

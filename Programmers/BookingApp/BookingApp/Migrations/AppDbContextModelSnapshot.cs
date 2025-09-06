@@ -335,7 +335,7 @@ namespace BookingApp.Migrations
                             AccessFailedCount = 0,
                             Birthday = new DateTime(1985, 3, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Citizenship = "Україна",
-                            ConcurrencyStamp = "7d6f2e52-6667-41d1-bdcf-b9898bdde266",
+                            ConcurrencyStamp = "ac99cf84-2910-4775-b92f-710d7f24057f",
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "realtor.lviv@example.com",
                             EmailConfirmed = true,
@@ -355,7 +355,7 @@ namespace BookingApp.Migrations
                             AccessFailedCount = 0,
                             Birthday = new DateTime(1990, 7, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Citizenship = "Україна",
-                            ConcurrencyStamp = "4f834381-2f79-4585-97d8-87b72d158bfe",
+                            ConcurrencyStamp = "2d781f0e-8710-497c-9dfe-2da8a949ad4f",
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "realtor.kyiv@example.com",
                             EmailConfirmed = true,
@@ -375,7 +375,7 @@ namespace BookingApp.Migrations
                             AccessFailedCount = 0,
                             Birthday = new DateTime(1995, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Citizenship = "Україна",
-                            ConcurrencyStamp = "04495014-8947-47bb-bc47-94b1dce25ab7",
+                            ConcurrencyStamp = "94a868e3-ff32-48f1-8bf6-cf7356e2a0a7",
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "client1@example.com",
                             EmailConfirmed = true,
@@ -395,7 +395,7 @@ namespace BookingApp.Migrations
                             AccessFailedCount = 0,
                             Birthday = new DateTime(1993, 5, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Citizenship = "Україна",
-                            ConcurrencyStamp = "9d4d9284-64c0-4642-ad77-83b60612fcf7",
+                            ConcurrencyStamp = "786e52c4-e4e0-47e7-8c4c-d33a3b6bc244",
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "client2@example.com",
                             EmailConfirmed = true,
@@ -422,20 +422,55 @@ namespace BookingApp.Migrations
                     b.Property<int?>("ApplicationUserId")
                         .HasColumnType("int");
 
-                    b.Property<TimeSpan>("CheckInDate")
-                        .HasColumnType("time");
+                    b.Property<string>("ArrivalTime")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<TimeSpan>("CheckOutDate")
-                        .HasColumnType("time");
+                    b.Property<string>("BedPreference")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CheckInDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CheckOutDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("ClientId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Country")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsBusinessTrip")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsForMyself")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("ListingId")
                         .HasColumnType("int");
+
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SpecialRequests")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -454,21 +489,35 @@ namespace BookingApp.Migrations
                         new
                         {
                             Id = 1,
-                            CheckInDate = new TimeSpan(0, 0, 0, 14, 0),
-                            CheckOutDate = new TimeSpan(0, 0, 0, 11, 0),
+                            CheckInDate = new DateTime(2025, 8, 26, 14, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckOutDate = new DateTime(2025, 8, 28, 12, 0, 0, 0, DateTimeKind.Unspecified),
                             ClientId = 3,
+                            Country = "",
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "",
+                            FirstName = "",
+                            IsBusinessTrip = false,
+                            IsForMyself = false,
+                            LastName = "",
                             ListingId = 1,
+                            PhoneNumber = "",
                             Status = 1
                         },
                         new
                         {
                             Id = 2,
-                            CheckInDate = new TimeSpan(0, 0, 0, 14, 0),
-                            CheckOutDate = new TimeSpan(0, 0, 0, 11, 0),
+                            CheckInDate = new DateTime(2025, 8, 26, 14, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckOutDate = new DateTime(2025, 8, 28, 12, 0, 0, 0, DateTimeKind.Unspecified),
                             ClientId = 4,
+                            Country = "",
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "",
+                            FirstName = "",
+                            IsBusinessTrip = false,
+                            IsForMyself = false,
+                            LastName = "",
                             ListingId = 2,
+                            PhoneNumber = "",
                             Status = 0
                         });
                 });
@@ -1855,7 +1904,7 @@ namespace BookingApp.Migrations
             modelBuilder.Entity("BookingApp.Models.Entities.ListingBedrooms", b =>
                 {
                     b.HasOne("BookingApp.Models.Entities.Listing", "Listing")
-                        .WithMany()
+                        .WithMany("Bedrooms")
                         .HasForeignKey("ListingId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -2014,6 +2063,8 @@ namespace BookingApp.Migrations
 
             modelBuilder.Entity("BookingApp.Models.Entities.Listing", b =>
                 {
+                    b.Navigation("Bedrooms");
+
                     b.Navigation("Bookings");
 
                     b.Navigation("ListingAvailabilities");

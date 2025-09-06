@@ -1,0 +1,46 @@
+﻿@model BookingApp.Models.ViewModels.CreateBookingViewModel
+@await Html.PartialAsync("_HeaderSection")
+
+<div class="container mx-auto py-12 px-4">
+    <div class="max-w-6xl mx-auto bg-white rounded-2xl shadow-lg overflow-hidden">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 p-8">
+            <div class="md:col-span-1 border-r pr-6">
+                <h2 class="text-lg font-semibold mb-4">Інформація про бронювання</h2>
+                <p><strong>Заїзд:</strong> @Model.Booking.CheckInDate.ToString("dd MMM, yyyy HH:mm")</p>
+                <p><strong>Виїзд:</strong> @Model.Booking.CheckOutDate.ToString("dd MMM, yyyy HH:mm")</p>
+                <p><strong>Тривалість:</strong> @Model.Nights @((Model.Nights == 1) ? "ніч" : "ночей")</p>
+                <hr class="my-4 border-gray-300" />
+                <h3 class="text-lg font-semibold mb-2">Деталі ціни</h3>
+                @if (Model.Listing != null)
+                {
+                    var basePrice = Model.Listing.PricePerDay * Model.Nights;
+                    var discount = basePrice * 0.10m;
+                    var total = basePrice - discount;
+                    <p>Ціна за ніч: <span>@Model.Listing.PricePerDay.ToString("C0", System.Globalization.CultureInfo.GetCultureInfo("uk-UA"))</span></p>
+                    <p>Початкова ціна: <span class="line-through">@basePrice.ToString("C0", System.Globalization.CultureInfo.GetCultureInfo("uk-UA"))</span></p>
+                    <p>Знижка: <span class="text-green-600">-@discount.ToString("C0", System.Globalization.CultureInfo.GetCultureInfo("uk-UA"))</span></p>
+                    <h3 class="text-xl font-bold mt-2">Усього: @total.ToString("C0", System.Globalization.CultureInfo.GetCultureInfo("uk-UA"))</h3>
+                }
+            </div>
+
+            <div class="md:col-span-2 pl-6">
+                <h2 class="text-2xl font-semibold mb-6">Оформлення бронювання</h2>
+
+                <div class="mb-6">
+                    <img class="w-full h-64 object-cover rounded-xl shadow-md mb-4"
+                         src="@((Model.Listing?.Photos?.FirstOrDefault()?.Url != null) ? Url.Content("~/" + Model.Listing.Photos.First().Url) : "/images/no-photo.png")"
+                         alt="Listing image" />
+                    <h3 class="text-xl font-medium">@Model.Listing?.Title</h3>
+                    <p class="text-gray-600 mt-1">@Model.Listing?.Description</p>
+                </div>
+
+                <a asp-controller="Booking"
+                   asp-action="CreateBookingRedirect"
+                   asp-route-listingId="@Model.ListingId"
+                   class="block w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg shadow-md text-center transition">
+                    Перейти до оформлення
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
