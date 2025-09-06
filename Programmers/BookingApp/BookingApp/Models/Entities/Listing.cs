@@ -51,6 +51,8 @@ namespace BookingApp.Models.Entities
         public ICollection<Review> Reviews { get; set; } = new List<Review>();
         public ICollection<ListingBedrooms> Bedrooms { get; set; } = new List<ListingBedrooms>();
         public ICollection<ListingAvailability> ListingAvailabilities { get; set; } = new List<ListingAvailability>();
+        public ICollection<Favorite> FavoritedBy { get; set; } = new List<Favorite>();
+
 
     }
 }
