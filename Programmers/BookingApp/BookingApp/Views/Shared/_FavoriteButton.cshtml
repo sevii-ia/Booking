@@ -1,0 +1,19 @@
+﻿@model BookingApp.Models.ViewModels.FavoriteButtonViewModel
+
+@Html.AntiForgeryToken()
+
+<button type="button"
+        class="favorite-btn @Model.ButtonStyle"
+        data-listing-id="@Model.ListingId"
+        data-is-favorite="@Model.IsFavorite.ToString().ToLower()"
+        aria-label="Додати у обране">
+    @if (Model.IsFavorite)
+    {
+        <i class="fa-solid fa-heart text-red-500"></i>
+    }
+    else
+    {
+        <i class="fa-regular fa-heart text-black"></i>
+    }
+</button>
+

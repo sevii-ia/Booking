@@ -22,7 +22,9 @@ namespace BookingApp.Models.Entities
         public ICollection<RealtorRating> RealtorRatingsGiven { get; set; } = new List<RealtorRating>();
         public ICollection<RealtorRating> RealtorRatingsReceived { get; set; } = new List<RealtorRating>();
         public ICollection<AdminLog> AdminLogs { get; set; } = new List<AdminLog>();
-        public ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
+        //public ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
+        public ICollection<Favorite> Favorites { get; set; } = new List<Favorite>();
+
 
     }
 }
