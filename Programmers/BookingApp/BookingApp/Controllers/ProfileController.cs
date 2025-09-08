@@ -71,7 +71,7 @@ public class ProfileController : Controller
             FirstName = user.FirstName,
             LastName = user.LastName,
             Sex = user.Sex,
-            Birthday = user.Birthday,
+            Birthday = user.Birthday.Value.Year == 1 ? DateTime.Now : user.Birthday,
             Email = user.Email,
             Citizenship = user.Citizenship,
             OwnerType = user.OwnerType,
