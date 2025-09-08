@@ -33,7 +33,7 @@ public class HousingController : Controller
     public IActionResult FinalizeListing()
     {
         if (TempData["ListingId"] == null)
-            return RedirectToAction("StepThree"); 
+            return RedirectToAction("StepThree");
 
         var listingId = (int)TempData["ListingId"];
         var vm = new FinalizeListingViewModel
@@ -42,6 +42,7 @@ public class HousingController : Controller
         };
 
         return View(vm);
+
     }
 
     [HttpGet]
@@ -73,6 +74,12 @@ public class HousingController : Controller
             ? JsonConvert.DeserializeObject<ListingCreationDto>(sessionData)
             : new ListingCreationDto();
 
+        var selectedIdsJson = HttpContext.Session.GetString("SelectedAmenitiesIds");
+        listingDto.SelectedAmenitiesIds = !string.IsNullOrEmpty(selectedIdsJson)
+            ? JsonConvert.DeserializeObject<List<int>>(selectedIdsJson)
+            : new List<int>();
+
+
         foreach (var file in model.Photos)
         {
             var path = _imageService.SaveImage(file);
@@ -85,7 +92,6 @@ public class HousingController : Controller
         var listingId = await _listingService.CreateListingAsync(listingDto, userId);
 
         HttpContext.Session.Remove(ListingSessionKey);
-
         TempData["ListingId"] = listingId;
 
         return RedirectToAction("FinalizeListing");

@@ -2,6 +2,9 @@ using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using BookingApp.Models.ViewModels;
 using BookingApp.Services;
+using BookingApp.Interfaces;
+using Microsoft.AspNetCore.Identity;
+using BookingApp.Models.Entities;
 
 namespace BookingApp.Controllers;
 
@@ -9,11 +12,16 @@ public class HomeController : Controller
 {
     private readonly ILogger<HomeController> _logger;
     private readonly SearchService _searchService;
+    private readonly IFavoriteService _favoriteService;
+    private readonly UserManager<ApplicationUser> _userManager;
 
-    public HomeController(ILogger<HomeController> logger, SearchService searchService)
+    public HomeController(ILogger<HomeController> logger, SearchService searchService, IFavoriteService favoriteService,
+            UserManager<ApplicationUser> userManager)
     {
         _logger = logger;
         _searchService = searchService;
+        _favoriteService = favoriteService;
+        _userManager = userManager;
     }
 
     // «верни увагу: async, повертаЇмо HomeIndexViewModel
@@ -32,6 +40,16 @@ public class HomeController : Controller
         {
             // "Ѕронюванн€ будиночк≥в" Ч топ об'Їкт≥в за рейтингом
             model.TopCottages = await _searchService.GetTopRatedListingsAsync(6);
+            if (User.Identity.IsAuthenticated)
+            {
+                var user = await _userManager.GetUserAsync(User);
+                var favorites = await _favoriteService.GetUserFavoritesAsync(user.Id);
+
+                foreach (var cottage in model.TopCottages)
+                {
+                    cottage.IsFavorite = favorites.Contains(cottage.Id);
+                }
+            }
 
             // ћожна наповнити ≥нш≥ блоки Ч наприклад попул€рн≥ об'Їкти
             model.PopularListings = await _searchService.GetTopRatedListingsAsync(8);
