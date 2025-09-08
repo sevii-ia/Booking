@@ -1,5 +1,6 @@
 ﻿using BookingApp.Models.Dtos;
 using BookingApp.Models.Entities;
+using Microsoft.AspNetCore.Identity;
 
 namespace BookingApp.Interfaces
 {
@@ -16,6 +17,8 @@ namespace BookingApp.Interfaces
         Task UpdateHostProfileAsync(int userId, UpdateUserProfileDto dto);
         Task<ApplicationUser> GetUserProfileAsync(int userId);
         Task ChangePasswordAsync(int userId, ChangePasswordDto dto);
+        Task<IdentityResult> UpdateUserAsync(int userId, UpdateUserProfileDto dto);
+
 
     }
 }
