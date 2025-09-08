@@ -333,7 +333,9 @@ namespace BookingApp.Migrations
                             AccessFailedCount = 0,
                             Birthday = new DateTime(1985, 3, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Citizenship = "Україна",
-                            ConcurrencyStamp = "077ffea8-ccda-4a2a-8bc0-b89107cf2937",
+                            
+                            ConcurrencyStamp = "203f0240-d93b-4590-a58d-0a234417490e",
+
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "realtor.lviv@example.com",
                             EmailConfirmed = true,
@@ -353,7 +355,9 @@ namespace BookingApp.Migrations
                             AccessFailedCount = 0,
                             Birthday = new DateTime(1990, 7, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Citizenship = "Україна",
-                            ConcurrencyStamp = "eebe4996-23b8-45c1-ae94-4993ecc6f4ca",
+
+                            ConcurrencyStamp = "262d4664-c23b-4b15-8767-73334a72f9bf",
+
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "realtor.kyiv@example.com",
                             EmailConfirmed = true,
@@ -373,7 +377,9 @@ namespace BookingApp.Migrations
                             AccessFailedCount = 0,
                             Birthday = new DateTime(1995, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Citizenship = "Україна",
-                            ConcurrencyStamp = "66de2399-88b0-4853-a97a-7059299fefd9",
+
+                            ConcurrencyStamp = "a14ae82f-99f7-4b2b-ae84-f852d416f805",
+
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "client1@example.com",
                             EmailConfirmed = true,
@@ -393,7 +399,9 @@ namespace BookingApp.Migrations
                             AccessFailedCount = 0,
                             Birthday = new DateTime(1993, 5, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Citizenship = "Україна",
-                            ConcurrencyStamp = "8dc3febf-d10c-4ad8-a6a8-4f0547fa64e1",
+
+                            ConcurrencyStamp = "0d5fa62a-37b9-471e-a179-0045903eb78e",
+
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "client2@example.com",
                             EmailConfirmed = true,
@@ -631,6 +639,32 @@ namespace BookingApp.Migrations
                             Id = 1,
                             Name = "Україна"
                         });
+                });
+
+            modelBuilder.Entity("BookingApp.Models.Entities.Favorite", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ListingId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ListingId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Favorites");
                 });
 
             modelBuilder.Entity("BookingApp.Models.Entities.Listing", b =>
@@ -1402,43 +1436,6 @@ namespace BookingApp.Migrations
                         });
                 });
 
-            modelBuilder.Entity("BookingApp.Models.Entities.RefreshToken", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("ExpiresAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTime?>("RevokedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Token")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Token")
-                        .IsUnique();
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("RefreshTokens");
-                });
-
             modelBuilder.Entity("BookingApp.Models.Entities.Region", b =>
                 {
                     b.Property<int>("Id")
@@ -1773,6 +1770,25 @@ namespace BookingApp.Migrations
                     b.Navigation("City");
                 });
 
+            modelBuilder.Entity("BookingApp.Models.Entities.Favorite", b =>
+                {
+                    b.HasOne("BookingApp.Models.Entities.Listing", "Listing")
+                        .WithMany("FavoritedBy")
+                        .HasForeignKey("ListingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BookingApp.Models.Entities.ApplicationUser", "User")
+                        .WithMany("Favorites")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Listing");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("BookingApp.Models.Entities.Listing", b =>
                 {
                     b.HasOne("BookingApp.Models.Entities.Address", "Address")
@@ -1891,17 +1907,6 @@ namespace BookingApp.Migrations
                     b.Navigation("Realtor");
                 });
 
-            modelBuilder.Entity("BookingApp.Models.Entities.RefreshToken", b =>
-                {
-                    b.HasOne("BookingApp.Models.Entities.ApplicationUser", "User")
-                        .WithMany("RefreshTokens")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("User");
-                });
-
             modelBuilder.Entity("BookingApp.Models.Entities.Region", b =>
                 {
                     b.HasOne("BookingApp.Models.Entities.Country", "Country")
@@ -1989,13 +1994,13 @@ namespace BookingApp.Migrations
 
                     b.Navigation("Bookings");
 
+                    b.Navigation("Favorites");
+
                     b.Navigation("Listings");
 
                     b.Navigation("RealtorRatingsGiven");
 
                     b.Navigation("RealtorRatingsReceived");
-
-                    b.Navigation("RefreshTokens");
 
                     b.Navigation("Reviews");
                 });
@@ -2015,6 +2020,8 @@ namespace BookingApp.Migrations
                     b.Navigation("Bedrooms");
 
                     b.Navigation("Bookings");
+
+                    b.Navigation("FavoritedBy");
 
                     b.Navigation("ListingAvailabilities");
 

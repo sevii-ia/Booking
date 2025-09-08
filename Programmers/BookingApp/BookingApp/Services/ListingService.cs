@@ -91,21 +91,36 @@ namespace BookingApp.Services
             };
 
             await _listingRepository.AddAsync(listing);
-            await _listingRepository.SaveAsync(); 
+            await _listingRepository.SaveAsync();
 
-            foreach (var roomDto in dto.Bedrooms)
+            if (dto.Bedrooms != null && dto.Bedrooms.Any())
             {
-                var bedroom = new ListingBedrooms
+                foreach (var roomDto in dto.Bedrooms)
                 {
-                    ListingId = listing.Id,
-                    RoomType = roomDto.RoomType,
-                    BedsCount = roomDto.BedsCount
-                };
-                await _bedroomsRepository.AddAsync(bedroom);
+                    var bedroom = new ListingBedrooms
+                    {
+                        ListingId = listing.Id,
+                        RoomType = roomDto.RoomType,
+                        BedsCount = roomDto.BedsCount
+                    };
+                    await _bedroomsRepository.AddAsync(bedroom);
+                }
+                await _bedroomsRepository.SaveAsync();
             }
-            await _bedroomsRepository.SaveAsync();
 
-
+            if (dto.SelectedAmenitiesIds != null && dto.SelectedAmenitiesIds.Any())
+            {
+                foreach (var amenityId in dto.SelectedAmenitiesIds)
+                {
+                    var listingAmenity = new ListingAmenities
+                    {
+                        ListingId = listing.Id,
+                        AmenitiesId = amenityId
+                    };
+                    await _amenitiesRepository.AddAsync(listingAmenity);
+                }
+                await _amenitiesRepository.SaveAsync();
+            }
 
             return listing.Id;
         }

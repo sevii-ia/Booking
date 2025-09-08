@@ -3,6 +3,7 @@
 @{
     ViewData["Title"] = Model.Title ?? "Деталі оголошення";
 }
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 
 @await Html.PartialAsync("_HeaderSection")
 <div class="min-h-screen hotel-bg">
@@ -84,7 +85,17 @@
             </div>
             <div class="flex flex-row lg:flex-row items-center lg:items-end justify-between lg:justify-end gap-4 lg:gap-13">
                 <div class="flex items-center gap-4">
-                    <svg class="w-5 h-5 lg:w-6 lg:h-6 text-[#000000]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>
+                    @* сердечко *@
+                    @Html.AntiForgeryToken()
+
+
+                    @await Html.PartialAsync("_FavoriteButton", new BookingApp.Models.ViewModels.FavoriteButtonViewModel
+                    {
+                        ListingId = Model.Id,
+                        IsFavorite = Model.IsFavorite,
+                        ButtonStyle = "ml-2 flex items-center justify-center w-10 h-10 bg-none "
+                    })
+
                     <svg class="w-5 h-5 lg:w-6 lg:h-6 text-[#000000]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" /></svg>
                 </div>
                 <div class="flex px-3 py-3 justify-center items-center gap-2 rounded-lg bg-[#09B3C8]">
@@ -836,3 +847,62 @@
     @await Html.PartialAsync("HomeSection/_FooterSection")
 
 </div>
+
+
+<script>
+    (function() {
+        function getAntiForgeryToken() {
+            var input = document.querySelector('input[name="__RequestVerificationToken"]');
+            return input ? input.value : null;
+        }
+
+        var antiforgeryToken = getAntiForgeryToken();
+
+        document.addEventListener('click', async function(e) {
+            var btn = e.target.closest('.favorite-btn');
+            if (!btn) return;
+
+            e.preventDefault();
+
+            var listingId = parseInt(btn.dataset.listingId);
+            var isFavorite = btn.dataset.isFavorite === 'true';
+            var url = isFavorite ? '/Listings/RemoveFromFavorites' : '/Listings/AddToFavorites';
+
+            btn.disabled = true;
+
+            try {
+                const resp = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': antiforgeryToken
+                    },
+                    body: JSON.stringify({ listingId: listingId }),
+                    credentials: 'same-origin'
+                });
+
+                if (resp.status === 401) {
+                    window.location.href = '/Account/Login?returnUrl=' + encodeURIComponent(window.location.pathname + window.location.search);
+                    return;
+                }
+
+                if (!resp.ok) throw new Error('Network response was not ok');
+
+                const result = await resp.json();
+
+                btn.dataset.isFavorite = (!isFavorite).toString();
+
+                if (result.action === "added") {
+                    btn.innerHTML = '<i class="fa-solid fa-heart" style="color:#FF0000"></i>';
+                } else {
+                    btn.innerHTML = '<i class="fa-regular fa-heart text-black"></i>';
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Помилка при зміні улюбленого. Спробуйте ще раз.');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+    })();
+</script>

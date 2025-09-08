@@ -57,6 +57,7 @@ namespace BookingApp.Models.Dtos
         [MinLength(1, ErrorMessage = "Додайте хоча б одне фото")]
         public List<string> PhotoPaths { get; set; } = new();
         public List<ListingBedroomsDto> Bedrooms { get; set; } = new List<ListingBedroomsDto>();
+        public List<int> SelectedAmenitiesIds { get; set; } = new List<int>();
     }
     public class FinalizeListingViewModel
     {

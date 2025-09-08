@@ -25,10 +25,11 @@ namespace BookingApp
         public DbSet<ListingPhoto> ListingPhotos { get; set; }
         public DbSet<PropertyTypes> PropertyTypes { get; set; }
         public DbSet<RealtorRating> RealtorRatings { get; set; }  
-        public DbSet<RefreshToken> RefreshTokens { get; set; }
+        //public DbSet<RefreshToken> RefreshTokens { get; set; }
         public DbSet<Region> Regions { get; set; }
         public DbSet<Review> Reviews { get; set; }
         public DbSet<StayTypes> StayTypes { get; set; }
+        public DbSet<Favorite> Favorites { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
