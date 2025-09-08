@@ -5,17 +5,14 @@ namespace BookingApp.Models.Dtos
     public class UpdateUserProfileDto
     {
         [Display(Name = "Ім’я")]
-        [Required(ErrorMessage = "Вкажіть ім'я")]
         public string FirstName { get; set; } = string.Empty;
 
         [Display(Name = "Прізвище")]
-        [Required(ErrorMessage = "Вкажіть прізвище")]
         public string LastName { get; set; } = string.Empty;
 
         [Display(Name = "Дата народження")]
-        [Required(ErrorMessage = "Вкажіть дату народження")]
         [DataType(DataType.Date)]
-        public DateTime? Birthday { get; set; }
+        public DateTime? Birthday { get; set; } = DateTime.Now;
 
         [Display(Name = "Електронна пошта")]
         [Required(ErrorMessage = "Вкажіть email")]
@@ -27,9 +24,8 @@ namespace BookingApp.Models.Dtos
         public string UserName { get; set; } = string.Empty;
 
         [Display(Name = "Номер телефону")]
-        [Required(ErrorMessage = "Вкажіть номер телефону")]
         [Phone(ErrorMessage = "Некоректний номер телефону")]
-        public string PhoneNumber { get; set; } = string.Empty;
+        public string? PhoneNumber { get; set; }
 
         [Display(Name = "Громадянство")]
         public string? Citizenship { get; set; }
