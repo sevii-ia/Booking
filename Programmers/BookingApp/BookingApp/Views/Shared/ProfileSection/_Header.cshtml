@@ -10,6 +10,7 @@
         </a>
 
         <div class="absolute left-1/2 transform -translate-x-1/2">
+            <a href="/" class="block">
             <svg class="w-[142px] h-[45px]" viewBox="0 0 142 45" fill="none">
                 <g clipPath="url(#clip0_117_115)">
                     <path d="M28.3459 30.8256C30.0916 28.3079 31.5567 25.6061 32.715 22.7684C32.715 22.7684 35.8963 18.8567 40.1382 18.4847C44.38 18.1127 44.6345 20.0207 44.6345 20.8604C44.6345 21.7001 44.9155 26.3558 44.6345 27.8971C44.3535 29.4384 42.6355 34.0038 40.9229 35.9171C39.2103 37.8304 37.7415 39.6906 35.9971 40.5781C34.2526 41.4657 26.3523 35.7311 28.3459 30.8256Z" fill="#002027" />
@@ -27,6 +28,7 @@
                     </clipPath>
                 </defs>
             </svg>
+            </a>
         </div>
 
         <div class="flex items-center gap-4">
@@ -50,6 +52,10 @@
                         Вийти
                     </button>
                 </form>
+                <a asp-controller="Menu" asp-action="Index"
+                   class="px-4 py-3 bg-white rounded-lg text-black text-xl font-normal hover:bg-red-100 transition">
+                    Профіль
+                </a>
             }
         </div>
     </nav>
