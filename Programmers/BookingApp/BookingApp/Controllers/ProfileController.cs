@@ -22,6 +22,14 @@ public class ProfileController : Controller
         _signInManager = signInManager;
     }
 
+    [HttpGet("/favorite")]
+    public async Task<IActionResult> FavoritiesAsync()
+    {
+        var userId = int.Parse(_userManager.GetUserId(User));
+        var user = await _userService.GetUserProfileAsync(userId);
+        return View("~/Views/User/Favorities.cshtml", user);
+    }
+
     [HttpGet("/travel-and-reservations")]
     public async Task<IActionResult> Index()
     {
