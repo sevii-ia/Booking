@@ -1,4 +1,8 @@
-﻿@model BookingApp.Models.Entities.ApplicationUser
+﻿@using BookingApp.Models.Entities
+@{
+    var Model = (ApplicationUser)ViewData["CurrentUser"];
+}
+
 @{
     var firstLetter = !string.IsNullOrEmpty(Model.FirstName) ? Model.FirstName.Substring(0, 1).ToUpper() : "?";
 }

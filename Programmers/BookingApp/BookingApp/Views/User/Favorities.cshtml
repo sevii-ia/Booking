@@ -1,5 +1,42 @@
-﻿@model BookingApp.Models.Entities.ApplicationUser
+﻿@using BookingApp.Models.Entities
+@using BookingApp.Models.ViewModels
+
 @{
     Layout = "_ProfileLayout";
-   
+    var currentUser = (ApplicationUser)ViewData["CurrentUser"];
 }
+
+@model FavoritiesViewModel
+
+<section class="px-6">
+    <div class="max-w-7xl mx-auto">
+        <h2 class="text-black text-2xl font-bold mb-8">Улюблені оголошення</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            @foreach (var item in Model.Favorites)
+            {
+                <div class="bg-white shadow rounded-2xl p-4">
+                    @if (!string.IsNullOrEmpty(item.PhotoUrl))
+                    {
+                        <img src="@item.PhotoUrl" alt="@item.Title" class="w-full h-48 object-cover rounded-xl mb-3" />
+                    }
+                    <h3 class="font-semibold text-lg mb-2">@item.Title</h3>
+                    <p class="text-gray-600 mb-1">@item.City, @item.Region, @item.Country</p>
+                    <p class="text-sm text-gray-500 mb-2">@item.Description</p>
+                    <p class="text-sm">👥 @item.GuestsCount гостей</p>
+                    <p class="text-sm">⭐ @item.Rating.ToString("0.0") (@item.ReviewsCount відгуків)</p>
+                    <p class="text-sm">
+                        🛏 @string.Join(", ", item.Bedrooms.Select(b => $"{b.RoomType}: {b.BedsCount}"))
+                    </p>
+                    <p class="font-bold text-indigo-600 mt-2">@item.PricePerDay ₴ / ніч</p>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Доступ до даних профілю -->
+<div class="mt-10">
+    <h2 class="text-xl font-bold">Привіт, @Model.User.FirstName!</h2>
+    <p>Email: @Model.User.Email</p>
+</div>
