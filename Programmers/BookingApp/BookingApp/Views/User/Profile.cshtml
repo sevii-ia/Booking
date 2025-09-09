@@ -15,7 +15,7 @@
 </head>
 <body>
 
-    <header class="header">
+    @* <header class="header">
         <div class="header-content">
             <div class="header-left">
                 @if (!User.IsInRole("Host"))
@@ -53,7 +53,8 @@
                 </div>
             </div>
         </div>
-    </header>
+    </header> *@
+    @await Html.PartialAsync("ProfileSection/_Header")
 
     <main class="main-content">
 
