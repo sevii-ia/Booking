@@ -115,25 +115,45 @@ public class ProfileController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ChangePassword(string CurrentPassword, string NewPassword, string ConfirmPassword)
     {
+        // Перевірка, що новий пароль введено і він збігається з підтвердженням
         if (string.IsNullOrWhiteSpace(NewPassword) || NewPassword != ConfirmPassword)
         {
             TempData["Error"] = "Паролі не співпадають або пусті.";
             return Redirect("/profile");
         }
 
-        var userId = int.Parse(_userManager.GetUserId(User));
-        var dto = new ChangePasswordDto { CurrentPassword = CurrentPassword, NewPassword = NewPassword };
-        try
+        // Отримуємо поточного користувача
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null)
         {
-            await _userService.ChangePasswordAsync(userId, dto);
+            TempData["Error"] = "Користувача не знайдено.";
+            return Redirect("/profile");
+        }
+
+        // Перевірка поточного пароля
+        var isCurrentPasswordValid = await _userManager.CheckPasswordAsync(user, CurrentPassword);
+        if (!isCurrentPasswordValid)
+        {
+            TempData["Error"] = "Поточний пароль невірний.";
+            return Redirect("/profile");
+        }
+
+        // Зміна пароля
+        var result = await _userManager.ChangePasswordAsync(user, CurrentPassword, NewPassword);
+        if (result.Succeeded)
+        {
             TempData["Message"] = "Пароль успішно змінено ✅";
+            // Оновлюємо сесію, щоб користувач залишився залогіненим
+            await _signInManager.RefreshSignInAsync(user);
         }
-        catch (Exception ex)
+        else
         {
-            TempData["Error"] = ex.Message;
+            TempData["Error"] = string.Join("; ", result.Errors.Select(e => e.Description));
         }
+
         return Redirect("/profile");
     }
+
     [HttpPost("/profile/request-password-change")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> RequestPasswordChange()
@@ -169,8 +189,8 @@ public class ProfileController : Controller
         var isValid = await _userService.ValidatePasswordResetCodeAsync(email, code);
         if (!isValid)
         {
-            TempData["Error"] = "Невірний код.";
-            return RedirectToAction("EnterPasswordChangeCode");
+            ModelState.AddModelError("", "Код неправильний або прострочений.");
+            return View("~/Views/User/EnterPasswordChangeCode.cshtml");
         }
 
         TempData["UserEmail"] = email;
@@ -185,26 +205,46 @@ public class ProfileController : Controller
             TempData["Error"] = "Сесія зміни пароля втрачена.";
             return Redirect("/profile");
         }
-        return View("~/Views/User/SetNewPassword.cshtml", new ResetPasswordDto { Email = email });
+
+        TempData.Keep("UserEmail");
+        return View("~/Views/User/SetNewPassword.cshtml", new ChangePasswordDto());
     }
 
     [HttpPost("/profile/set-new-password")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> SetNewPassword(ResetPasswordDto dto)
+    public async Task<IActionResult> SetNewPassword(ChangePasswordDto model)
     {
         if (!ModelState.IsValid)
-            return View("~/Views/User/SetNewPassword.cshtml", dto);
+            return View("~/Views/User/SetNewPassword.cshtml", model);
 
-        try
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null)
         {
-            await _userService.ResetPasswordAsync(dto);
+            ModelState.AddModelError("", "Користувача не знайдено.");
+            return View("~/Views/User/SetNewPassword.cshtml", model);
+        }
+
+        // Перевірка поточного пароля
+        var isCurrentPasswordValid = await _userManager.CheckPasswordAsync(user, model.CurrentPassword);
+        if (!isCurrentPasswordValid)
+        {
+            ModelState.AddModelError(nameof(model.CurrentPassword), "Поточний пароль невірний.");
+            return View("~/Views/User/SetNewPassword.cshtml", model);
+        }
+
+        // Зміна пароля
+        var result = await _userManager.ChangePasswordAsync(user, model.CurrentPassword, model.NewPassword);
+        if (result.Succeeded)
+        {
             TempData["Message"] = "Пароль успішно змінено ✅";
+            await _signInManager.RefreshSignInAsync(user);
             return Redirect("/profile");
         }
-        catch (Exception ex)
-        {
-            TempData["Error"] = ex.Message;
-            return View("~/Views/User/SetNewPassword.cshtml", dto);
-        }
+
+        foreach (var error in result.Errors)
+            ModelState.AddModelError("", error.Description);
+
+        return View("~/Views/User/SetNewPassword.cshtml", model);
     }
 }
+
