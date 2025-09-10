@@ -32,13 +32,19 @@ public class ProfileController : Controller
     {
         var userId = int.Parse(_userManager.GetUserId(User));
         var user = await _userService.GetUserProfileAsync(userId);
-        var favorites = await _favoriteService.GetUserFavoritesCardsAsync(userId);
+
+        var favoritesCards = await _favoriteService.GetUserFavoritesCardsAsync(userId);
+        var favoriteIds = await _favoriteService.GetUserFavoritesAsync(userId);
+
+        foreach (var card in favoritesCards)
+        {
+            card.IsFavorite = favoriteIds.Contains(card.Id);
+        }
 
         var vm = new FavoritiesViewModel
         {
             User = user,
-            Favorites = favorites
-
+            Favorites = favoritesCards
         };
 
         ViewData["CurrentUser"] = user;

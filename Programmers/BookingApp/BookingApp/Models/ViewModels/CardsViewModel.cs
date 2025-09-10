@@ -2,7 +2,7 @@
 {
     public class CardsViewModel
     {
-        public int ListingId { get; set; }
+        public int Id { get; set; }
         public string Title { get; set; }
         public string City { get; set; }
         public string Region { get; set; }
@@ -14,5 +14,7 @@
         public int GuestsCount { get; set; }
         public decimal PricePerDay { get; set; }
         public string? PhotoUrl { get; set; }
+        public bool IsFavorite { get; set; }
+        public bool ProvidesCribs { get; set; }
     }
 }

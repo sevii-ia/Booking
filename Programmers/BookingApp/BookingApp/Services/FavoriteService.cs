@@ -53,7 +53,7 @@ namespace BookingApp.Services
 
             return favorites.Select(f => new CardsViewModel
             {
-                ListingId = f.Listing.Id,
+                Id = f.Listing.Id,
                 Title = f.Listing.Title,
                 City = f.Listing.Address.City.Name,
                 Region = f.Listing.Address.City.Region.Name,
@@ -69,7 +69,8 @@ namespace BookingApp.Services
                     .Select(b => (b.RoomType, b.BedsCount))
                     .ToList(),
 
-                PhotoUrl = f.Listing.Photos.FirstOrDefault()?.Url 
+                PhotoUrl = f.Listing.Photos.FirstOrDefault()?.Url ,
+                ProvidesCribs = f.Listing.ProvidesCribs,
             }).ToList();
         }
 
