@@ -1,5 +1,6 @@
 ﻿using BookingApp.Interfaces;
 using BookingApp.Models.Entities;
+using BookingApp.Models.ViewModels;
 
 namespace BookingApp.Services
 {
@@ -42,6 +43,35 @@ namespace BookingApp.Services
                 _favoriteRepository.Delete(existing.First());
                 await _favoriteRepository.SaveAsync();
             }
+        }
+        public async Task<List<CardsViewModel>> GetUserFavoritesCardsAsync(int userId)
+        {
+            var favorites = await _favoriteRepository.GetAsync(
+                filter: f => f.UserId == userId,
+                includeProperties: "Listing.Address.City.Region.Country,Listing.Reviews,Listing.Bedrooms,Listing.Photos"
+            );
+
+            return favorites.Select(f => new CardsViewModel
+            {
+                Id = f.Listing.Id,
+                Title = f.Listing.Title,
+                City = f.Listing.Address.City.Name,
+                Region = f.Listing.Address.City.Region.Name,
+                Country = f.Listing.Address.City.Region.Country.Name,
+                Description = f.Listing.Description,
+                PricePerDay = f.Listing.PricePerDay,
+                GuestsCount = f.Listing.GuestsCount,
+                ReviewsCount = f.Listing.Reviews.Count,
+                Rating = f.Listing.Reviews.Any()
+                    ? f.Listing.Reviews.Average(r => r.Rating)
+                    : 0,
+                Bedrooms = f.Listing.Bedrooms
+                    .Select(b => (b.RoomType, b.BedsCount))
+                    .ToList(),
+
+                PhotoUrl = f.Listing.Photos.FirstOrDefault()?.Url ,
+                ProvidesCribs = f.Listing.ProvidesCribs,
+            }).ToList();
         }
 
 

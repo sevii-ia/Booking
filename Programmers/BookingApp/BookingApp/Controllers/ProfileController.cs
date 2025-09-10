@@ -2,6 +2,7 @@
 using BookingApp.Models.Dtos;
 using BookingApp.Models.Entities;
 using BookingApp.Models.ViewModels;
+using BookingApp.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -12,15 +13,18 @@ public class ProfileController : Controller
     private readonly IUserService _userService;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly IFavoriteService _favoriteService;
 
     public ProfileController(
         IUserService userService,
         UserManager<ApplicationUser> userManager,
-        SignInManager<ApplicationUser> signInManager)
+        SignInManager<ApplicationUser> signInManager,
+        IFavoriteService favoriteService)
     {
         _userService = userService;
         _userManager = userManager;
         _signInManager = signInManager;
+        _favoriteService = favoriteService;
     }
 
     [HttpGet("/favorite")]
@@ -28,7 +32,24 @@ public class ProfileController : Controller
     {
         var userId = int.Parse(_userManager.GetUserId(User));
         var user = await _userService.GetUserProfileAsync(userId);
-        return View("~/Views/User/Favorities.cshtml", user);
+
+        var favoritesCards = await _favoriteService.GetUserFavoritesCardsAsync(userId);
+        var favoriteIds = await _favoriteService.GetUserFavoritesAsync(userId);
+
+        foreach (var card in favoritesCards)
+        {
+            card.IsFavorite = favoriteIds.Contains(card.Id);
+        }
+
+        var vm = new FavoritiesViewModel
+        {
+            User = user,
+            Favorites = favoritesCards
+        };
+
+        ViewData["CurrentUser"] = user;
+
+        return View("~/Views/User/Favorities.cshtml", vm);
     }
 
     [HttpGet("/travel-and-reservations")]
