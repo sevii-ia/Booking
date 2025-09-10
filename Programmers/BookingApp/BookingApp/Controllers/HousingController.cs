@@ -2,12 +2,13 @@
 using BookingApp.Models.Dtos;
 using BookingApp.Models.Entities;
 using BookingApp.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using System.Diagnostics;
-
+[Authorize(Roles = "Host")]
 public class HousingController : Controller
 {
     private readonly IUserService _userService;
