@@ -39,21 +39,24 @@
                                 <li class="rounded-lg border-2 border-[#BBBBBB] p-1.5">
                                     @if (!string.IsNullOrEmpty(item.Action))
                                     {
-                                        <a asp-controller="@item.Controller" asp-action="@item.Action" class="menu-link">
+                                        <a asp-controller="@item.Controller" asp-action="@item.Action"
+                                           class="flex items-center justify-between w-full text-gray-800 hover:text-[#09B3C8]">
                                             <span>@item.Name</span>
                                             <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                                             </svg>
                                         </a>
+
                                     }
                                     else
                                     {
-                                        <button class="menu-link">
+                                        <button class="flex items-center justify-between w-full text-gray-800 hover:text-[#09B3C8]">
                                             <span>@item.Name</span>
                                             <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                                             </svg>
                                         </button>
+
                                     }
                                 </li>
                             }
