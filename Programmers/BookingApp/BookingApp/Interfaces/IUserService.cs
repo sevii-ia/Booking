@@ -19,6 +19,8 @@ namespace BookingApp.Interfaces
         Task ChangePasswordAsync(int userId, ChangePasswordDto dto);
         Task<IdentityResult> UpdateUserAsync(int userId, UpdateUserProfileDto dto);
 
+        Task<IEnumerable<BookingDto>> GetUserBookingsAsync(int userId);
+
 
     }
 }
