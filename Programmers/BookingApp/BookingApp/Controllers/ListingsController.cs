@@ -12,15 +12,19 @@ namespace BookingApp.Controllers
         private readonly IListingService _listingService;
         private readonly IFavoriteService _favoriteService;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly AppDbContext _context;
 
         public ListingsController(
             IListingService listingService,
             IFavoriteService favoriteService,
-            UserManager<ApplicationUser> userManager)
+            UserManager<ApplicationUser> userManager,
+            AppDbContext context)
         {
             _listingService = listingService;
             _favoriteService = favoriteService;
             _userManager = userManager;
+            _context = context;
+
         }
         [HttpPost]
         public async Task<IActionResult> AddToFavorites([FromBody] FavoriteRequest request)
@@ -112,6 +116,36 @@ namespace BookingApp.Controllers
             {
                 return NotFound();
             }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddReview(int listingId, int rating, string comment)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
+            if (rating < 1 || rating > 10 || string.IsNullOrWhiteSpace(comment))
+            {
+                return BadRequest("Неправильні дані відгуку.");
+            }
+
+            var review = new Review
+            {
+                ListingId = listingId,
+                ClientId = user.Id,
+                Rating = rating,
+                Comment = comment,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            _context.Reviews.Add(review);
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction("Details", new { id = listingId });
         }
     }
 }

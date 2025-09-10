@@ -1,6 +1,7 @@
 ﻿using BookingApp.Interfaces;
 using BookingApp.Models.Dtos;
 using BookingApp.Models.Entities;
+using BookingApp.Models.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -215,4 +216,21 @@ public class ProfileController : Controller
             return View("~/Views/User/SetNewPassword.cshtml", dto);
         }
     }
+
+    [HttpGet("/bookings")]
+    public async Task<IActionResult> Bookings()
+    {
+        var userId = int.Parse(_userManager.GetUserId(User));
+        var user = await _userService.GetUserProfileAsync(userId);
+        var bookings = await _userService.GetUserBookingsAsync(userId);
+
+        var vm = new BookingsPageViewModel
+        {
+            User = user,
+            Bookings = bookings
+        };
+
+        return View("~/Views/User/Booking.cshtml", vm);
+    }
+
 }
