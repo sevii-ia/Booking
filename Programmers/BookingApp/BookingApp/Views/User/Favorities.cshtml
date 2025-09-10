@@ -1,5 +1,23 @@
-﻿@model BookingApp.Models.Entities.ApplicationUser
+﻿@using BookingApp.Models.Entities
+@using BookingApp.Models.ViewModels
+
 @{
     Layout = "_ProfileLayout";
-   
+    var currentUser = (ApplicationUser)ViewData["CurrentUser"];
 }
+
+@model FavoritiesViewModel
+
+<section class="px-6">
+    <div class="max-w-7xl mx-auto">
+        <h2 class="text-black text-2xl font-bold mb-8">Улюблені оголошення</h2>
+
+        <div class="grid grid-cols-1 gap-6">
+            @foreach (var item in Model.Favorites)
+            {
+                @await Html.PartialAsync("_CardItem", item)
+            }
+        </div>
+    </div>
+</section>
+

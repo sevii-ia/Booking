@@ -5,6 +5,7 @@ using BookingApp.Services;
 using BookingApp.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using BookingApp.Models.Entities;
+using System.Linq;
 
 namespace BookingApp.Controllers;
 
