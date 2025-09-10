@@ -8,16 +8,28 @@
 
 @model FavoritiesViewModel
 
-<section class="px-6">
-    <div class="max-w-7xl mx-auto">
-        <h2 class="text-black text-2xl font-bold mb-8">Улюблені оголошення</h2>
+<section>
+    <div class="max-w-7xl mx-auto px-6">
+        <h2 class="fav-title">Улюблені оголошення</h2>
+    </div>
 
-        <div class="grid grid-cols-1 gap-6">
+    <div class="border-t border-[#09B3C8] w-full"></div>
+
+    <div class="max-w-7xl mx-auto px-6">
+        <div class="grid grid-cols-1 gap-6 fav-cards-container">
             @foreach (var item in Model.Favorites)
             {
                 @await Html.PartialAsync("_CardItem", item)
             }
         </div>
     </div>
+
+    <div class="flex justify-center items-center mt-6">
+        <a class="back-link2" href="@Url.Action("Menu", "User")">Повернутися назад</a>
+    </div>
+
+
+    <div class="border-t border-[#09B3C8] w-full" style="margin-top:57px;"></div>
 </section>
+
 
