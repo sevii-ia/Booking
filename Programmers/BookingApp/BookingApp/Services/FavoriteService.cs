@@ -66,13 +66,18 @@ namespace BookingApp.Services
                     ? f.Listing.Reviews.Average(r => r.Rating)
                     : 0,
                 Bedrooms = f.Listing.Bedrooms
-                    .Select(b => (b.RoomType, b.BedsCount))
+                    .Select(b => new BedroomCardViewModel
+                    {
+                        RoomType = b.RoomType,
+                        BedsCount = b.BedsCount
+                    })
                     .ToList(),
 
-                PhotoUrl = f.Listing.Photos.FirstOrDefault()?.Url ,
+                PhotoUrl = f.Listing.Photos.FirstOrDefault()?.Url,
                 ProvidesCribs = f.Listing.ProvidesCribs,
             }).ToList();
         }
+
 
 
         public async Task<List<int>> GetUserFavoritesAsync(int userId)
