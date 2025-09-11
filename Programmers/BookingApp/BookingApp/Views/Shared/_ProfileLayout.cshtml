@@ -1,8 +1,9 @@
-@* @model BookingApp.Models.Entities.ApplicationUser *@
-@model BookingApp.Models.ViewModels.BookingsPageViewModel
-
+@using BookingApp.Models.Entities
 @{
-    var firstLetter = !string.IsNullOrEmpty(Model.User.FirstName) ? Model.User.FirstName.Substring(0, 1).ToUpper() : "?";
+    var user = ViewData["CurrentUser"] as ApplicationUser;
+    var firstLetter = !string.IsNullOrEmpty(user?.FirstName)
+                      ? user.FirstName.Substring(0, 1).ToUpper()
+                      : "?";
 }
 <!DOCTYPE html>
 <html lang="uk">
@@ -22,9 +23,9 @@
             <div class="div-container1">
 
            
-                @if (!string.IsNullOrEmpty(Model.User.UserPhotoUrl))
+                @if (!string.IsNullOrEmpty(user.UserPhotoUrl))
                 {
-                    <img src="@Model.User.UserPhotoUrl" alt="Profile Image" class="profile-image" style="margin-right:72px;" />
+                    <img src="@user.UserPhotoUrl" alt="Profile Image" class="profile-image" style="margin-right:72px;" />
                 }
                 else
                 {
@@ -32,7 +33,7 @@
                 }
                 <div class="profile-info">
                     <h1 class="profile-title">Ваш акаунт</h1>
-                    <div class="profile-name">@Model.User.LastName @Model.User.FirstName</div>
+                    <div class="profile-name">@user.LastName @user.FirstName</div>
 
                     @if (ViewBag.Rating != null)
                     {

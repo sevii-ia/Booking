@@ -1,5 +1,6 @@
 ﻿using BookingApp.Models.Dtos;
 using BookingApp.Models.Entities;
+using BookingApp.Models.ViewModels;
 using Microsoft.AspNetCore.Identity;
 
 namespace BookingApp.Interfaces
@@ -20,7 +21,8 @@ namespace BookingApp.Interfaces
         Task<IdentityResult> UpdateUserAsync(int userId, UpdateUserProfileDto dto);
 
         Task<IEnumerable<BookingDto>> GetUserBookingsAsync(int userId);
-
+        Task<List<CardsViewModel>> GetUserListingsAsync(int userId);
+        Task UpdateHostAsync(int userId, UpdateHostDto dto);
 
     }
 }

@@ -26,7 +26,23 @@ public class ProfileController : Controller
         _signInManager = signInManager;
         _favoriteService = favoriteService;
     }
+    [HttpGet("/my-listings")]
+    public async Task<IActionResult> MyListings()
+    {
 
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null)
+            return RedirectToAction("Login", "Auth");
+
+        var roles = await _userManager.GetRolesAsync(user);
+        if (!roles.Contains("Host"))
+            return RedirectToAction("RegisterHost", "Auth");
+        ViewData["CurrentUser"] = user;
+
+        var listings = await _userService.GetUserListingsAsync(user.Id);
+        return View("~/Views/User/MyListings.cshtml", listings);
+
+    }
     [HttpGet("/favorite")]
     public async Task<IActionResult> FavoritiesAsync()
     {
@@ -250,6 +266,7 @@ public class ProfileController : Controller
             User = user,
             Bookings = bookings
         };
+        ViewData["CurrentUser"] = user;
 
         return View("~/Views/User/Booking.cshtml", vm);
     }

@@ -1,6 +1,7 @@
 ﻿using BookingApp.Interfaces;
 using BookingApp.Models.Dtos;
 using BookingApp.Models.Entities;
+using BookingApp.Models.ViewModels;
 using BookingApp.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -30,6 +31,101 @@ public class HousingController : Controller
         _listingService = listingService;
         _imageService = imageService;
     }
+
+    [HttpGet]
+    public async Task<IActionResult> EditListing(int id)
+    {
+        var hostId = Convert.ToInt32(_userManager.GetUserId(User));
+        var listing = await _listingService.GetListingByIdForHostAsync(id, hostId);
+
+        if (listing == null) return NotFound();
+
+        var currentUser = await _userManager.FindByIdAsync(hostId.ToString());
+        ViewData["CurrentUser"] = currentUser;
+
+        var vm = new EditListingViewModel
+        {
+            Id = listing.Id,
+            Title = listing.Title,
+            Description = listing.Description,
+            PricePerDay = listing.PricePerDay,
+            GuestsCount = listing.GuestsCount,
+            Size = listing.Size,
+            StayTypeId = listing.StayTypeId,
+            PropertyTypeId = listing.PropertyTypeId,
+            CategoryId = listing.CategoryId,
+            AllowsChildren = listing.AllowsChildren,
+            ProvidesCribs = listing.ProvidesCribs,
+            AllowsPets = listing.AllowsPets,
+            BathroomsCount = listing.BathroomsCount,
+            CheckInFrom = listing.CheckInFrom,
+            CheckInTo = listing.CheckInTo,
+            CheckOutFrom = listing.CheckOutFrom,
+            CheckOutTo = listing.CheckOutTo,
+            StayTypes = await _listingService.GetStayTypesAsync(),
+            PropertyTypes = await _listingService.GetPropertyTypesAsync(),
+            Categories = await _listingService.GetListingCategoriesAsync()
+        };
+
+        return View(vm);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> EditListing(EditListingViewModel vm)
+    {
+        var hostId = Convert.ToInt32(_userManager.GetUserId(User));
+        var currentUser = await _userManager.FindByIdAsync(hostId.ToString());
+        ViewData["CurrentUser"] = currentUser;
+
+        if (!ModelState.IsValid)
+        {
+            vm.StayTypes = await _listingService.GetStayTypesAsync();
+            vm.PropertyTypes = await _listingService.GetPropertyTypesAsync();
+            vm.Categories = await _listingService.GetListingCategoriesAsync();
+            return View(vm);
+        }
+
+        var listing = await _listingService.GetListingByIdForHostAsync(vm.Id, hostId);
+        if (listing == null) return NotFound();
+
+        listing.Title = vm.Title;
+        listing.Description = vm.Description;
+        listing.PricePerDay = vm.PricePerDay;
+        listing.GuestsCount = vm.GuestsCount;
+        listing.Size = vm.Size;
+        listing.StayTypeId = vm.StayTypeId;
+        listing.PropertyTypeId = vm.PropertyTypeId;
+        listing.CategoryId = vm.CategoryId;
+        listing.AllowsChildren = vm.AllowsChildren;
+        listing.ProvidesCribs = vm.ProvidesCribs;
+        listing.AllowsPets = vm.AllowsPets;
+        listing.BathroomsCount = vm.BathroomsCount;
+        listing.CheckInFrom = vm.CheckInFrom;
+        listing.CheckInTo = vm.CheckInTo;
+        listing.CheckOutFrom = vm.CheckOutFrom;
+        listing.CheckOutTo = vm.CheckOutTo;
+
+        await _listingService.UpdateListingAsync(listing);
+
+        return RedirectToAction("MyListings", "Profile");
+    }
+
+
+    [HttpPost]
+    public async Task<IActionResult> DeleteListing(int id)
+    {
+        var hostId = Convert.ToInt32(_userManager.GetUserId(User));
+
+        var listing = await _listingService.GetListingByIdForHostAsync(id, hostId);
+        if (listing == null) return NotFound();
+
+        await _listingService.DeleteListingAsync(id);
+
+        return RedirectToAction("MyListings", "Profile");
+    }
+
+
+
     [HttpGet]
     public IActionResult FinalizeListing()
     {
@@ -483,7 +579,7 @@ public class HousingController : Controller
     }
 
     [HttpGet]
-    public IActionResult StepThree()
+    public IActionResult StepThree(string returnAction = "StepOne", string returnController = "Housing")
     {
         var sessionData = HttpContext.Session.GetString(ListingSessionKey);
         StepThreeDto model = new StepThreeDto();
@@ -501,6 +597,8 @@ public class HousingController : Controller
             }
         }
 
+        ViewBag.ReturnAction = returnAction;
+        ViewBag.ReturnController = returnController;
         return View(model);
     }
 
@@ -538,6 +636,8 @@ public class HousingController : Controller
 
         HttpContext.Session.SetString(ListingSessionKey, JsonConvert.SerializeObject(listing));
         DebugSession();
+
+
 
         return RedirectToAction("StepFour");
     }
@@ -635,18 +735,18 @@ public class HousingController : Controller
         if (user == null)
             return RedirectToAction("RegisterHost", "Auth");
 
-        var model = new UpdateUserProfileDto
+        var model = new UpdateHostDto
         {
             OwnerType = user.OwnerType,
             LastName = user.LastName,
-            Birthday = user.Birthday
-        };
+            Birthday = user.Birthday ?? new DateTime(2000, 1, 1)
 
+        };
         return View(model);
     }
 
     [HttpPost]
-    public async Task<IActionResult> StepTwo(UpdateUserProfileDto dto)
+    public async Task<IActionResult> StepTwo(UpdateHostDto dto)
     {
         if (!ModelState.IsValid)
             return View(dto);
@@ -655,7 +755,7 @@ public class HousingController : Controller
         if (user == null)
             return RedirectToAction("Login", "Auth");
 
-        await _userService.UpdateHostProfileAsync(user.Id, dto);
+        await _userService.UpdateHostAsync(user.Id, dto);
 
         TempData["Success"] = "Профіль оновлено";
         return RedirectToAction("StepThree");
