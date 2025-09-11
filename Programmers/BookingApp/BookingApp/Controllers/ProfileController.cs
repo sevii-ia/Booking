@@ -250,6 +250,7 @@ public class ProfileController : Controller
             User = user,
             Bookings = bookings
         };
+        ViewData["CurrentUser"] = user;
 
         return View("~/Views/User/Booking.cshtml", vm);
     }

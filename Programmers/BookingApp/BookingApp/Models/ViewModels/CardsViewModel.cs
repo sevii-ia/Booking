@@ -9,7 +9,8 @@
         public string Country { get; set; }
         public double Rating { get; set; }
         public string Description { get; set; }
-        public List<(string RoomType, int BedsCount)> Bedrooms { get; set; } = new();
+        public List<BedroomCardViewModel> Bedrooms { get; set; } = new();
+
         public int ReviewsCount { get; set; }
         public int GuestsCount { get; set; }
         public decimal PricePerDay { get; set; }
@@ -17,4 +18,10 @@
         public bool IsFavorite { get; set; }
         public bool ProvidesCribs { get; set; }
     }
+    public class BedroomCardViewModel
+    {
+        public string RoomType { get; set; } = null!;
+        public int BedsCount { get; set; }
+    }
+
 }
