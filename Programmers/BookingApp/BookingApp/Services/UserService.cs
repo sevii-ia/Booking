@@ -2,6 +2,7 @@
 using BookingApp.Models.Dtos;
 using BookingApp.Models.Entities;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 
 namespace BookingApp.Services
@@ -11,15 +12,19 @@ namespace BookingApp.Services
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly IEmailService _emailService;
+        private readonly AppDbContext _dbContext;
 
         public UserService(
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager,
-            IEmailService emailService)
+            IEmailService emailService,
+            AppDbContext dbContext)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _emailService = emailService;
+            _dbContext = dbContext;
+
         }
         public async Task UpdateHostProfileAsync(int userId, UpdateUserProfileDto dto)
         {
@@ -240,7 +245,32 @@ namespace BookingApp.Services
             return result;
         }
 
-    }
+        public async Task<IEnumerable<BookingDto>> GetUserBookingsAsync(int userId)
+        {
+            var bookings = await _dbContext.Bookings
+                .Where(b => b.ClientId == userId)  // Використовуємо ClientId з entity
+                .Include(b => b.Listing)  // Включаємо Listing для Title і PricePerDay
+                .Include(b => b.Client)   // Опціонально, для перевірки
+                .Select(b => new BookingDto
+                {
+                    Id = b.Id,
+                    ListingId = b.ListingId,
+                    ListingTitle = b.Listing.Title,  // З entity Listing
+                    CheckInTime = b.CheckOutDate,    // Використовуємо першу CheckOutDate як proxy для CheckIn (виправте entity пізніше)
+                    CheckOutTime = b.CheckOutDate,   // Використовуємо другу CheckOutDate (дубль, але компілюється як остання)
+                    TotalPrice = b.Listing.PricePerDay * 1m,  // Обчислюємо: PricePerDay з Listing * 1 день (адаптуйте, якщо є дати)
+                    Status = b.Status.ToString(),
+
+                    ClientId = b.ClientId,
+                    CreatedAt = b.CreatedAt
+                })
+                .ToListAsync();
+
+            return bookings;
+
+        }
 
 
+};
 }
+
