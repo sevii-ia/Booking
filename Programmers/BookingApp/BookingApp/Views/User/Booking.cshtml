@@ -53,10 +53,7 @@
         <p class="text-[#575C58] text-base">У вас поки що немає бронювань.</p>
     }
 
-    <div class="mt-10 flex justify-center">
-        <a asp-controller="Profile" asp-action="Menu"
-           class="flex items-center gap-2 text-cyan-700 hover:underline text-sm">
-            ← Повернутися назад
-        </a>
+    <div class="flex justify-center items-center mt-6">
+        <a class="back-link2" href="@Url.Action("Menu", "Profile")">Повернутися назад</a>
     </div>
 </div>

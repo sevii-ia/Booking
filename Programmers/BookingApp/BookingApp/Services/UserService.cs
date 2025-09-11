@@ -84,6 +84,21 @@ namespace BookingApp.Services
                 throw new Exception(string.Join("; ", result.Errors.Select(e => e.Description)));
 
         }
+        public async Task UpdateHostAsync(int userId, UpdateHostDto dto)
+        {
+            var user = await _userManager.FindByIdAsync(userId.ToString());
+            if (user == null)
+                throw new Exception("Користувача не знайдено");
+
+            user.OwnerType = dto.OwnerType;
+            user.LastName = dto.LastName;
+            user.Birthday = dto.Birthday;
+
+            var result = await _userManager.UpdateAsync(user);
+            if (!result.Succeeded)
+                throw new Exception(string.Join("; ", result.Errors.Select(e => e.Description)));
+
+        }
 
         public async Task RegisterHostAsync(RegisterHostDto dto)
         {

@@ -22,6 +22,7 @@ namespace BookingApp.Interfaces
 
         Task<IEnumerable<BookingDto>> GetUserBookingsAsync(int userId);
         Task<List<CardsViewModel>> GetUserListingsAsync(int userId);
+        Task UpdateHostAsync(int userId, UpdateHostDto dto);
 
     }
 }

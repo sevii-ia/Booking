@@ -107,8 +107,7 @@ public class HousingController : Controller
 
         await _listingService.UpdateListingAsync(listing);
 
-        TempData["Success"] = "Оголошення оновлено!";
-        return RedirectToAction("Menu", "Profile");
+        return RedirectToAction("MyListings", "Profile");
     }
 
 
@@ -122,8 +121,7 @@ public class HousingController : Controller
 
         await _listingService.DeleteListingAsync(id);
 
-        TempData["Success"] = "Оголошення видалено!";
-        return View("~/Views/User/Menu.cshtml");
+        return RedirectToAction("MyListings", "Profile");
     }
 
 
@@ -581,7 +579,7 @@ public class HousingController : Controller
     }
 
     [HttpGet]
-    public IActionResult StepThree()
+    public IActionResult StepThree(string returnAction = "StepOne", string returnController = "Housing")
     {
         var sessionData = HttpContext.Session.GetString(ListingSessionKey);
         StepThreeDto model = new StepThreeDto();
@@ -599,6 +597,8 @@ public class HousingController : Controller
             }
         }
 
+        ViewBag.ReturnAction = returnAction;
+        ViewBag.ReturnController = returnController;
         return View(model);
     }
 
@@ -636,6 +636,8 @@ public class HousingController : Controller
 
         HttpContext.Session.SetString(ListingSessionKey, JsonConvert.SerializeObject(listing));
         DebugSession();
+
+
 
         return RedirectToAction("StepFour");
     }
@@ -733,18 +735,18 @@ public class HousingController : Controller
         if (user == null)
             return RedirectToAction("RegisterHost", "Auth");
 
-        var model = new UpdateUserProfileDto
+        var model = new UpdateHostDto
         {
             OwnerType = user.OwnerType,
             LastName = user.LastName,
-            Birthday = user.Birthday
-        };
+            Birthday = user.Birthday ?? new DateTime(2000, 1, 1)
 
+        };
         return View(model);
     }
 
     [HttpPost]
-    public async Task<IActionResult> StepTwo(UpdateUserProfileDto dto)
+    public async Task<IActionResult> StepTwo(UpdateHostDto dto)
     {
         if (!ModelState.IsValid)
             return View(dto);
@@ -753,7 +755,7 @@ public class HousingController : Controller
         if (user == null)
             return RedirectToAction("Login", "Auth");
 
-        await _userService.UpdateHostProfileAsync(user.Id, dto);
+        await _userService.UpdateHostAsync(user.Id, dto);
 
         TempData["Success"] = "Профіль оновлено";
         return RedirectToAction("StepThree");
