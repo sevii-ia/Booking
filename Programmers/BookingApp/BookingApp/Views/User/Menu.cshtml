@@ -8,23 +8,23 @@
                 @{
                     var menuSections = new[]
                     {
-                        new { Title = "Подорожі", Items = new[] { 
-                            new { Name = "Поїздки та бронювання", Action = "Bookings", Controller = "Profile" }, 
-                            new { Name = "Збережене", Action = "Favorities", Controller = "Profile" }, 
-                            new { Name = "Відгуки", Action = "", Controller = "" } 
-                        } },
-                        new { Title = "Керування акаунтом", Items = new[] { 
-                            new { Name = "Персональні дані", Action = "Profile", Controller = "Profile" }, 
-                            new { Name = "Мандрівки", Action = "", Controller = "" } 
-                        } },
-                        new { Title = "Керування помешкеннями", Items = new[] {
-                        new { Name = "Додати помешкання", Action = "StepThree", Controller = "Housing" },
-                        new { Name = "Налаштування оголошення", Action = "MyListings", Controller = "Profile" }
-                        } },
-                        new { Title = "Налаштування", Items = new[] { 
-                            new { Name = "Налаштування розсилки", Action = "", Controller = "" } 
-                        } }
-                    };
+                new { Title = "Подорожі", Items = new[] {
+                new { Name = "Поїздки та бронювання", Action = "Bookings", Controller = "Profile", ReturnAction = "", ReturnController = "" },
+                new { Name = "Збережене", Action = "Favorities", Controller = "Profile", ReturnAction = "", ReturnController = "" },
+                new { Name = "Відгуки", Action = "", Controller = "", ReturnAction = "", ReturnController = "" }
+                } },
+                new { Title = "Керування акаунтом", Items = new[] {
+                new { Name = "Персональні дані", Action = "Profile", Controller = "Profile", ReturnAction = "", ReturnController = "" },
+                new { Name = "Мандрівки", Action = "", Controller = "", ReturnAction = "", ReturnController = "" }
+                } },
+                new { Title = "Керування помешканнями", Items = new[] {
+                new { Name = "Додати помешкання", Action = "StepThree", Controller = "Housing", ReturnAction = "Menu", ReturnController = "Profile" },
+                new { Name = "Налаштування оголошення", Action = "MyListings", Controller = "Profile", ReturnAction = "", ReturnController = "" }
+                } },
+                new { Title = "Налаштування", Items = new[] {
+                new { Name = "Налаштування розсилки", Action = "", Controller = "", ReturnAction = "", ReturnController = "" }
+                } }
+                };
                 }
 
                 @foreach (var sectionn in menuSections)
@@ -39,14 +39,16 @@
                                 <li class="rounded-lg border-2 border-[#BBBBBB] p-1.5">
                                     @if (!string.IsNullOrEmpty(item.Action))
                                     {
-                                        <a asp-controller="@item.Controller" asp-action="@item.Action"
+                                        <a asp-controller="@item.Controller"
+                                           asp-action="@item.Action"
+                                           asp-route-returnAction="@item.ReturnAction"
+                                           asp-route-returnController="@item.ReturnController"
                                            class="flex items-center justify-between w-full text-gray-800 hover:text-[#09B3C8]">
                                             <span>@item.Name</span>
                                             <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                                             </svg>
                                         </a>
-
                                     }
                                     else
                                     {
@@ -56,7 +58,6 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                                             </svg>
                                         </button>
-
                                     }
                                 </li>
                             }
