@@ -36,11 +36,11 @@
                 <div class="d-flex justify-content-center align-content-center flex-wrap flex-row align-items-end">
                     <input class="radio-check-bool" type="radio" id="longBookingYes" name="AcceptLongBookings" value="true"
                     @(Model.AcceptLongBookings ? "checked" : "") />
-                    <label for="longBookingYes" class="bool-label" style="margin-right:49px;">Так</label>
+                    <label for="longBookingYes" class="bool-label" style="margin-right:49px;line-height:0!important;" >Так</label>
 
                     <input class="radio-check-bool" type="radio" id="longBookingNo" name="AcceptLongBookings" value="false"
                     @(!Model.AcceptLongBookings ? "checked" : "") />
-                    <label for="longBookingNo" class="bool-label">Ні</label>
+                    <label for="longBookingNo" class="bool-label" style="line-height:0!important;" >Ні</label>
                 </div>
             </div>
 
@@ -60,7 +60,15 @@
         }
 
         <div class="w-100 d-flex justify-content-center align-content-center">
-            <a class="back-link" href="@Url.Action("StepTwo", "Housing")">Повернутися назад</a>
+
+            <a class="back-link"
+               href="@Url.Action(
+           action: ViewBag.ReturnAction as string ?? "StepOne",
+           controller: ViewBag.ReturnController as string ?? "Housing"
+       )">
+                Повернутися назад
+            </a>
+
         </div>
     </div>
 </div>

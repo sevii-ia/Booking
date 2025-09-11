@@ -1,6 +1,7 @@
 ﻿using BookingApp.Interfaces;
 using BookingApp.Models.Dtos;
 using BookingApp.Models.Entities;
+using BookingApp.Models.ViewModels;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
@@ -13,19 +14,55 @@ namespace BookingApp.Services
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly IEmailService _emailService;
         private readonly AppDbContext _dbContext;
+        private readonly IRepository<Listing> _listingRepository;
 
         public UserService(
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager,
             IEmailService emailService,
-            AppDbContext dbContext)
+            AppDbContext dbContext,
+            IRepository<Listing> listingRepository)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _emailService = emailService;
             _dbContext = dbContext;
-
+            _listingRepository = listingRepository;
         }
+
+        public async Task<List<CardsViewModel>> GetUserListingsAsync(int userId)
+        {
+            var listings = await _listingRepository.GetAsync(
+                filter: l => l.RealtorId == userId,
+                includeProperties: "Address.City.Region.Country,Photos,Bedrooms,Reviews,FavoritedBy"
+            );
+
+            return listings.Select(l => new CardsViewModel
+            {
+                Id = l.Id,
+                Title = l.Title,
+                City = l.Address.City.Name,
+                Region = l.Address.City.Region.Name,
+                Country = l.Address.City.Region.Country.Name,
+                Description = l.Description,
+                GuestsCount = l.GuestsCount,
+                PricePerDay = l.PricePerDay,
+                ProvidesCribs = l.ProvidesCribs,
+                ReviewsCount = l.Reviews.Count,
+                Rating = l.Reviews.Any() ? l.Reviews.Average(r => r.Rating) : 0,
+                PhotoUrl = l.Photos.FirstOrDefault()?.Url,
+                IsFavorite = l.FavoritedBy.Any(f => f.UserId == userId),
+                Bedrooms = l.Bedrooms
+                    .Select(b => new BedroomCardViewModel
+                    {
+                        RoomType = b.RoomType,
+                        BedsCount = b.BedsCount
+                    })
+                    .ToList(),
+            }).ToList();
+        }
+
+
         public async Task UpdateHostProfileAsync(int userId, UpdateUserProfileDto dto)
         {
             var user = await _userManager.FindByIdAsync(userId.ToString());
@@ -41,6 +78,21 @@ namespace BookingApp.Services
             user.Citizenship = dto.Citizenship; // Added
             user.Sex = dto.Sex; // Added
             user.Email = dto.Email; // Added, but email changes may need separate handling
+
+            var result = await _userManager.UpdateAsync(user);
+            if (!result.Succeeded)
+                throw new Exception(string.Join("; ", result.Errors.Select(e => e.Description)));
+
+        }
+        public async Task UpdateHostAsync(int userId, UpdateHostDto dto)
+        {
+            var user = await _userManager.FindByIdAsync(userId.ToString());
+            if (user == null)
+                throw new Exception("Користувача не знайдено");
+
+            user.OwnerType = dto.OwnerType;
+            user.LastName = dto.LastName;
+            user.Birthday = dto.Birthday;
 
             var result = await _userManager.UpdateAsync(user);
             if (!result.Succeeded)
