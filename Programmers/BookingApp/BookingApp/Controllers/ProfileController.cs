@@ -40,6 +40,12 @@ public class ProfileController : Controller
         ViewData["CurrentUser"] = user;
 
         var listings = await _userService.GetUserListingsAsync(user.Id);
+
+        var favoriteIds = await _favoriteService.GetUserFavoritesAsync(user.Id);
+        foreach (var listing in listings)
+        {
+            listing.IsFavorite = favoriteIds.Contains(listing.Id);
+        }
         return View("~/Views/User/MyListings.cshtml", listings);
 
     }
