@@ -711,3 +711,28 @@ body {
     background-repeat: no-repeat;
     background-position: center;
 }
+
+.mylist-btns-block {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+.btn-cards {
+    width: 49%;
+    height: 44px;
+    border-radius: 8px;
+    background-color: #09B3C8;
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    margin-top: 19px;
+}
+
+.btn-card img {
+    width: 17.000001907348633px;
+    height: 24px;
+    opacity: 1;
+}
