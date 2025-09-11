@@ -51,6 +51,26 @@ namespace BookingApp.Services
             _amentitiesRepo = amentitiesRepo;
 
         }
+        public async Task DeleteListingAsync(int id)
+        {
+            _listingRepository.Delete(id);
+            await _listingRepository.SaveAsync();
+        }
+
+
+        public async Task UpdateListingAsync(Listing listing)
+        {
+            await _listingRepository.UpdateAsync(listing);
+        }
+        public async Task<Listing?> GetListingByIdForHostAsync(int listingId, int hostId)
+        {
+            var listings = await _listingRepository.GetAsync(
+                l => l.Id == listingId && l.RealtorId == hostId,
+                includeProperties: "StayType,PropertyType,Category"
+            );
+            return listings.FirstOrDefault();
+        }
+
         public async Task<List<Amenities>> GetAmenitiesAsync()
         {
             return await _amentitiesRepo.GetAllAsync();

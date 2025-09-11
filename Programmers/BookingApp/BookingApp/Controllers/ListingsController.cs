@@ -26,6 +26,8 @@ namespace BookingApp.Controllers
             _context = context;
 
         }
+      
+
         [HttpPost]
         public async Task<IActionResult> AddToFavorites([FromBody] FavoriteRequest request)
         {
