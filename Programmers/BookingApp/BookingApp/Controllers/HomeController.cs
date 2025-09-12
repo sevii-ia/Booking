@@ -25,6 +25,30 @@ public class HomeController : Controller
         _userManager = userManager;
     }
 
+    public IActionResult CarRental()
+    {
+        ViewData["Title"] = "Оренда авто";
+        return View("Placeholder");
+    }
+
+    public IActionResult Flights()
+    {
+        ViewData["Title"] = "Переліт";
+        return View("Placeholder");
+    }
+
+    public IActionResult Leisure()
+    {
+        ViewData["Title"] = "Дозвілля";
+        return View("Placeholder");
+    }
+
+    public IActionResult AirportTaxi()
+    {
+        ViewData["Title"] = "Таксі з/до аеропорту";
+        return View("Placeholder");
+    }
+
     // Зверни увагу: async, повертаємо HomeIndexViewModel
     public async Task<IActionResult> Index()
     {
