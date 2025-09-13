@@ -15,35 +15,6 @@
 </head>
 <body>
 
-    @* <header class="header">
-        <div class="header-content">
-            <div class="header-left">
-                <span class="become-host">Стати Господарем</span>
-            </div>
-            <div class="header-center">
-                <div class="logo">
-                    <img src="~/images/ui/icons/logo.svg" alt="Logo" class="logo-icon" />
-                </div>
-            </div>
-            <div class="header-right">
-                <div class="user-menu">
-                    @if (!string.IsNullOrEmpty(Model.UserPhotoUrl))
-                    {
-                        <img src="@Model.UserPhotoUrl" alt="User Avatar" class="user-avatar-small" />
-                    }
-                    else
-                    {
-                        <div class="avatar-placeholder">@firstLetter</div>
-                    }
-                    <div class="user-info">
-                        <span class="user-label">Мій профіль</span>
-                        <span class="user-name">@Model.LastName @Model.FirstName</span>
-                    </div>
-                    <span class="dropdown-arrow">›</span>
-                </div>
-            </div>
-        </div>
-    </header> *@
     @await Html.PartialAsync("ProfileSection/_Header")
 
     <main class="main-content">
@@ -83,7 +54,7 @@
                     <a href="/profile" class="bg-livo-teal-light text-livo-text-primary px-4 py-2 rounded text-sm font-medium hover:bg-livo-teal-light/80 text-center" style="color:#FFFFFF;font-family: Inter;font-weight: 400;font-size: 20px;line-height: 100%;background-color: #8AC6CE;">
                         Ваша анкета
                     </a>
-                    <a href="/travel-and-reservations" class="bg-livo-teal-light text-livo-text-primary px-4 py-2 rounded text-sm font-medium hover:bg-livo-teal-light/80 text-center" style="color:#FFFFFF;font-family: Inter;font-weight: 400;font-size: 20px;line-height: 100%;background-color: #8AC6CE;">
+                    <a href="/bookings" class="bg-livo-teal-light text-livo-text-primary px-4 py-2 rounded text-sm font-medium hover:bg-livo-teal-light/80 text-center" style="color:#FFFFFF;font-family: Inter;font-weight: 400;font-size: 20px;line-height: 100%;background-color: #8AC6CE;">
                         Поїздки та бронювання
                     </a>
                 </div>
