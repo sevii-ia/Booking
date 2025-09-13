@@ -26,6 +26,13 @@ public class ProfileController : Controller
         _signInManager = signInManager;
         _favoriteService = favoriteService;
     }
+    [HttpGet("/news-letter")]
+    public async Task<IActionResult> Newsletter()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        ViewData["CurrentUser"] = user;
+        return View("~/Views/User/Newsletter.cshtml", user);
+    }
     [HttpGet("/my-listings")]
     public async Task<IActionResult> MyListings()
     {
@@ -90,7 +97,7 @@ public class ProfileController : Controller
             OwnerType = user.OwnerType,
             PhoneNumber = user.PhoneNumber
         };
-        return View("~/Views/User/Index.cshtml", dto);
+        return View("~/Views/User/Booking.cshtml", dto);
     }
 
     [HttpGet("/menu")]
@@ -123,7 +130,9 @@ public class ProfileController : Controller
             FirstName = user.FirstName,
             LastName = user.LastName,
             Sex = user.Sex,
-            Birthday = user.Birthday.Value.Year == 1 ? DateTime.Now : user.Birthday,
+            Birthday = user.Birthday.HasValue
+                ? (user.Birthday.Value.Year == 1 ? DateTime.Now : user.Birthday)
+                : DateTime.Now,
             Email = user.Email,
             Citizenship = user.Citizenship,
             OwnerType = user.OwnerType,
