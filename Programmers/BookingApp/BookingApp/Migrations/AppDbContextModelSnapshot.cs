@@ -268,6 +268,9 @@ namespace BookingApp.Migrations
                     b.Property<bool>("IsBlocked")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsSubscribedToNewsletter")
+                        .HasColumnType("bit");
+
                     b.Property<string>("LastName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -333,14 +336,13 @@ namespace BookingApp.Migrations
                             AccessFailedCount = 0,
                             Birthday = new DateTime(1985, 3, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Citizenship = "Україна",
-                            
-                            ConcurrencyStamp = "203f0240-d93b-4590-a58d-0a234417490e",
-
+                            ConcurrencyStamp = "e2e6ca95-1406-4519-8d3a-a154735be8fd",
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "realtor.lviv@example.com",
                             EmailConfirmed = true,
                             FirstName = "Іван",
                             IsBlocked = false,
+                            IsSubscribedToNewsletter = false,
                             LastName = "Львівський",
                             LockoutEnabled = false,
                             PhoneNumber = "+380501112233",
@@ -355,14 +357,13 @@ namespace BookingApp.Migrations
                             AccessFailedCount = 0,
                             Birthday = new DateTime(1990, 7, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Citizenship = "Україна",
-
-                            ConcurrencyStamp = "262d4664-c23b-4b15-8767-73334a72f9bf",
-
+                            ConcurrencyStamp = "a5d50bf8-37e0-4016-80de-1978be860526",
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "realtor.kyiv@example.com",
                             EmailConfirmed = true,
                             FirstName = "Олена",
                             IsBlocked = false,
+                            IsSubscribedToNewsletter = false,
                             LastName = "Київська",
                             LockoutEnabled = false,
                             PhoneNumber = "+380672223344",
@@ -377,14 +378,13 @@ namespace BookingApp.Migrations
                             AccessFailedCount = 0,
                             Birthday = new DateTime(1995, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Citizenship = "Україна",
-
-                            ConcurrencyStamp = "a14ae82f-99f7-4b2b-ae84-f852d416f805",
-
+                            ConcurrencyStamp = "cd61810b-5a5c-4c37-bd84-eda7dc1754bf",
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "client1@example.com",
                             EmailConfirmed = true,
                             FirstName = "Петро",
                             IsBlocked = false,
+                            IsSubscribedToNewsletter = false,
                             LastName = "Клієнт",
                             LockoutEnabled = false,
                             PhoneNumber = "+380931112233",
@@ -399,14 +399,13 @@ namespace BookingApp.Migrations
                             AccessFailedCount = 0,
                             Birthday = new DateTime(1993, 5, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Citizenship = "Україна",
-
-                            ConcurrencyStamp = "0d5fa62a-37b9-471e-a179-0045903eb78e",
-
+                            ConcurrencyStamp = "7bcd4c27-91b2-4848-87c7-f9e65e19c6fd",
                             CreatedAt = new DateTime(2025, 8, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "client2@example.com",
                             EmailConfirmed = true,
                             FirstName = "Анна",
                             IsBlocked = false,
+                            IsSubscribedToNewsletter = false,
                             LastName = "Клієнтка",
                             LockoutEnabled = false,
                             PhoneNumber = "+380991234567",
