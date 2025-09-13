@@ -24,7 +24,7 @@ namespace BookingApp.Models.Entities
         public ICollection<AdminLog> AdminLogs { get; set; } = new List<AdminLog>();
         //public ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
         public ICollection<Favorite> Favorites { get; set; } = new List<Favorite>();
-
+        public bool IsSubscribedToNewsletter { get; set; } = false;
 
     }
 }
