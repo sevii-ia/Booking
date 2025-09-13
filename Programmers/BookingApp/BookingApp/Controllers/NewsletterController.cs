@@ -33,19 +33,42 @@ namespace BookingApp.Controllers
             if (user.IsSubscribedToNewsletter)
             {
                 subject = "Ви підписались на розсилку";
-                body = "Дякуємо, що підписались на нашу розсилку! Очікуйте нові пропозиції та оновлення 📨.";
+                body = $@"
+            <html>
+                <body style='font-family: Arial, sans-serif; background-color: #f9f9f9; padding: 20px;'>
+                    <div style='max-width: 600px; margin: auto; background: #ffffff; border-radius: 12px; padding: 20px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.1);'>
+                        <h1 style='color: #09B3C8; font-size: 28px; margin-bottom: 10px;'>Livo</h1>
+                        <p style='color: #333333; font-size: 16px; line-height: 1.5;'>
+                            Дякуємо, що <strong>підписались</strong> на нашу розсилку! <br/>
+                            Очікуйте нові пропозиції та оновлення .
+                        </p>
+                    </div>
+                </body>
+            </html>";
             }
             else
             {
                 subject = "Ви відписались від розсилки";
-                body = "Ви відписались від нашої розсилки. Якщо передумаєте — можете підписатись у будь-який момент.";
+                body = $@"
+            <html>
+                <body style='font-family: Arial, sans-serif; background-color: #f9f9f9; padding: 20px;'>
+                    <div style='max-width: 600px; margin: auto; background: #ffffff; border-radius: 12px; padding: 20px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.1);'>
+                        <h1 style='color: #09B3C8; font-size: 28px; margin-bottom: 10px;'>Livo</h1>
+                        <p style='color: #333333; font-size: 16px; line-height: 1.5;'>
+                            Ви успішно <strong>відписались</strong> від нашої розсилки.<br/>
+                            Якщо передумаєте — завжди можна підписатись у профілі.
+                        </p>
+                    </div>
+                </body>
+            </html>";
             }
 
-            await _emailService.SendEmailAsync(new[] { user.Email }, subject, body, false);
+            await _emailService.SendEmailAsync(new[] { user.Email }, subject, body, isHtml: true);
 
             TempData["NewsletterMessage"] = subject;
             return RedirectToAction("Newsletter", "Profile");
         }
-    
+
+
     }
 }
