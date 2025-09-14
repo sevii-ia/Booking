@@ -1,48 +1,61 @@
-﻿@model BookingApp.Models.ViewModels.BookingStep1ViewModel
+﻿@using BookingApp.Models.ViewModels
+@model BookingViewModel
 @{
     Layout = "_BookingLayout";
-    ViewData["Title"] = "Крок 1 - Вибір дат";
-    var listing = ViewBag.Listing as BookingApp.Models.ViewModels.ListingBookingViewModel;
-    var booking = new BookingApp.Models.Entities.Booking
-            {
-                CheckInDate = Model.CheckInDate,
-                CheckOutDate = Model.CheckOutDate,
-                GuestsCount = Model.GuestsCount,
-                TotalPrice = Model.PricePerDay
-            };
+    var listing = ViewBag.Listing as ListingBookingViewModel;
 }
 @section Steps {
     @await Html.PartialAsync("BookingSection/_StepsNumeration", "one")
 }
 
-<h2 class="mb-4">Крок 1: Оберіть дати та кількість гостей</h2>
 
-<form asp-action="Step1" method="post" class="row g-3">
+@if (listing != null && listing.PhotosUrls.Any())
+{
+    <div class="listing-photos mb-4" style="width:786px; display:flex; flex-wrap:wrap; gap:16px;">
+        @for (int i = 0; i < listing.PhotosUrls.Count; i++)
+        {
+            var photo = listing.PhotosUrls[i];
+            string style = "";
+
+            if (i % 5 == 0) 
+                style = "width:248px; height:300px;";
+            else if (i % 5 == 1) 
+                style = "width:518px; height:300px;";
+            else if (i % 5 == 2) 
+                style = "width:248px; height:300px;";
+            else if (i % 5 == 3) 
+                style = "width:518px; height:300px;";
+            else 
+                style = "width:248px; height:300px;";
+
+            <img src="~/@photo" alt="@listing.Title"
+                 style="@style border-radius:8px; object-fit:cover;" />
+        }
+    </div>
+}
+
+<form id="bookingForm" asp-action="Step1" method="post" class="row g-3">
     <input type="hidden" asp-for="ListingId" />
 
     <div class="col-md-6">
-        <label asp-for="CheckInDate" class="form-label">Дата заїзду</label>
+        <label asp-for="CheckInDate" class="form-label"></label>
         <input asp-for="CheckInDate" type="date" class="form-control" />
-        <span asp-validation-for="CheckInDate" class="text-danger"></span>
     </div>
-
     <div class="col-md-6">
-        <label asp-for="CheckOutDate" class="form-label">Дата виїзду</label>
+        <label asp-for="CheckOutDate" class="form-label"></label>
         <input asp-for="CheckOutDate" type="date" class="form-control" />
-        <span asp-validation-for="CheckOutDate" class="text-danger"></span>
     </div>
-
     <div class="col-md-6">
-        <label asp-for="GuestsCount" class="form-label">Кількість гостей</label>
-        <input asp-for="GuestsCount" type="number" min="1" max="@Model.MaxGuests" class="form-control" />
-        <span asp-validation-for="GuestsCount" class="text-danger"></span>
+        <label asp-for="GuestsCount" class="form-label"></label>
+        <input asp-for="GuestsCount" type="number"
+               min="1"
+               max="@listing?.GuestsCount ?? 1"
+               class="form-control" />
     </div>
 
-    <div class="col-12">
-        <button type="submit" class="btn btn-primary">Продовжити</button>
+    @await Html.PartialAsync("BookingSection/_BookingLayoutFields", Model)
+
+    <div class="w-100 d-flex justify-content-end">
+        <button type="submit" id="continueBtn" class="continue-btn">Продовжити</button>
     </div>
 </form>
-
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
-}

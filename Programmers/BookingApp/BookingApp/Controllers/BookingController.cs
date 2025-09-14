@@ -17,60 +17,129 @@ namespace BookingApp.Controllers
              _listingRepository = listingRepo;   
             _listingService = listingService;
         }
-
-        [HttpGet("booking/step1/{listingId}")]
-        public async Task<IActionResult> Step1(int listingId)
+        public void SaveBookingToSession(BookingViewModel booking)
         {
-            var listingVm = await _listingService.GetListingForBookingAsync(listingId);
-            if (listingVm == null) return NotFound();
+            HttpContext.Session.SetString("BookingData", JsonConvert.SerializeObject(booking));
+            DebugSession();
+        }
+        public BookingViewModel? GetBookingFromSession()
+        {
+            var json = HttpContext.Session.GetString("BookingData");
+            return json == null ? null : JsonConvert.DeserializeObject<BookingViewModel>(json);
+        }
+        public void DebugSession()
+        {
+            var bookingJson = HttpContext.Session.GetString("BookingData");
 
-            var bookingVm = new BookingStep1ViewModel
+            if (string.IsNullOrEmpty(bookingJson))
             {
-                ListingId = listingVm.Id,
-                CheckInDate = DateTime.Today,
-                CheckOutDate = DateTime.Today.AddDays(1),
-                GuestsCount = 1,
-                PricePerDay = listingVm.PricePerDay,
-                MaxGuests = listingVm.GuestsCount
-            };
+                Console.WriteLine("Сесія пуста: BookingData не знайдено.");
+                return;
+            }
 
-            ViewBag.Listing = listingVm;
+            try
+            {
+                var booking = JsonConvert.DeserializeObject<BookingViewModel>(bookingJson);
+                Console.WriteLine("=== DEBUG SESSION ===");
+                Console.WriteLine($"ListingId: {booking.ListingId}");
+                Console.WriteLine($"CheckInDate: {booking.CheckInDate:yyyy-MM-dd}");
+                Console.WriteLine($"CheckOutDate: {booking.CheckOutDate:yyyy-MM-dd}");
+                Console.WriteLine($"GuestsCount: {booking.GuestsCount}");
+                Console.WriteLine($"TotalPrice: {booking.TotalPrice}");
+                Console.WriteLine($"Comment: {booking.Comment}");
+                Console.WriteLine($"EstimatedArrivalTime: {booking.EstimatedArrivalTime}");
+                Console.WriteLine("=====================");
 
-            return View(bookingVm);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Помилка при десеріалізації BookingData: " + ex.Message);
+            }
         }
 
 
-        [HttpPost]
-        public async Task<IActionResult> Step1(BookingStep1ViewModel model)
+        [HttpGet("booking/step1/{listingId}")]
+        public async Task<IActionResult> Step1Async(int listingId)
         {
-            var listing = (await _listingRepository.GetAsync(
-                l => l.Id == model.ListingId,
-                includeProperties: "PropertyType,Address,Address.City,Address.City.Region,Address.City.Region.Country,Photos"
-            )).FirstOrDefault();
-            if (listing == null) return NotFound();
+            var booking = GetBookingFromSession() ?? new BookingViewModel();
+            booking.ListingId = listingId;
 
+            var listingVm = await _listingService.GetListingForBookingAsync(listingId);
+            ViewBag.Listing = listingVm;
+
+            return View(booking);
+        }
+        [HttpPost]
+        public async Task<IActionResult> Step1Async(BookingViewModel model)
+        {
             if (!ModelState.IsValid)
             {
-                ViewBag.Listing = listing;
+                var listingVm = await _listingService.GetListingForBookingAsync(model.ListingId);
+                ViewBag.Listing = listingVm;
                 return View(model);
             }
 
-            var nights = (model.CheckOutDate - model.CheckInDate).Days;
-            var total = listing.PricePerDay * nights;
+            var listing = await _listingService.GetListingForBookingAsync(model.ListingId);
+            int nights = (model.CheckOutDate - model.CheckInDate).Days;
+            model.TotalPrice = nights * listing.PricePerDay;
 
-            var bookingData = new Booking
-            {
-                ListingId = listing.Id,
-                CheckInDate = model.CheckInDate,
-                CheckOutDate = model.CheckOutDate,
-                GuestsCount = model.GuestsCount,
-                TotalPrice = total
-            };
+            SaveBookingToSession(model);
 
-            HttpContext.Session.SetString("BookingData", JsonConvert.SerializeObject(bookingData));
-
-            return RedirectToAction("Step2", new { listingId = listing.Id });
+            return RedirectToAction("Step2", new { listingId = model.ListingId });
         }
+
+        //[HttpGet("booking/step1/{listingId}")]
+        //public async Task<IActionResult> Step1(int listingId)
+        //{
+        //    var listingVm = await _listingService.GetListingForBookingAsync(listingId);
+        //    if (listingVm == null) return NotFound();
+
+        //    var bookingVm = new BookingStep1ViewModel
+        //    {
+        //        ListingId = listingVm.Id,
+        //        CheckInDate = DateTime.Today,
+        //        CheckOutDate = DateTime.Today.AddDays(1),
+        //        GuestsCount = 1,
+        //        PricePerDay = listingVm.PricePerDay,
+        //        MaxGuests = listingVm.GuestsCount
+        //    };
+
+        //    ViewBag.Listing = listingVm;
+
+        //    return View(bookingVm);
+        //}
+
+        //[HttpPost]
+        //public async Task<IActionResult> Step1(BookingStep1ViewModel model)
+        //{
+        //    var listing = (await _listingRepository.GetAsync(
+        //        l => l.Id == model.ListingId,
+        //        includeProperties: "PropertyType,Address,Address.City,Address.City.Region,Address.City.Region.Country,Photos"
+        //    )).FirstOrDefault();
+        //    if (listing == null) return NotFound();
+
+        //    if (!ModelState.IsValid)
+        //    {
+        //        ViewBag.Listing = listing;
+        //        return View(model);
+        //    }
+
+        //    var nights = (model.CheckOutDate - model.CheckInDate).Days;
+        //    var total = listing.PricePerDay * nights;
+
+        //    var bookingData = new Booking
+        //    {
+        //        ListingId = listing.Id,
+        //        CheckInDate = model.CheckInDate,
+        //        CheckOutDate = model.CheckOutDate,
+        //        GuestsCount = model.GuestsCount,
+        //        TotalPrice = total
+        //    };
+
+        //    HttpContext.Session.SetString("BookingData", JsonConvert.SerializeObject(bookingData));
+        //    DebugSession();
+        //    return RedirectToAction("Step2", new { listingId = listing.Id });
+        //}
 
     }
 }

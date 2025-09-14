@@ -18,6 +18,8 @@
     var stars = (int)Math.Round(listing?.Rating / 2.0 ?? 0);
     var ratingDisplay = listing?.ReviewsCount > 0 ? listing.Rating.ToString("0.0") : "-";
     var ratingText = listing?.ReviewsCount > 0 ? listing.RatingText : "Немає оцінок";
+
+    var nights = (Model.CheckOutDate - Model.CheckInDate).Days;
 }
 
 <!DOCTYPE html>
@@ -41,7 +43,7 @@
     <div class="w-100 d-flex justify-content-center">
 
   
-        <div style="width:1235px;" class="d-flex flex-row align-self-center justify-content-between">
+        <div style="width:1235px; gap:92px;" class="d-flex flex-row align-self-center justify-content-between">
 
    
             <div class="d-flex flex-lg-wrap flex-row">
@@ -89,12 +91,16 @@
                                 <div class="d-flex flex-column justify-content-between">
                                     <div class="lil-data-div">
                                         <p class="lil-data-titles">Реєстрація заїзду</p>
-                                        <p class="actual-date">Чт, 14 серп. 2025</p>
+                                        <p class="actual-date">
+                                            @Model.CheckInDate.ToString("ddd, dd MMM yyyy", new System.Globalization.CultureInfo("uk-UA"))
+                                        </p>
                                         <p class="hours">@listing.CheckInFrom.ToString(@"hh\:mm") - @listing.CheckInTo.ToString(@"hh\:mm")</p>
                                     </div>
                                     <div class="lil-data-div">
                                         <p class="lil-data-titles">Реєстрація виїзду</p>
-                                        <p class="actual-date">пт, 15 серп. 2025</p>
+                                        <p class="actual-date">
+                                            @Model.CheckOutDate.ToString("ddd, dd MMM yyyy", new System.Globalization.CultureInfo("uk-UA"))
+                                        </p>
                                         <p class="hours">@listing.CheckOutFrom.ToString(@"hh\:mm") - @listing.CheckOutTo.ToString(@"hh\:mm")</p>
                                     </div>
                                 </div>
@@ -103,7 +109,7 @@
                         </div>
                         <div class="d-flex flex-column " style="width:322px; height: 44px;">
                             <p class="lil-data-titles" style="height:22px;">Загальний термін перебування:</p>
-                            <p class="actual-date" style="height:22px;">1 ніч</p>
+                            <p class="actual-date" style="height:22px;"> @nights @GetNightsWord(nights)</p>
                         </div>
                         <span style="width:214px; border:1px solid #4AE9F0;  align-self:center;"></span>
                         <div class="d-flex flex-column " style="width:322px; height: 44px;">
@@ -133,46 +139,12 @@
                 </div>
             </div>
 
-            <div class="d-flex flex-column justify-content-between" >
-
-                <main class="col-lg-8 p-4" style="margin-bottom:20px;">
+            <div class="d-flex flex-column justify-content-between">
+                <main class="" style="margin-bottom:20px;">
                     @RenderBody()
                 </main>
-                <div class="last-container-div">
-
-                <div class="add-info">
-                    <p class="add-info-title" style="margin-bottom:7px;">Напишіть свої особливі побажання</p>
-                    <p class="add-info-text" style="margin-bottom:23px;">
-                        Виконання особливих побажань не гарантовано, однак адміністрація помешкання зробить усе можливе, щоб задовольнити ваші потреби. Ви завжди можете відправити запит або особливе побажання після завершення бронювання!
-                    </p>
-                    <form method="post" asp-action="*" asp-controller="Booking">
-                        <div class="mb-3">
-                            <label for="specialRequests" class="form-label">Будь ласка, запишіть свої запити тут (за бажанням):</label>
-                            <textarea id="specialRequests" name="SpecialRequests"
-                                      class="form-control"
-                                      style="width:755px; height:105px; resize:none;"></textarea>
-                        </div>
-                        <div class="arrival-time">
-                            <p class="arrival-time-title" style="height:28px;">Ваш час прибуття</p>
-                            <p class="arrival-time-text" style="height:17px;">Ваш номер буде готовий до заїзду з @listing.CheckInFrom.ToString(@"hh\:mm") до @listing.CheckInTo.ToString(@"hh\:mm")</p>
-                            <p class="arrival-time-text" style="height:17px; margin-top:12px;">Цілодобова стійка реєстрації — вам допоможуть в будь-який час!</p>
-                        </div>
-                        <div class="d-flex flex-column">
-                            <label for="estimatedArrivalTime" class="arrival-time-text" style="width:352px; height:34px; margin-top:23px;">Додайте орієнтовний час свого прибуття (за бажанням)</label>
-                            <input class="time-inp" type="time" />
-
-                        </div>
-                      
-                    </form>
-                    <p class="time-city-tips" style="margin-top:10px;">За часом у місті @listing.City</p>
-                  
-                </div>
-                <div class="w-100 d-flex justify-content-end">
-                     <a href="#" class="continue-btn">Перейти до оформлення</a>
-
-                </div>
-                </div>
             </div>
+        
         </div>
 
     </div>
@@ -180,6 +152,36 @@
     @await Html.PartialAsync("BookingSection/_footerBooking")
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     @RenderSection("Scripts", required: false)
+    @functions {
+        string GetNightsWord(int nights)
+        {
+            if (nights % 100 >= 11 && nights % 100 <= 14)
+                return "ночей"; 
+
+            switch (nights % 10)
+            {
+                case 1: return "ніч";
+                case 2:
+                case 3:
+                case 4: return "ночі";
+                default: return "ночей";
+            }
+        }
+
+    }
+
 
 </body>
 </html>
+@section Scripts {
+    <script>
+        document.getElementById("continueBtn").addEventListener("click", function() {
+            var form = document.getElementById("bookingStepForm");
+            if (form) {
+                form.submit();
+            } else {
+                console.error("Форма для сабміту не знайдена!");
+            }
+        });
+    </script>
+}
