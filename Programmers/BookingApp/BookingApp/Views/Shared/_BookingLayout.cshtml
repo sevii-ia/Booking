@@ -1,0 +1,185 @@
+﻿@{
+    Layout = null;
+
+    var listing = ViewBag.Listing as BookingApp.Models.ViewModels.ListingBookingViewModel;
+    var booking = ViewBag.Booking as BookingApp.Models.Entities.Booking;
+
+    if (booking == null)
+    {
+        booking = new BookingApp.Models.Entities.Booking
+                {
+                    CheckInDate = DateTime.Today,
+                    CheckOutDate = DateTime.Today.AddDays(1),
+                    GuestsCount = 1,
+                    TotalPrice = listing?.PricePerDay ?? 0
+                };
+    }
+
+    var stars = (int)Math.Round(listing?.Rating / 2.0 ?? 0);
+    var ratingDisplay = listing?.ReviewsCount > 0 ? listing.Rating.ToString("0.0") : "-";
+    var ratingText = listing?.ReviewsCount > 0 ? listing.RatingText : "Немає оцінок";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Бронювання - @listing?.Title</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@300..800&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/booking.css" />
+</head>
+<body>
+    @await Html.PartialAsync("BookingSection/_headerBooking")
+    <div class="steps-placeholder">
+        @RenderSection("Steps", required: false)
+    </div>
+    <div class="w-100 d-flex justify-content-center">
+
+  
+        <div style="width:1235px;" class="d-flex flex-row align-self-center justify-content-between">
+
+   
+            <div class="d-flex flex-lg-wrap flex-row">
+                <div class="left-column-layout">
+                    <div class="first-info">
+                        <div class="list-1-info">
+                            <div class="col">
+                                <div class="prop-star">
+                                    <p class="property-type">@listing.PropertyType</p>
+                                    <div class="rating-block d-flex flex-row align-items-center">
+                                        <div class="stars me-2  d-flex flex-row">
+                                            @for (int i = 0; i < stars; i++)
+                                            {
+                                                <img src="~/images/ui/icons/star.svg" alt="Star" class="w-4 h-4" />
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <p class="listing-title">@listing.Title</p>
+                            </div>
+                            <div class="rating-text">
+                                <div class="rating-div">
+                                    <span class="rating-num">@ratingDisplay</span>
+                                </div>
+                                <span class="rating-desc">@ratingText</span>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-row align-items-center  align-content-center mt-3 ">
+                            <img src="~/images/ui/icons/location.svg" style="width:23px; height:24px; margin-right:5px"/>
+                            <p style="width:279px;">
+                                @listing.Street, @listing.City, @listing.Region, @listing.ZipCode, @listing.Country
+                            </p>
+                        </div>
+                        <p class="great-location" style="margin-left:28px">Відмінне розташування -  @ratingDisplay</p>
+                        <p class="review-count" style="margin-left:28px">Відгуки гостей (@listing.ReviewsCount)</p>
+                    </div>
+                    <div class="booking-date-div">
+                        <p class="booking-date-title ">
+                            Інформація про бронювання
+                        </p>
+                        <div class="dates-div">
+                            <div class="d-flex flex-row justify-content-between" style="width:200px; height:171px;">
+                                <img src="~/images/ui/icons/date-thing.svg" />
+                                <div class="d-flex flex-column justify-content-between">
+                                    <div class="lil-data-div">
+                                        <p class="lil-data-titles">Реєстрація заїзду</p>
+                                        <p class="actual-date">Чт, 14 серп. 2025</p>
+                                        <p class="hours">@listing.CheckInFrom.ToString(@"hh\:mm") - @listing.CheckInTo.ToString(@"hh\:mm")</p>
+                                    </div>
+                                    <div class="lil-data-div">
+                                        <p class="lil-data-titles">Реєстрація виїзду</p>
+                                        <p class="actual-date">пт, 15 серп. 2025</p>
+                                        <p class="hours">@listing.CheckOutFrom.ToString(@"hh\:mm") - @listing.CheckOutTo.ToString(@"hh\:mm")</p>
+                                    </div>
+                                </div>
+                            </div>
+                    
+                        </div>
+                        <div class="d-flex flex-column " style="width:322px; height: 44px;">
+                            <p class="lil-data-titles" style="height:22px;">Загальний термін перебування:</p>
+                            <p class="actual-date" style="height:22px;">1 ніч</p>
+                        </div>
+                        <span style="width:214px; border:1px solid #4AE9F0;  align-self:center;"></span>
+                        <div class="d-flex flex-column " style="width:322px; height: 44px;">
+                            <p class="lil-data-titles" style="height:22px;">Ви вибрали:</p>
+                            <p class="actual-date" style="height:22px;">Помешкання на @listing.GuestsCount гостей</p>
+                        </div>
+                    </div>
+                    <div class="price-div">
+                        <p class="price-div-title">Деталі ціни</p>
+                        <div class="d-flex flex-row justify-content-between" style="width:322px;">
+                            <p class="price-per-day-title">Ціна за день</p>
+                            <p class="price-per-day">UAH @listing.PricePerDay</p>
+                       </div>
+                   </div>
+
+                    <div class="total-price-div d-flex flex-row align-items-center">
+                      <p class="total-cost-title">Усього</p>
+                      <div class="price-cont d-flex flex-column justify-content-between text-end">
+                          <p class="price-p">UAH @listing.PricePerDay</p>
+                            <p class="price-subinfo">Включає податки та збори</p>
+                      </div>
+                  </div>
+
+           
+                
+     
+                </div>
+            </div>
+
+            <div class="d-flex flex-column justify-content-between" >
+
+                <main class="col-lg-8 p-4" style="margin-bottom:20px;">
+                    @RenderBody()
+                </main>
+                <div class="last-container-div">
+
+                <div class="add-info">
+                    <p class="add-info-title" style="margin-bottom:7px;">Напишіть свої особливі побажання</p>
+                    <p class="add-info-text" style="margin-bottom:23px;">
+                        Виконання особливих побажань не гарантовано, однак адміністрація помешкання зробить усе можливе, щоб задовольнити ваші потреби. Ви завжди можете відправити запит або особливе побажання після завершення бронювання!
+                    </p>
+                    <form method="post" asp-action="*" asp-controller="Booking">
+                        <div class="mb-3">
+                            <label for="specialRequests" class="form-label">Будь ласка, запишіть свої запити тут (за бажанням):</label>
+                            <textarea id="specialRequests" name="SpecialRequests"
+                                      class="form-control"
+                                      style="width:755px; height:105px; resize:none;"></textarea>
+                        </div>
+                        <div class="arrival-time">
+                            <p class="arrival-time-title" style="height:28px;">Ваш час прибуття</p>
+                            <p class="arrival-time-text" style="height:17px;">Ваш номер буде готовий до заїзду з @listing.CheckInFrom.ToString(@"hh\:mm") до @listing.CheckInTo.ToString(@"hh\:mm")</p>
+                            <p class="arrival-time-text" style="height:17px; margin-top:12px;">Цілодобова стійка реєстрації — вам допоможуть в будь-який час!</p>
+                        </div>
+                        <div class="d-flex flex-column">
+                            <label for="estimatedArrivalTime" class="arrival-time-text" style="width:352px; height:34px; margin-top:23px;">Додайте орієнтовний час свого прибуття (за бажанням)</label>
+                            <input class="time-inp" type="time" />
+
+                        </div>
+                      
+                    </form>
+                    <p class="time-city-tips" style="margin-top:10px;">За часом у місті @listing.City</p>
+                  
+                </div>
+                <div class="w-100 d-flex justify-content-end">
+                     <a href="#" class="continue-btn">Перейти до оформлення</a>
+
+                </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    @await Html.PartialAsync("BookingSection/_footerBooking")
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @RenderSection("Scripts", required: false)
+
+</body>
+</html>

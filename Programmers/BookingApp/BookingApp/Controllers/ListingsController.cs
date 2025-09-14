@@ -4,6 +4,7 @@ using BookingApp.Models.ViewModels;
 using BookingApp.Models.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using BookingApp.Models.Dtos;
 
 namespace BookingApp.Controllers
 {
@@ -52,6 +53,28 @@ namespace BookingApp.Controllers
         {
             public int ListingId { get; set; }
         }
+        //[HttpPost]
+        //public async Task<IActionResult> CheckAvailability(int listingId, SearchAvailabilityDto dto)
+        //{
+        //    if (!ModelState.IsValid)
+        //    {
+        //        return Json(new { success = false, message = "Некоректні дані." });
+        //    }
+
+        //    var isAvailable = await _listingService.IsAvailableAsync(
+        //        listingId,
+        //        dto.CheckIn,
+        //        dto.CheckOut,
+        //        dto.Guests
+        //    );
+
+        //    return Json(new
+        //    {
+        //        success = true,
+        //        available = isAvailable,
+        //        message = isAvailable ? "Доступно для бронювання!" : "На вибрані дати немає місць."
+        //    });
+        //}
 
         [HttpGet]
         public async Task<IActionResult> Details(int id)

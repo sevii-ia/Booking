@@ -458,28 +458,28 @@ public static void SeedData(this ModelBuilder modelBuilder)
         );
 
             // 16. Bookings
-            modelBuilder.Entity<Booking>().HasData(
-                new Booking
-                {
-                    Id = 1,
-                    ListingId = 1,
-                    ClientId = 3,
-                    CheckInDate = new TimeSpan(2025, 09, 01, 14, 0, 0).Subtract(new TimeSpan(2025, 09, 01, 0, 0, 0)), // workaround for TimeSpan date: TimeSpan stores time only; you might need to adjust to DateTime or mapping
-                    CheckOutDate = new TimeSpan(2025, 09, 06, 11, 0, 0).Subtract(new TimeSpan(2025, 09, 06, 0, 0, 0)),
-                    Status = BookingStatus.Confirmed,
-                    CreatedAt = new DateTime(2025, 8, 11)
-                },
-                new Booking
-                {
-                    Id = 2,
-                    ListingId = 2,
-                    ClientId = 4,
-                    CheckInDate = new TimeSpan(2025, 09, 15, 14, 0, 0).Subtract(new TimeSpan(2025, 09, 15, 0, 0, 0)),
-                    CheckOutDate = new TimeSpan(2025, 09, 20, 11, 0, 0).Subtract(new TimeSpan(2025, 09, 20, 0, 0, 0)),
-                    Status = BookingStatus.Pending,
-                    CreatedAt = new DateTime(2025, 8, 11)
-                }
-            );
+            //modelBuilder.Entity<Booking>().HasData(
+            //    new Booking
+            //    {
+            //        Id = 1,
+            //        ListingId = 1,
+            //        ClientId = 3,
+            //        CheckInDate = new TimeSpan(2025, 09, 01, 14, 0, 0).Subtract(new TimeSpan(2025, 09, 01, 0, 0, 0)), // workaround for TimeSpan date: TimeSpan stores time only; you might need to adjust to DateTime or mapping
+            //        CheckOutDate = new TimeSpan(2025, 09, 06, 11, 0, 0).Subtract(new TimeSpan(2025, 09, 06, 0, 0, 0)),
+            //        Status = BookingStatus.Confirmed,
+            //        CreatedAt = new DateTime(2025, 8, 11)
+            //    },
+            //    new Booking
+            //    {
+            //        Id = 2,
+            //        ListingId = 2,
+            //        ClientId = 4,
+            //        CheckInDate = new TimeSpan(2025, 09, 15, 14, 0, 0).Subtract(new TimeSpan(2025, 09, 15, 0, 0, 0)),
+            //        CheckOutDate = new TimeSpan(2025, 09, 20, 11, 0, 0).Subtract(new TimeSpan(2025, 09, 20, 0, 0, 0)),
+            //        Status = BookingStatus.Pending,
+            //        CreatedAt = new DateTime(2025, 8, 11)
+            //    }
+            //);
 
             // 17. RealtorRatings
             modelBuilder.Entity<RealtorRating>().HasData(
