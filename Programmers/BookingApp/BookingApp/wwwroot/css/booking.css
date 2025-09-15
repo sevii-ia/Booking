@@ -323,8 +323,9 @@
     letter-spacing: 0px;
 }
 .add-info {
-    width: 787px;
-    height: 535px;
+    /*width: 787px;*/
+    /*height: 535px;*/
+    min-width: 787px;
     opacity: 1;
     gap: 23px;
     border-radius: 8px;
@@ -372,7 +373,7 @@
 }
 
 .time-inp {
-    width: 352px;
+/*    width: 352px;
     height: 29px;
     opacity: 1;
     gap: 4px;
@@ -381,7 +382,7 @@
     padding-top: 6px;
     padding-right: 12px;
     padding-bottom: 6px;
-    padding-left: 12px;
+    padding-left: 12px;*/
 }
 .time-city-tips {
     font-family: Inter;
@@ -433,3 +434,215 @@
 .first-step-for form-control {
     background-color: transparent;
 }
+
+/*step2*/
+.step2-cont {
+    width: 784px;
+    height: 965px;
+    top: 349px;
+    left: 746px;
+    border-radius: 8px;
+    border-width: 1px;
+    padding: 16px;
+    /*gap: 20px;*/
+    opacity: 1;
+    border: 1px solid #4AE9F0;
+    display: flex;
+    flex-direction: column;
+}
+.step2-title-cont {
+    width: 752px;
+    height: 128px;
+    gap: 20px;
+    opacity: 1;
+}
+
+.div-step2-info {
+    width: 752px;
+    height: 86px;
+    border-radius: 8px;
+    border-width: 1px;
+    padding: 10px;
+    gap: 10px;
+    opacity: 1;
+    border: 1px solid #4AE9F0;
+    
+}
+.input-block-step2 {
+    width: 352px;
+    height: 59px;
+}
+.user-data-block {
+    width: 352px;
+    height: 415px;
+    gap: 16px;
+    display:flex;
+    flex-direction:column;
+    margin-top:20px;
+}
+.lil-text {
+    font-family: Inter;
+    font-weight: 400;
+    font-style: normal;
+    font-size: 11px;
+    line-height: 22px;
+    letter-spacing: 0px;
+    color: #141414;
+}
+.custom-input {
+    width: 352px;
+    height: 34px;
+    border-radius: 8px;
+    border-width: 1px;
+    gap: 4px;
+    opacity: 1;
+    padding-top: 6px;
+    padding-right: 12px;
+    padding-bottom: 6px;
+    padding-left: 12px;
+    background-color: transparent;
+    border: 1px solid #BCBCBC;
+}
+.input-text-custom {
+    font-family: Inter;
+    font-weight: 400;
+    font-style: normal;
+    font-size: 14px;
+    line-height: 22px;
+    letter-spacing: 0;
+    vertical-align: middle;
+}
+
+.step2-cont,
+.last-container-div,
+.div-step2-info,
+.user-data-block {
+    height: auto;
+    min-height: 100px; 
+}
+.custom-input,
+.input-text-custom,
+textarea,
+.time-inp {
+    width: 100%; 
+    max-width: 100%;
+    height: auto;
+    min-height: 34px; 
+    resize: vertical; 
+    box-sizing: border-box; 
+}
+.add-info,
+.step2-title-cont,
+.div-step2-info {
+    width: 100%;
+    padding: 16px;
+    box-sizing: border-box;
+}
+.user-data-block,
+.add-info {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.email-input-label {
+    font-family: Inter;
+    font-weight: 400;
+    font-style: normal;
+    font-size: 11px;
+    line-height: 100%;
+    letter-spacing: 0;
+}
+
+.email-box {
+    display: flex;
+    flex-direction: row;
+    align-items: center; 
+}
+
+    .email-box input[type="checkbox"] {
+        width: 18px; 
+        height: 18px;
+        transform: scale(1.2); 
+    }
+div.mt-2 input[type="checkbox"] {
+    width: 14px;
+    height: 14px;
+    transform: scale(1.1);
+    margin-right: 8px; 
+    vertical-align: middle;
+}
+.font-add-info-label {
+    font-family: Inter;
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 22px;
+    letter-spacing: 0px;
+    margin-top:32px;
+    margin-bottom:10px;
+}
+    .font-add-info-label span {
+        font-family: Inter;
+        font-weight: 400;
+        font-style: normal;
+        font-size: 20px;
+        line-height: 22px;
+        letter-spacing: 0px;
+    }
+
+/*step3*/
+
+.step3-cont {
+    width: 767px;
+    height: 632px;
+    opacity: 1;
+    gap: 20px;
+    border-radius: 8px;
+    border-width: 1px;
+    padding: 16px;
+    top: 343px;
+    left: 855px;
+    border: 1px solid #4AE9F0;
+}
+.card-info-block {
+    width: 735px;
+    height: 309px;
+    opacity: 1;
+    border-radius: 8px;
+    border-width: 1px;
+    border: 1px solid #4AE9F0;
+}
+.card-info-lil {
+    width: 372px;
+    height: 271px;
+    padding: 10px;
+    gap: 22px;
+    display: flex;
+    flex-direction: column;
+}
+.step3-input {
+    width: 334px;
+    height: 34px;
+    opacity: 1;
+    gap: 4px;
+    border-radius: 8px;
+    border-width: 1px;
+    padding-top: 5px;
+    padding-right: 12px;
+    padding-bottom: 5px;
+    padding-left: 12px;
+    border: 1px solid #BCBCBC;
+}
+.step3-input-lil {
+    width: 152px;
+    height: 34px;
+    opacity: 1;
+    gap: 4px;
+    border-radius: 8px;
+    border-width: 1px;
+    padding-top: 5px;
+    padding-right: 12px;
+    padding-bottom: 5px;
+    padding-left: 12px;
+    border: 1px solid #BCBCBC;
+} 
