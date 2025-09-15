@@ -174,7 +174,7 @@ resource "aws_instance" "EC2_Instance_MySQL" {
     key_name = "Terraform"
     vpc_security_group_ids = [aws_security_group.mysql_sg.id]
     subnet_id = aws_subnet.private_1.id
-    private_ip = "192.168.1.130"
+    private_ip = "192.168.1.132"
     iam_instance_profile = aws_iam_instance_profile.ec2_cloudwatch_profile.name
 
     depends_on = [aws_security_group.mysql_sg]
