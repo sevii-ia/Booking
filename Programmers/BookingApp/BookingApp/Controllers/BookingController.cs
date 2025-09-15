@@ -106,6 +106,7 @@ namespace BookingApp.Controllers
 
             if (sessionBooking.ReceiveConfirmationEmail)
             {
+                var listingVm = await _listingService.GetListingForBookingAsync(bookingEntity.ListingId);
                 var subject = $"Підтвердження бронювання: {bookingEntity.Listing.Title}";
                 var body = $"Дякуємо, {bookingEntity.FirstName}!<br/>Ваше бронювання на {bookingEntity.CheckInDate:dd MMM yyyy} підтверджено.";
                 await emailService.SendEmailAsync(new string[] { bookingEntity.Email! }, subject, body, isHtml: true);
