@@ -24,5 +24,7 @@ namespace BookingApp.Interfaces
         Task<List<CardsViewModel>> GetUserListingsAsync(int userId);
         Task UpdateHostAsync(int userId, UpdateHostDto dto);
 
+        Task UpdateBookingStatusAsync(int bookingId, string newStatus, int userId);
+
     }
 }
