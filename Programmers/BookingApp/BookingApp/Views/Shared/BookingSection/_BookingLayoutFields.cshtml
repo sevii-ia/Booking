@@ -1,0 +1,26 @@
+﻿@using BookingApp.Models.ViewModels
+@model BookingViewModel
+<div class="last-container-div">
+<div class="add-info">
+    <p class="add-info-title" style="margin-bottom:7px;">Напишіть свої особливі побажання</p>
+    <p class="add-info-text" style="margin-bottom:23px;">
+        Виконання особливих побажань не гарантовано, однак адміністрація помешкання зробить усе можливе, щоб задовольнити ваші потреби. Ви завжди можете відправити запит або особливе побажання після завершення бронювання!
+    </p>
+    <div class="mb-3">
+        <label asp-for="Comment" class="form-label">Будь ласка, запишіть свої запити тут (за бажанням):</label>
+        <textarea asp-for="Comment" class="form-control" style="width:755px; height:105px; resize:none;"></textarea>
+    </div>
+    <div class="arrival-time">
+        <p class="arrival-time-title" style="height:28px;">Ваш час прибуття</p>
+        <p class="arrival-time-text" style="height:17px;">
+            Ваш номер буде готовий до заїзду з @ViewBag.Listing.CheckInFrom.ToString(@"hh\:mm") до @ViewBag.Listing.CheckInTo.ToString(@"hh\:mm")
+        </p>
+        <p class="arrival-time-text" style="height:17px; margin-top:12px;">Цілодобова стійка реєстрації — вам допоможуть в будь-який час!</p>
+    </div>
+    <div class="d-flex flex-column">
+        <label asp-for="EstimatedArrivalTime" class="arrival-time-text" style="width:352px; height:34px; margin-top:23px;">Додайте орієнтовний час свого прибуття (за бажанням)</label>
+            <input asp-for="EstimatedArrivalTime" type="time" class="time-inp custom-input" style="width:352px;" />
+    </div>
+    <p class="time-city-tips" style="margin-top:10px;">За часом у місті @ViewBag.Listing.City</p>
+</div>
+</div>

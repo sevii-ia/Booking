@@ -1,6 +1,7 @@
 ﻿using BookingApp.Interfaces;
 using BookingApp.Models.Dtos;
 using BookingApp.Models.Entities;
+using BookingApp.Models.ViewModels;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -51,6 +52,55 @@ namespace BookingApp.Services
             _amentitiesRepo = amentitiesRepo;
 
         }
+        public async Task<ListingBookingViewModel?> GetListingForBookingAsync(int listingId)
+        {
+            var listing = (await _listingRepository.GetAsync(
+                l => l.Id == listingId,
+                includeProperties: "PropertyType,Address,Address.City,Address.City.Region,Address.City.Region.Country,Photos,Reviews"
+            )).FirstOrDefault();
+
+            if (listing == null) return null;
+
+            var rating = listing.Reviews.Any() ? listing.Reviews.Average(r => r.Rating) : 0;
+            var ratingText = rating switch
+            {
+                >= 9 => "Чудово",
+                >= 8 => "Дуже добре",
+                >= 7 => "Добре",
+                >= 6 => "Досить добре",
+                > 0 => "Середньо",
+                _ => "Немає оцінок"
+            };
+
+            return new ListingBookingViewModel
+            {
+                Id = listing.Id,
+                Title = listing.Title,
+                PropertyType = listing.PropertyType?.Name ?? "",
+                Street = listing.Address.Street,
+                City = listing.Address.City.Name,
+                Region = listing.Address.City.Region.Name,
+                Country = listing.Address.City.Region.Country.Name,
+                ZipCode = listing.Address.ZipCode,
+                PricePerDay = listing.PricePerDay,
+                GuestsCount = listing.GuestsCount,
+                ReviewsCount = listing.Reviews.Count,
+                Rating = rating,
+                RatingText = ratingText,
+                PhotosUrls = listing.Photos.Select(p => p.Url).ToList(),
+                CheckInFrom = listing.CheckInFrom,
+                CheckInTo = listing.CheckInTo,
+                CheckOutFrom = listing.CheckOutFrom,
+                CheckOutTo = listing.CheckOutTo,
+            };
+
+        }
+
+
+
+
+
+
         public async Task DeleteListingAsync(int id)
         {
             _listingRepository.Delete(id);

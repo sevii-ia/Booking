@@ -18,7 +18,7 @@ namespace BookingApp.Interfaces
         Task AddAsync(TEntity entity);
         Task<List<TEntity>> GetAllAsync();
         Task SaveAsync();
-        Task<TEntity?> GetByIdAsync(object id);
+        Task<TEntity?> GetByIdAsync(object id, params Expression<Func<TEntity, object>>[] includes);
         Task<List<TEntity>> GetAsync(
             Expression<Func<TEntity, bool>>? filter = null,
             Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>>? orderBy = null,

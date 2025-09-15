@@ -1,5 +1,6 @@
 ﻿using BookingApp.Models.Dtos;
 using BookingApp.Models.Entities;
+using BookingApp.Models.ViewModels;
 
 namespace BookingApp.Interfaces
 {
@@ -18,5 +19,6 @@ namespace BookingApp.Interfaces
         Task<Listing?> GetListingByIdForHostAsync(int listingId, int hostId);
         Task UpdateListingAsync(Listing listing);
         Task DeleteListingAsync(int id);
+        Task<ListingBookingViewModel?> GetListingForBookingAsync(int listingId);
     }
 }

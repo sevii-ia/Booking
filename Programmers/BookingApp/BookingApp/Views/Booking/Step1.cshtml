@@ -1,0 +1,67 @@
+﻿@using BookingApp.Models.ViewModels
+@model BookingViewModel
+@{
+    Layout = "_BookingLayout";
+    var listing = ViewBag.Listing as ListingBookingViewModel;
+    var maxGuests = listing?.GuestsCount ?? 1;
+}
+@section Steps {
+    @await Html.PartialAsync("BookingSection/_StepsNumeration", "one")
+}
+
+
+@if (listing != null && listing.PhotosUrls.Any())
+{
+    <div class="listing-photos mb-4" style="width:786px; display:flex; flex-wrap:wrap; gap:16px;">
+        @for (int i = 0; i < listing.PhotosUrls.Count; i++)
+        {
+            var photo = listing.PhotosUrls[i];
+            string style = "";
+
+            if (i % 5 == 0) 
+                style = "width:248px; height:300px;";
+            else if (i % 5 == 1) 
+                style = "width:518px; height:300px;";
+            else if (i % 5 == 2) 
+                style = "width:248px; height:300px;";
+            else if (i % 5 == 3) 
+                style = "width:518px; height:300px;";
+            else 
+                style = "width:248px; height:300px;";
+
+            <img src="~/@photo" alt="@listing.Title"
+                 style="@style border-radius:8px; object-fit:cover;" />
+        }
+    </div>
+}
+
+<form id="bookingForm" asp-action="Step1" method="post" class="row g-3">
+    <input type="hidden" asp-for="ListingId" />
+    <div class="first-step-form ml-2">
+        <div class="w-100 d-flex flex-row justify-content-between ">
+            <div class="col-md-3">
+                <label asp-for="CheckInDate" class="form-label">Дата заїзду</label>
+                <input asp-for="CheckInDate" type="date" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label asp-for="CheckOutDate" class="form-label">Дата виїзду</label>
+                <input asp-for="CheckOutDate" type="date" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label asp-for="GuestsCount" class="form-label">Кількість гостей</label>
+                <input asp-for="GuestsCount" type="number"
+                       min="1"
+                       max="@maxGuests"
+                       class="form-control" />
+            </div>
+        </div>
+    
+    </div>
+    
+
+    @await Html.PartialAsync("BookingSection/_BookingLayoutFields", Model)
+
+    <div class="w-100 d-flex justify-content-end">
+        <button type="submit" id="continueBtn" class="continue-btn">Продовжити</button>
+    </div>
+</form>

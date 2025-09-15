@@ -47,4 +47,12 @@
         public string RoomType { get; set; }
         public int BedsCount { get; set; }
     }
+
+    public class SearchAvailabilityDto
+    {
+        public DateTime CheckIn { get; set; }
+        public DateTime CheckOut { get; set; }
+        public int Guests { get; set; }
+    }
+
 }
