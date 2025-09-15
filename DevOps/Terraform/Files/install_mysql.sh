@@ -31,12 +31,12 @@ sudo apt-get update
 sudo ACCEPT_EULA=Y apt-get install -y mssql-tools18 unixodbc-dev
 
 # Завантаження резервної копії БД
-sudo wget -O /opt/mssql/asdd_backup.bak https://my-bucket-vsevolod0823.s3.eu-north-1.amazonaws.com/booking/asdd_backup.bak
-sudo chmod 777 /opt/mssql/asdd_backup.bak
+sudo wget -O /opt/mssql/bookinkdb_backup.bak https://my-bucket-vsevolod0823.s3.eu-north-1.amazonaws.com/booking/bookinkdb_backup.bak
+sudo chmod 777 /opt/mssql/bookinkdb_backup.bak
 
 # Запуск MSSQL контейнера
 sudo docker run --restart=on-failure -v /opt/mssql:/var/opt/mssql -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=<DATABASE_PASSWORD>" -p 1433:1433 --name sql111 --hostname sql1 -d mcr.microsoft.com/mssql/server:2022-latest
 
 # Відновлення БД з бекапу
 sleep 30
-sudo /opt/mssql-tools18/bin/sqlcmd -S 192.168.1.60 -U sa -P '<DATABASE_PASSWORD>' -Q "RESTORE DATABASE [asdd] FROM DISK = N'/var/opt/mssql/asdd_backup.bak' WITH REPLACE" -C
+sudo /opt/mssql-tools18/bin/sqlcmd -S 192.168.1.60 -U sa -P '<DATABASE_PASSWORD>' -Q "RESTORE DATABASE [asdd] FROM DISK = N'/var/opt/mssql/bookinkdb_backup.bak' WITH REPLACE" -C

@@ -64,8 +64,8 @@ resource "aws_s3_object" "jenkins_backup" {
 # Додаємо файл резервної копії MySQL у папку booking
 resource "aws_s3_object" "mysql_backup" {
   bucket = aws_s3_bucket.my_bucket.id
-  key    = "booking/asdd_backup.bak"
-  source = "./Access/asdd_backup.bak"
+  key    = "booking/bookinkdb_backup.bak"
+  source = "./Access/bookinkdb_backup.bak"
 
   tags = {
     Name = "MySql BackUp"
