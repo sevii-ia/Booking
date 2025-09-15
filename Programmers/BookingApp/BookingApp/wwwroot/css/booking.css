@@ -422,3 +422,14 @@
     line-height: 19px;
     letter-spacing: 0px;
 }
+
+.first-step-form {
+    box-sizing: border-box;
+    padding: 16px;
+    border: 1px solid #4AE9F0;
+    border-radius: 8px;
+    width: 787px;
+}
+.first-step-for form-control {
+    background-color: transparent;
+}
