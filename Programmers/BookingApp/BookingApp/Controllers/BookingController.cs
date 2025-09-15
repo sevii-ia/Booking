@@ -2,6 +2,7 @@
 using BookingApp.Models.Entities;
 using BookingApp.Models.ViewModels;
 using BookingApp.Services;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 
@@ -11,12 +12,21 @@ namespace BookingApp.Controllers
     {
 
         private readonly IRepository<Listing> _listingRepository;
+        private readonly IRepository<Booking> _bookingRepository;
         private readonly IListingService _listingService;
-        public BookingController(IRepository<Listing> listingRepo, IListingService listingService)
+        private readonly UserManager<ApplicationUser> _userManager;
+        public BookingController(IRepository<Listing> listingRepo, 
+            IListingService listingService, 
+            UserManager<ApplicationUser> userManager,
+            IRepository<Booking> bookingrepository)
         {
              _listingRepository = listingRepo;   
             _listingService = listingService;
+            _userManager = userManager;
+            _bookingRepository = bookingrepository;
         }
+       
+      
         public void SaveBookingToSession(BookingViewModel booking)
         {
             HttpContext.Session.SetString("BookingData", JsonConvert.SerializeObject(booking));
@@ -27,35 +37,155 @@ namespace BookingApp.Controllers
             var json = HttpContext.Session.GetString("BookingData");
             return json == null ? null : JsonConvert.DeserializeObject<BookingViewModel>(json);
         }
-        public void DebugSession()
+        [HttpGet("booking/step3/{listingId}")]
+        public async Task<IActionResult> Step3Async(int listingId)
         {
-            var bookingJson = HttpContext.Session.GetString("BookingData");
+            var booking = GetBookingFromSession() ?? new BookingViewModel();
+            booking.ListingId = listingId;
 
-            if (string.IsNullOrEmpty(bookingJson))
-            {
-                Console.WriteLine("Сесія пуста: BookingData не знайдено.");
-                return;
-            }
+            var listingVm = await _listingService.GetListingForBookingAsync(listingId);
+            ViewBag.Listing = listingVm;
 
-            try
-            {
-                var booking = JsonConvert.DeserializeObject<BookingViewModel>(bookingJson);
-                Console.WriteLine("=== DEBUG SESSION ===");
-                Console.WriteLine($"ListingId: {booking.ListingId}");
-                Console.WriteLine($"CheckInDate: {booking.CheckInDate:yyyy-MM-dd}");
-                Console.WriteLine($"CheckOutDate: {booking.CheckOutDate:yyyy-MM-dd}");
-                Console.WriteLine($"GuestsCount: {booking.GuestsCount}");
-                Console.WriteLine($"TotalPrice: {booking.TotalPrice}");
-                Console.WriteLine($"Comment: {booking.Comment}");
-                Console.WriteLine($"EstimatedArrivalTime: {booking.EstimatedArrivalTime}");
-                Console.WriteLine("=====================");
-
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("Помилка при десеріалізації BookingData: " + ex.Message);
-            }
+            return View(booking);
         }
+
+        [HttpPost("booking/step3")]
+        public async Task<IActionResult> Step3Async(BookingViewModel model, [FromServices] IEmailService emailService)
+        {
+            if (!ModelState.IsValid)
+            {
+                var listingVm = await _listingService.GetListingForBookingAsync(model.ListingId);
+                ViewBag.Listing = listingVm;
+                return View(model);
+            }
+
+            var sessionBooking = GetBookingFromSession() ?? new BookingViewModel();
+
+            sessionBooking.CardHolderName = model.CardHolderName;
+            sessionBooking.CardNumber = model.CardNumber;
+            sessionBooking.Expiration = model.Expiration;
+            sessionBooking.Cvc = model.Cvc;
+            sessionBooking.ReceiveConfirmationEmail = model.ReceiveConfirmationEmail;
+            sessionBooking.ForAnotherPerson = model.ForAnotherPerson;
+
+            SaveBookingToSession(sessionBooking);
+
+            var bookingEntity = new Booking
+            {
+                ListingId = sessionBooking.ListingId,
+                CheckInDate = sessionBooking.CheckInDate,
+                CheckOutDate = sessionBooking.CheckOutDate,
+                GuestsCount = sessionBooking.GuestsCount,
+                TotalPrice = sessionBooking.TotalPrice,
+                EstimatedArrivalTime = sessionBooking.EstimatedArrivalTime,
+                Comment = sessionBooking.Comment,
+                FirstName = sessionBooking.FirstName,
+                LastName = sessionBooking.LastName,
+                Email = sessionBooking.Email,
+                PhoneNumber = sessionBooking.PhoneNumber,
+                Country = sessionBooking.Country,
+                ReceiveConfirmationEmail = sessionBooking.ReceiveConfirmationEmail,
+                ForAnotherPerson = sessionBooking.ForAnotherPerson,
+                CardHolderName = sessionBooking.CardHolderName,
+                CardNumber = HashCardNumber(sessionBooking.CardNumber),
+                Expiration = sessionBooking.Expiration,
+                Cvc = HashCvc(sessionBooking.Cvc),
+                CreatedAt = DateTime.UtcNow,
+                Status = BookingStatus.Pending
+            };
+
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                var user = await _userManager.GetUserAsync(User);
+                if (user != null)
+                    bookingEntity.ClientId = user.Id;
+            }
+
+            await _bookingRepository.AddAsync(bookingEntity);
+            await _bookingRepository.SaveAsync();
+
+            if (sessionBooking.ReceiveConfirmationEmail)
+            {
+                var subject = $"Підтвердження бронювання: {bookingEntity.Listing.Title}";
+                var body = $"Дякуємо, {bookingEntity.FirstName}!<br/>Ваше бронювання на {bookingEntity.CheckInDate:dd MMM yyyy} підтверджено.";
+                await emailService.SendEmailAsync(new string[] { bookingEntity.Email! }, subject, body, isHtml: true);
+            }
+
+            HttpContext.Session.Remove("BookingData");
+
+            return RedirectToAction("BookingConfirmation", new { id = bookingEntity.Id });
+        }
+
+
+        private string HashCardNumber(string cardNumber) => Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(cardNumber));
+        private string HashCvc(string cvc) => Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(cvc));
+
+        [HttpGet("booking/step2/{listingId}")]
+        public async Task<IActionResult> Step2Async(int listingId)
+        {
+            var booking = GetBookingFromSession() ?? new BookingViewModel();
+            booking.ListingId = listingId;
+
+            var listingVm = await _listingService.GetListingForBookingAsync(listingId);
+            ViewBag.Listing = listingVm;
+
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                var user = await _userManager.GetUserAsync(User);
+                if (user != null)
+                {
+                    booking.FirstName = user.FirstName;
+                    booking.LastName = user.LastName;
+                    booking.Email = user.Email;
+                    booking.PhoneNumber = user.PhoneNumber;
+                    booking.Country = user.Citizenship ?? string.Empty;
+                }
+            }
+
+            return View(booking);
+        }
+
+        [HttpPost("booking/step2")]
+        public async Task<IActionResult> Step2Async(BookingViewModel model, bool updateAccount = false)
+        {
+            if (!ModelState.IsValid)
+            {
+                var listingVm = await _listingService.GetListingForBookingAsync(model.ListingId);
+                ViewBag.Listing = listingVm;
+                return View(model);
+            }
+
+            if (User.Identity?.IsAuthenticated == true && updateAccount)
+            {
+                var user = await _userManager.GetUserAsync(User);
+                if (user != null)
+                {
+                    user.FirstName = model.FirstName;
+                    user.LastName = model.LastName;
+                    user.Email = model.Email;
+                    user.PhoneNumber = model.PhoneNumber;
+                    user.Citizenship = model.Country;
+
+                    var result = await _userManager.UpdateAsync(user);
+                    if (!result.Succeeded)
+                    {
+                        foreach (var error in result.Errors)
+                            ModelState.AddModelError(string.Empty, error.Description);
+
+                        var listingVm = await _listingService.GetListingForBookingAsync(model.ListingId);
+                        ViewBag.Listing = listingVm;
+                        return View(model);
+                    }
+                }
+            }
+
+            SaveBookingToSession(model);
+            DebugSession();
+            return RedirectToAction("Step3", new { listingId = model.ListingId });
+        }
+
+
+
 
 
         [HttpGet("booking/step1/{listingId}")]
@@ -88,58 +218,41 @@ namespace BookingApp.Controllers
             return RedirectToAction("Step2", new { listingId = model.ListingId });
         }
 
-        //[HttpGet("booking/step1/{listingId}")]
-        //public async Task<IActionResult> Step1(int listingId)
-        //{
-        //    var listingVm = await _listingService.GetListingForBookingAsync(listingId);
-        //    if (listingVm == null) return NotFound();
+        public void DebugSession()
+        {
+            var bookingJson = HttpContext.Session.GetString("BookingData");
 
-        //    var bookingVm = new BookingStep1ViewModel
-        //    {
-        //        ListingId = listingVm.Id,
-        //        CheckInDate = DateTime.Today,
-        //        CheckOutDate = DateTime.Today.AddDays(1),
-        //        GuestsCount = 1,
-        //        PricePerDay = listingVm.PricePerDay,
-        //        MaxGuests = listingVm.GuestsCount
-        //    };
+            if (string.IsNullOrEmpty(bookingJson))
+            {
+                Console.WriteLine("Сесія пуста: BookingData не знайдено.");
+                return;
+            }
 
-        //    ViewBag.Listing = listingVm;
+            try
+            {
+                var booking = JsonConvert.DeserializeObject<BookingViewModel>(bookingJson);
+                Console.WriteLine("=== DEBUG SESSION ===");
 
-        //    return View(bookingVm);
-        //}
+                if (booking == null)
+                {
+                    Console.WriteLine("BookingData десеріалізувалося як null.");
+                    return;
+                }
 
-        //[HttpPost]
-        //public async Task<IActionResult> Step1(BookingStep1ViewModel model)
-        //{
-        //    var listing = (await _listingRepository.GetAsync(
-        //        l => l.Id == model.ListingId,
-        //        includeProperties: "PropertyType,Address,Address.City,Address.City.Region,Address.City.Region.Country,Photos"
-        //    )).FirstOrDefault();
-        //    if (listing == null) return NotFound();
+                var props = typeof(BookingViewModel).GetProperties();
+                foreach (var prop in props)
+                {
+                    var value = prop.GetValue(booking);
+                    Console.WriteLine($"{prop.Name}: {value}");
+                }
 
-        //    if (!ModelState.IsValid)
-        //    {
-        //        ViewBag.Listing = listing;
-        //        return View(model);
-        //    }
-
-        //    var nights = (model.CheckOutDate - model.CheckInDate).Days;
-        //    var total = listing.PricePerDay * nights;
-
-        //    var bookingData = new Booking
-        //    {
-        //        ListingId = listing.Id,
-        //        CheckInDate = model.CheckInDate,
-        //        CheckOutDate = model.CheckOutDate,
-        //        GuestsCount = model.GuestsCount,
-        //        TotalPrice = total
-        //    };
-
-        //    HttpContext.Session.SetString("BookingData", JsonConvert.SerializeObject(bookingData));
-        //    DebugSession();
-        //    return RedirectToAction("Step2", new { listingId = listing.Id });
-        //}
+                Console.WriteLine("=====================");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Помилка при десеріалізації BookingData: " + ex.Message);
+            }
+        }
 
     }
 }

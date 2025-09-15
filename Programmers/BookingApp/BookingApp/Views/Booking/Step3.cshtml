@@ -1,0 +1,46 @@
+﻿@model BookingApp.Models.ViewModels.BookingViewModel
+@{
+    ViewData["Title"] = "Оплата та завершення бронювання";
+    Layout = "_BookingLayout";
+}
+
+<h2 class="text-xl font-bold mb-4">Платіжні дані</h2>
+
+<form action="/booking/step3" method="post" class="space-y-4">
+    <input type="hidden" asp-for="ListingId" />
+    <input type="hidden" asp-for="TotalPrice" />
+
+    <div>
+        <label asp-for="CardHolderName" class="block font-medium">Ім'я власника карти</label>
+        <input asp-for="CardHolderName" class="form-input w-full border rounded p-2" />
+    </div>
+
+    <div>
+        <label asp-for="CardNumber" class="block font-medium">Номер карти</label>
+        <input asp-for="CardNumber" class="form-input w-full border rounded p-2" />
+    </div>
+
+    <div>
+        <label asp-for="Expiration" class="block font-medium">Термін дії</label>
+        <input asp-for="Expiration" placeholder="MM/YY" class="form-input w-full border rounded p-2" />
+    </div>
+
+    <div>
+        <label asp-for="Cvc" class="block font-medium">CVC/CVV</label>
+        <input asp-for="Cvc" class="form-input w-full border rounded p-2" />
+    </div>
+
+    <div class="mt-4">
+        <input asp-for="ReceiveConfirmationEmail" type="checkbox" />
+        <label>Отримати електронне підтвердження бронювання</label>
+    </div>
+
+    <div class="mt-4">
+        <input asp-for="ForAnotherPerson" type="checkbox" />
+        <label>Бронювання не для мене</label>
+    </div>
+
+    <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded">
+        Завершити бронювання
+    </button>
+</form>
