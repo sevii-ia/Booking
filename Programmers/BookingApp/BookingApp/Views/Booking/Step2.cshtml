@@ -1,4 +1,4 @@
-﻿@using BookingApp.Models.ViewModels
+﻿﻿@using BookingApp.Models.ViewModels
 @model BookingApp.Models.ViewModels.BookingViewModel
 @{
     ViewData["Title"] = "Дані гостя";
@@ -38,6 +38,8 @@
                 <div class="input-block-step2" >
                     <label asp-for="Email" class="block font-medium">Електронна адреса</label>
                     <input asp-for="Email" type="email" class="custom-input input-text-custom" />
+                        <span asp-validation-for="Email" class="text-danger custom-val"></span>
+
                 </div>
                 <p class="lil-text" style="height:22px; margin-top:8px;">Щоб ми могли надіслати вам лист-підтвердження та ваучер</p>
             </div>
@@ -45,17 +47,23 @@
             <div class="input-block-step2">
                 <label asp-for="FirstName" class="block font-medium">Ім’я (латиною)</label>
                 <input asp-for="FirstName" class="custom-input input-text-custom" />
+                    <span asp-validation-for="FirstName" class="text-danger custom-val"></span>
+
             </div>
 
             <div class="input-block-step2">
                 <label asp-for="LastName" class="block font-medium">Прізвище (латиною)</label>
                 <input asp-for="LastName" class="custom-input input-text-custom" />
+                <span asp-validation-for="LastName" class="text-danger custom-val"></span>
+
             </div>
 
             <div style="height:89px; ">
                 <div class="input-block-step2">
                     <label asp-for="PhoneNumber" class="block font-medium">Номер телефону</label>
                     <input asp-for="PhoneNumber" class="custom-input input-text-custom" />
+                        <span asp-validation-for="PhoneNumber" class="text-danger custom-val"></span>
+
                 </div>
                 <p class="lil-text" style="height:22px; margin-top:8px;">Щоб ми могли зателефонувати , якщо виникнуть якісь проблеми</p>
             </div>
@@ -63,14 +71,19 @@
             <div class="input-block-step2">
                 <label asp-for="Country" class="block font-medium">Країна проживання</label>
                 <input asp-for="Country" class="custom-input input-text-custom" />
+                    <span asp-validation-for="Country" class="text-danger custom-val"></span>
+
             </div>
         </div>
 
         <div style=" margin-top:10px;">
-            <div class="mt-2 email-box">
-                <input asp-for="ReceiveConfirmationEmail" type="checkbox" />
-                <label for="ReceiveConfirmationEmail" class="email-input-label" style=" width: 321px; height: 26px;">Так, я хочу отримати безкоштовне електронне підтвердження (рекомендовано)</label>
-            </div>
+                <div class="mt-2 email-box">
+                    <input asp-for="ReceiveConfirmationEmail" id="ReceiveConfirmationEmail" type="checkbox" />
+                    <label for="ReceiveConfirmationEmail" class="email-input-label" style="width: 321px; height: 26px;">
+                        Так, я хочу отримати безкоштовне електронне підтвердження (рекомендовано)
+                    </label>
+                </div>
+
 
             <div class="mt-2">
                 <input type="checkbox" name="updateAccount" value="true" />
@@ -108,7 +121,6 @@
         </div>
 
         @await Html.PartialAsync("BookingSection/_BookingLayoutFields", Model)
-       
 
         <div class="w-100 d-flex justify-content-end">
             <button type="submit" id="continueBtn" class="continue-btn">Продовжити</button>
@@ -116,3 +128,8 @@
     </form>
 
 </div>
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.21.0/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js"></script>
+}
