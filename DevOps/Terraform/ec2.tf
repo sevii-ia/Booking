@@ -149,20 +149,6 @@ resource "aws_instance" "EC2_Instance_Jenkins" {
     }
 }
 
-# EC2 інстанс Bastion Host
-resource "aws_instance" "bastion" {
-  ami                         = "ami-09a9858973b288bdd"
-  instance_type               = "t3.micro"
-  subnet_id                   = aws_subnet.public_1.id
-  key_name                    = "Terraform"
-  associate_public_ip_address = true
-  vpc_security_group_ids      = [aws_security_group.instance_sg.id]
-
-  tags = {
-    Name = "BastionHost"
-  }
-}
-
 # EC2 інстанс для MySQL
 resource "aws_instance" "EC2_Instance_MySQL" {
     tags = {
@@ -173,8 +159,8 @@ resource "aws_instance" "EC2_Instance_MySQL" {
     instance_type = "t3.medium"
     key_name = "Terraform"
     vpc_security_group_ids = [aws_security_group.mysql_sg.id]
-    subnet_id = aws_subnet.private_1.id
-    private_ip = "192.168.1.132"
+    subnet_id = aws_subnet.public_1.id
+    private_ip = "192.168.1.60"
     iam_instance_profile = aws_iam_instance_profile.ec2_cloudwatch_profile.name
 
     depends_on = [aws_security_group.mysql_sg]
@@ -191,13 +177,10 @@ resource "aws_instance" "EC2_Instance_MySQL" {
         destination = "/tmp/install_mysql.sh"
 
         connection {
-            type                = "ssh"
-            user                = "ubuntu"
-            private_key         = file("Terraform.pem")
-            host                = self.private_ip
-            bastion_host        = aws_instance.bastion.public_ip
-            bastion_user        = "ubuntu"
-            bastion_private_key = file("Terraform.pem")
+            type        = "ssh"
+            user        = "ubuntu"
+            private_key = file("Terraform.pem")
+            host        = self.public_ip
         }
     }
 
@@ -210,13 +193,10 @@ resource "aws_instance" "EC2_Instance_MySQL" {
         ]
 
         connection {
-            type                = "ssh"
-            user                = "ubuntu"
-            private_key         = file("Terraform.pem")
-            host                = self.private_ip
-            bastion_host        = aws_instance.bastion.public_ip
-            bastion_user        = "ubuntu"
-            bastion_private_key = file("Terraform.pem")
+            type        = "ssh"
+            user        = "ubuntu"
+            private_key = file("Terraform.pem")
+            host        = self.public_ip
         }
     }
 }
