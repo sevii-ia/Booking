@@ -1,0 +1,35 @@
+﻿
+@model string  
+
+<section class="nums-section">
+    <div class="steps-div">
+        <div class="lil-divs">
+            <div class="num-circle" style="background-color:@(Model == "one" ? "#4AE9F0" : "##FFFFFF")">
+                1
+            </div>
+            <div class="title-div">
+                <p class="title-p">Ваш вибір</p>
+                <span class="line"></span>
+            </div>
+        </div>
+
+        <div class="lil-divs" style="width:362px!important;">
+            <div class="num-circle" style="background-color:@(Model == "two" ? "#4AE9F0" : "##FFFFFF")">
+                2
+            </div>
+            <div class="title-div">
+                <p class="title-p">Ваші дані</p>
+                <span class="line"></span>
+            </div>
+        </div>
+
+        <div class="lil-divs" style="width:252px!important;">
+            <div class="num-circle" style="background-color:@(Model == "three" ? "#4AE9F0" : "##FFFFFF")">
+                3
+            </div>
+            <div class="title-div">
+                <p class="title-p">Завершення бронювання</p>
+            </div>
+        </div>
+    </div>
+</section>

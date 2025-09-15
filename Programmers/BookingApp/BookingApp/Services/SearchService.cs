@@ -118,16 +118,17 @@ namespace BookingApp.Services
                 if (model?.CheckInDate.HasValue == true && model?.CheckOutDate.HasValue == true)
                 {
                     query = query.Where(l => _context.ListingAvailability.Any(la =>
-                        la.ListingId == l.Id &&
-                        la.AvailableFrom.Date <= model.CheckInDate.Value.Date &&
-                        la.AvailableTo.Date >= model.CheckOutDate.Value.Date &&
-                        !_context.Bookings.Any(b =>
-                            b.ListingId == l.Id &&
-                            b.Status != BookingStatus.Pending &&
-                            (b.CheckInDate <= model.CheckOutDate.Value.TimeOfDay &&
-                             b.CheckOutDate >= model.CheckInDate.Value.TimeOfDay)
-                        )
-                    ));
+                    la.ListingId == l.Id &&
+                    la.AvailableFrom.Date <= model.CheckInDate.Value.Date &&
+                    la.AvailableTo.Date >= model.CheckOutDate.Value.Date &&
+                    !_context.Bookings.Any(b =>
+                        b.ListingId == l.Id &&
+                        b.Status != BookingStatus.Pending &&
+                        (b.CheckInDate <= model.CheckOutDate.Value &&
+                         b.CheckOutDate >= model.CheckInDate.Value)
+                    )
+                ));
+
                     _logger.LogInformation($"Applied date filter: CheckIn={model.CheckInDate.Value.Date}, CheckOut={model.CheckOutDate.Value.Date}");
                 }
                 else

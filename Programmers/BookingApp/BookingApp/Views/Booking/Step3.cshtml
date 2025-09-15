@@ -1,0 +1,55 @@
+﻿@model BookingApp.Models.ViewModels.BookingViewModel
+@{
+    ViewData["Title"] = "Оплата та завершення бронювання";
+    Layout = "_BookingLayout";
+}
+@section Steps {
+    @await Html.PartialAsync("BookingSection/_StepsNumeration", "three")
+}
+<div class="step3-cont">
+   
+
+    <form action="/booking/step3" method="post" class="space-y-4">
+        <input type="hidden" asp-for="ListingId" />
+        <input type="hidden" asp-for="TotalPrice" />
+        <div class="card-info-block">
+
+            <div class="card-info-lil">
+                <h2 class="add-info-title">Як ви бажаєте заплатити?</h2>
+                <div>
+                    <label asp-for="CardHolderName" class="block font-medium">Ім'я власника карти</label>
+                    <input asp-for="CardHolderName" class="step3-input" />
+                </div>
+                <div>
+                    <label asp-for="CardNumber" class="block font-medium">Номер карти</label>
+                    <input asp-for="CardNumber" class="step3-input" />
+                </div>
+                <div class="d-flex flex-row justify-content-between" style="width:334px;">
+                    <div>
+                        <label asp-for="Expiration" class="block font-medium">Термін дії</label>
+                        <input asp-for="Expiration" placeholder="MM/YY" class="step3-input-lil" />
+                    </div>
+
+                    <div>
+                        <label asp-for="Cvc" class="block font-medium">CVC/CVV</label>
+                        <input asp-for="Cvc" class="step3-input-lil" />
+                    </div>
+                </div>
+               
+
+               
+            </div>
+               
+        </div>
+        <div class="mt-4">
+            <input asp-for="ReceiveConfirmationEmail" type="checkbox" />
+            <label>Отримати електронне підтвердження бронювання</label>
+        </div>
+
+        <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded">
+            Завершити бронювання
+        </button>
+    </form>
+
+
+</div>
