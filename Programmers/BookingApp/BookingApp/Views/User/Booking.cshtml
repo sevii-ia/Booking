@@ -1,11 +1,14 @@
 ﻿@model BookingApp.Models.ViewModels.BookingsPageViewModel
+@using Microsoft.AspNetCore.Identity
+@* @inject UserManager<ApplicationUser> UserManager *@
 
 @{
     ViewData["Title"] = "Поїздки та бронювання";
     Layout = "_ProfileLayout";
+    var isHost = User.IsInRole("Host");
 }
 
-<div class="w-full min-h-screen bg-zinc-100 overflow-hidden px-8 py-10">
+<div class="w-full min-h-screen bg-zinc-100 overflow-hidden px-40 py-10">
     <h1 class="text-4xl font-semibold text-black mb-10">Поїздки та бронювання</h1>
 
     @if (Model.Bookings.Any())
@@ -13,36 +16,94 @@
         <div class="flex flex-col gap-10">
             @foreach (var booking in Model.Bookings)
             {
-                <div class="w-full bg-white rounded-lg border border-cyan-300 flex justify-between items-start p-6">
+                <div class="w-full bg-white rounded-lg border border-cyan-300 flex items-start p-6">
+                    <!-- Фото -->
+                    <div class="w-1/4 mr-6">
+                        @if (!string.IsNullOrEmpty(booking.PhotoUrl))
+                        {
+                            @if (isHost)
+                            {
+                                <img src="@booking.PhotoUrl" alt="@booking.ListingTitle" class="w-full h-80 object-cover rounded-lg" />
+                            }
+                            else
+                            {
+                                <img src="@booking.PhotoUrl" alt="@booking.ListingTitle" class="w-full h-48 object-cover rounded-lg" />
+                            }
+                        }
+                        else
+                        {
+                            <div class="w-full h-48 bg-gray-200 rounded-lg flex items-center justify-center">
+                                <span class="text-gray-500">Немає фото</span>
+                            </div>
+                        }
+                    </div>
 
-                    <div class="flex flex-col gap-4">
+                    <!-- Інформація -->
+                    <div class="flex-1 flex flex-col gap-4">
                         <h3 class="text-2xl font-bold text-black">@booking.ListingTitle</h3>
-
                         <p class="text-sm text-black">
-                            Чек-ін: <span class="font-semibold">@booking.CheckInTime</span>
+                            Розташування: <span class="font-semibold">@booking.Location</span>
                         </p>
                         <p class="text-sm text-black">
-                            Чек-аут: <span class="font-semibold">@booking.CheckOutTime</span>
+                            Чек-ін: <span class="font-semibold">@booking.CheckInTime.ToString("dd.MM.yyyy")</span>
                         </p>
-
+                        <p class="text-sm text-black">
+                            Чек-аут: <span class="font-semibold">@booking.CheckOutTime.ToString("dd.MM.yyyy")</span>
+                        </p>
                         <p class="text-sm text-black">
                             Статус: <span class="font-semibold">@booking.Status</span>
                         </p>
-
                         <p class="text-sm text-black">
                             Дата бронювання: <span class="font-semibold">@booking.CreatedAt.ToString("dd.MM.yyyy")</span>
                         </p>
+
+                        @if (isHost)
+                        {
+                            <!-- Інформація про клієнта для хоста -->
+                            <div class="mt-4">
+                                <p class="text-sm text-black">
+                                    Ім'я клієнта: <span class="font-semibold">@booking.ClientFirstName @booking.ClientLastName</span>
+                                </p>
+                                <p class="text-sm text-black">
+                                    Email: <span class="font-semibold">@booking.ClientEmail</span>
+                                </p>
+                                <p class="text-sm text-black">
+                                    Телефон: <span class="font-semibold">@booking.ClientPhoneNumber</span>
+                                </p>
+                            </div>
+                        }
                     </div>
 
+                    <!-- Дії -->
                     <div class="flex flex-col items-end gap-4">
                         <p class="text-lg font-bold text-black">Ціна: @booking.TotalPrice.ToString("C")</p>
 
-                        <form asp-controller="Booking" asp-action="Cancel" method="post" asp-route-id="@booking.Id">
-                            <button type="submit"
-                                    class="px-4 py-2 bg-cyan-500 hover:bg-cyan-600 rounded-lg text-white text-sm font-medium">
-                                Скасувати бронювання
-                            </button>
-                        </form>
+                        @if (!isHost)
+                        {
+                            <!-- Дія для користувача: Скасувати бронювання -->
+                            <form asp-controller="Booking" asp-action="Cancel" method="post" asp-route-id="@booking.Id">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="px-4 py-2 bg-cyan-500 hover:bg-cyan-600 rounded-lg text-white text-sm font-medium">
+                                    Скасувати бронювання
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <!-- Дія для хоста: Зміна статусу -->
+                            <form asp-controller="Profile" asp-action="UpdateBookingStatus" method="post" asp-route-bookingId="@booking.Id">
+                                @Html.AntiForgeryToken()
+                                <select name="newStatus" class="px-4 py-2 border rounded-lg text-sm">
+                                    <option value="Pending" selected="@(booking.Status == "Pending")">Очікує</option>
+                                    <option value="Confirmed" selected="@(booking.Status == "Confirmed")">Підтверджено</option>
+                                    <option value="Cancelled" selected="@(booking.Status == "Cancelled")">Скасовано</option>
+                                    <option value="Completed" selected="@(booking.Status == "Completed")">Завершено</option>
+                                </select>
+                                <button type="submit" class="mt-2 px-4 py-2 bg-cyan-500 hover:bg-cyan-600 rounded-lg text-white text-sm font-medium">
+                                    Оновити статус
+                                </button>
+                            </form>
+                        }
                     </div>
                 </div>
             }

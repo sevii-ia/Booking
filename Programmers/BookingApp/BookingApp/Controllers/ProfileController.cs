@@ -286,4 +286,22 @@ public class ProfileController : Controller
         return View("~/Views/User/Booking.cshtml", vm);
     }
 
+    [HttpPost("/bookings/update-status")]
+    [Authorize(Roles = "Host")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> UpdateBookingStatus(int bookingId, string newStatus)
+    {
+        try
+        {
+            var userId = int.Parse(_userManager.GetUserId(User));
+            await _userService.UpdateBookingStatusAsync(bookingId, newStatus, userId);
+            TempData["Message"] = "Статус бронювання успішно оновлено ✅";
+        }
+        catch (Exception ex)
+        {
+            TempData["Error"] = ex.Message;
+        }
+        return RedirectToAction("Bookings");
+    }
+
 }
