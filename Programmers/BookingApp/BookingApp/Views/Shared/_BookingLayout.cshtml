@@ -1,12 +1,21 @@
-﻿@{
+﻿@using BookingApp.Models.ViewModels
+@using Newtonsoft.Json
+@{
     Layout = null;
 
-    var listing = ViewBag.Listing as BookingApp.Models.ViewModels.ListingBookingViewModel;
-    var booking = ViewBag.Booking as BookingApp.Models.Entities.Booking;
+    var listing = ViewBag.Listing as ListingBookingViewModel;
+
+    BookingViewModel? booking = null;
+
+    var json = Context.Session.GetString("BookingData");
+    if (!string.IsNullOrEmpty(json))
+    {
+        booking = JsonConvert.DeserializeObject<BookingViewModel>(json);
+    }
 
     if (booking == null)
     {
-        booking = new BookingApp.Models.Entities.Booking
+        booking = new BookingViewModel
                 {
                     CheckInDate = DateTime.Today,
                     CheckOutDate = DateTime.Today.AddDays(1),
@@ -19,8 +28,9 @@
     var ratingDisplay = listing?.ReviewsCount > 0 ? listing.Rating.ToString("0.0") : "-";
     var ratingText = listing?.ReviewsCount > 0 ? listing.RatingText : "Немає оцінок";
 
-    var nights = (Model.CheckOutDate - Model.CheckInDate).Days;
+    var nights = (booking.CheckOutDate - booking.CheckInDate).Days;
 }
+
 
 <!DOCTYPE html>
 <html>
@@ -92,14 +102,14 @@
                                     <div class="lil-data-div">
                                         <p class="lil-data-titles">Реєстрація заїзду</p>
                                         <p class="actual-date">
-                                            @Model.CheckInDate.ToString("ddd, dd MMM yyyy", new System.Globalization.CultureInfo("uk-UA"))
+                                            @booking.CheckInDate.ToString("ddd, dd MMM yyyy", new System.Globalization.CultureInfo("uk-UA"))
                                         </p>
                                         <p class="hours">@listing.CheckInFrom.ToString(@"hh\:mm") - @listing.CheckInTo.ToString(@"hh\:mm")</p>
                                     </div>
                                     <div class="lil-data-div">
                                         <p class="lil-data-titles">Реєстрація виїзду</p>
                                         <p class="actual-date">
-                                            @Model.CheckOutDate.ToString("ddd, dd MMM yyyy", new System.Globalization.CultureInfo("uk-UA"))
+                                            @booking.CheckOutDate.ToString("ddd, dd MMM yyyy", new System.Globalization.CultureInfo("uk-UA"))
                                         </p>
                                         <p class="hours">@listing.CheckOutFrom.ToString(@"hh\:mm") - @listing.CheckOutTo.ToString(@"hh\:mm")</p>
                                     </div>
@@ -170,6 +180,9 @@
         }
 
     }
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
 
 
 </body>

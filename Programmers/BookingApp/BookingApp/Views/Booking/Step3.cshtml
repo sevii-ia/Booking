@@ -1,4 +1,5 @@
-﻿@model BookingApp.Models.ViewModels.BookingViewModel
+﻿@using BookingApp.Models.ViewModels
+@model BookingViewModel
 @{
     ViewData["Title"] = "Оплата та завершення бронювання";
     Layout = "_BookingLayout";
@@ -19,20 +20,25 @@
                 <div>
                     <label asp-for="CardHolderName" class="block font-medium">Ім'я власника карти</label>
                     <input asp-for="CardHolderName" class="step3-input" />
+                    <span asp-validation-for="CardHolderName" class="text-danger custom-val"></span>
                 </div>
                 <div>
                     <label asp-for="CardNumber" class="block font-medium">Номер карти</label>
                     <input asp-for="CardNumber" class="step3-input" />
+                    <span asp-validation-for="CardNumber" class="text-danger custom-val"></span>
                 </div>
                 <div class="d-flex flex-row justify-content-between" style="width:334px;">
                     <div>
                         <label asp-for="Expiration" class="block font-medium">Термін дії</label>
-                        <input asp-for="Expiration" placeholder="MM/YY" class="step3-input-lil" />
+                        <input asp-for="Expiration" placeholder="MM/YY" class="step3-input-lil" maxlength="5" />
+                        <span asp-validation-for="Expiration" class="text-danger custom-val"></span>
                     </div>
-
+                   
                     <div>
-                        <label asp-for="Cvc" class="block font-medium">CVC/CVV</label>
-                        <input asp-for="Cvc" class="step3-input-lil" />
+                        <label asp-for="Cvc" class="block font-medium">CVC</label>
+                        <input asp-for="Cvc" type="password" class="step3-input-lil" maxlength="4" />
+                        <span asp-validation-for="Cvc" class="text-danger custom-val"></span>
+
                     </div>
                 </div>
                
@@ -41,15 +47,91 @@
             </div>
                
         </div>
-        <div class="mt-4">
-            <input asp-for="ReceiveConfirmationEmail" type="checkbox" />
-            <label>Отримати електронне підтвердження бронювання</label>
+        <div class="mt-4 d-flex flex-row align-items-lg-start">
+            <input asp-for="ReceiveConfirmationEmail" id="ReceiveConfirmationEmail" style="margin-right:19px;" type="checkbox" />
+            <div>
+                <label for="ReceiveConfirmationEmail" class="label-email-recieve">Я погоджуюся  отримувати електронні маркетингові розсилки від Livo, в тому числі листи про акції, персоналізовані рекомендації, винагороди, туристичні продукти та новини про рішення й послуги Livo. </label>
+                <p class="some-info">Зареєструвавшись, ви дозволяєте нам підбирати пропозиції та вміст відповідно до ваших інтересів, відслідковуючи, як ви використовуєте Livo за допомогою технологій відстеження. Відписатися можна в будь-який часу налаштуваннях акаунта або за посиланням у будь-якому маркетинговому електронному листі. Ознайомтесь з нашим <span>положенням про конфіденційність.</span></p>
+                <p class="some-bigger-info">Оформлюючи це бронювання безпосередньо з помешканням ANTARES Apart hotel, ви приймаєте <span> умови бронювання, загальні положення, положення про конфіденційність та правила використання Гаманця.</span></p>
+            </div>
         </div>
 
-        <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded">
-            Завершити бронювання
-        </button>
+
+        <div class="w-100 d-flex justify-content-end">
+            <button type="submit" id="continueBtn" class="continue-btn"> Завершити бронювання</button>
+        </div>
     </form>
 
 
 </div>
+@section Scripts {
+    <script>
+                 document.addEventListener("DOMContentLoaded", function () {
+            const form = document.querySelector("form");
+
+            const cardHolderInput = document.querySelector("input[name='CardHolderName']");
+            const cardNumberInput = document.querySelector("input[name='CardNumber']");
+            const expInput = document.querySelector("input[name='Expiration']");
+            const cvcInput = document.querySelector("input[name='Cvc']");
+
+            const cardHolderError = document.querySelector("span[data-valmsg-for='CardHolderName']");
+            const cardNumberError = document.querySelector("span[data-valmsg-for='CardNumber']");
+            const expError = document.querySelector("span[data-valmsg-for='Expiration']");
+            const cvcError = document.querySelector("span[data-valmsg-for='Cvc']");
+
+            // Автоформат Expiration MM/YY
+            expInput.addEventListener("input", function () {
+                let value = expInput.value.replace(/\D/g, "");
+                if (value.length >= 2) {
+                    value = value.slice(0, 2) + "/" + value.slice(2, 4);
+                }
+                expInput.value = value;
+            });
+
+            form.addEventListener("submit", function (e) {
+                let isValid = true;
+
+                cardHolderError.textContent = "";
+                cardNumberError.textContent = "";
+                expError.textContent = "";
+                cvcError.textContent = "";
+
+                if (!cardHolderInput.value.trim()) {
+                    cardHolderError.textContent = "Вкажіть ім'я власника карти";
+                    isValid = false;
+                }
+
+                if (!cardNumberInput.value.trim() || cardNumberInput.value.replace(/\s/g, "").length < 12) {
+                    cardNumberError.textContent = "Некоректний номер карти";
+                    isValid = false;
+                }
+
+                const exp = expInput.value.split("/");
+                if (exp.length !== 2 || exp[0].length !== 2 || exp[1].length !== 2) {
+                    expError.textContent = "Введіть термін у форматі MM/YY";
+                    isValid = false;
+                } else {
+                    const month = parseInt(exp[0], 10);
+                    const year = parseInt("20" + exp[1], 10);
+                    const now = new Date();
+                    const currentMonth = now.getMonth() + 1;
+                    const currentYear = now.getFullYear();
+
+                    if (month < 1 || month > 12 || year < currentYear || (year === currentYear && month < currentMonth)) {
+                        expError.textContent = "Некоректний термін дії картки";
+                        isValid = false;
+                    }
+                }
+
+                if (!cvcInput.value.trim() || cvcInput.value.length < 3) {
+                    cvcError.textContent = "Некоректний CVC";
+                    isValid = false;
+                }
+
+                if (!isValid) e.preventDefault();
+            });
+        });
+
+
+    </script>
+}
