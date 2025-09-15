@@ -35,7 +35,7 @@ sudo wget -O /opt/mssql/bookinkdb_backup.bak https://my-bucket-vsevolod0823.s3.e
 sudo chmod 777 /opt/mssql/bookinkdb_backup.bak
 
 # Запуск MSSQL контейнера
-sudo docker run --restart=on-failure -v /opt/mssql:/var/opt/mssql -e "ACCEPT_EULA=Y" -e "SA_PASSWORD=gbpya9byiv" -p 1433:1433 --name sql111 --hostname sql1 -d mcr.microsoft.com/mssql/server:2022-latest
+sudo docker run --restart=on-failure -v /opt/mssql:/var/opt/mssql -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=gbpya9byiv" -p 1433:1433 --name sql111 --hostname sql1 -d mcr.microsoft.com/mssql/server:2022-latest
 
 # Відновлення БД з бекапу
 sleep 30
