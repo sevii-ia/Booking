@@ -1,5 +1,81 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@using BookingApp.Models.ViewModels
+@model BookingApp.Models.ViewModels.BookingViewModel
 @{
+    ViewData["Title"] = "Дані гостя";
+    Layout = "_BookingLayout";
+    var listing = ViewBag.Listing as ListingBookingViewModel;
 }
+@section Steps {
+    @await Html.PartialAsync("BookingSection/_StepsNumeration", "two")
+}
+
+
+<h2 class="text-xl font-bold mb-4">Дані головного гостя</h2>
+
+<form action="/booking/step2" method="post" class="space-y-4">
+    <input type="hidden" asp-for="ListingId" />
+    <input type="hidden" asp-for="TotalPrice" />
+
+    <div>
+        <label asp-for="FirstName" class="block font-medium">Імʼя</label>
+        <input asp-for="FirstName" class="form-input w-full border rounded p-2" />
+    </div>
+
+    <div>
+        <label asp-for="LastName" class="block font-medium">Прізвище</label>
+        <input asp-for="LastName" class="form-input w-full border rounded p-2" />
+    </div>
+
+    <div>
+        <label asp-for="Email" class="block font-medium">Email</label>
+        <input asp-for="Email" type="email" class="form-input w-full border rounded p-2" />
+    </div>
+
+    <div>
+        <label asp-for="PhoneNumber" class="block font-medium">Телефон</label>
+        <input asp-for="PhoneNumber" class="form-input w-full border rounded p-2" />
+    </div>
+
+    <div>
+        <label asp-for="Country" class="block font-medium">Громадянство</label>
+        <input asp-for="Country" class="form-input w-full border rounded p-2" />
+    </div>
+
+    <div class="mt-4">
+        <input asp-for="ReceiveConfirmationEmail" type="checkbox" />
+        <label for="ReceiveConfirmationEmail">Так, я хочу отримати безкоштовне електронне підтвердження (рекомендовано)</label>
+    </div>
+
+    <div class="mt-2">
+        <input type="checkbox" name="updateAccount" value="true" />
+        <label>Оновити акаунт, щоб включити ці нові дані</label>
+    </div>
+
+    <div class="mt-4">
+        <p class="font-medium">Для кого ви бронюєте?</p>
+        <div>
+            <input asp-for="ForAnotherPerson" type="radio" value="false" checked />
+            <label>Я головний гість</label>
+        </div>
+        <div>
+            <input asp-for="ForAnotherPerson" type="radio" value="true" />
+            <label>Це бронювання не для мене</label>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <p class="font-medium">Ви подорожуєте у справах?</p>
+        <div>
+            <input type="radio" name="BusinessTrip" value="true" />
+            <label>Так</label>
+        </div>
+        <div>
+            <input type="radio" name="BusinessTrip" value="false" checked />
+            <label>Ні</label>
+        </div>
+    </div>
+    @await Html.PartialAsync("BookingSection/_BookingLayoutFields", Model)
+    <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">
+        Продовжити
+    </button>
+</form>

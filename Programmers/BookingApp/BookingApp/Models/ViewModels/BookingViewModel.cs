@@ -29,14 +29,15 @@ namespace BookingApp.Models.ViewModels
         public TimeSpan? EstimatedArrivalTime { get; set; }
         public string? Comment { get; set; }
 
- 
-        public string? FirstName { get; set; }
-        public string? LastName { get; set; }
-        public string? Email { get; set; }
-        public string? PhoneNumber { get; set; }
-        public string? Country { get; set; }
-        public bool? ReceiveConfirmationEmail { get; set; }
-        public bool? ForAnotherPerson { get; set; }
+
+        public string FirstName { get; set; } = string.Empty;
+        public string LastName { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string PhoneNumber { get; set; } = string.Empty;
+        public string Country { get; set; } = string.Empty;
+
+        public bool ReceiveConfirmationEmail { get; set; }
+        public bool ForAnotherPerson { get; set; }
 
         public string CardHolderName { get; set; } = string.Empty;
         public string CardNumber { get; set; } = string.Empty;
@@ -47,7 +48,11 @@ namespace BookingApp.Models.ViewModels
         public int ListingId { get; set; }
         public decimal TotalPrice { get; set; }
     }
-
+    public class BookingPageViewModel
+    {
+        public BookingViewModel Booking { get; set; }
+        public ListingBookingViewModel Listing { get; set; }
+    }
     public class ListingBookingViewModel
     {
         public int Id { get; set; }

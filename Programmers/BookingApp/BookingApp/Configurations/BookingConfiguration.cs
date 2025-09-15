@@ -14,15 +14,17 @@ namespace BookingApp.Configurations
             builder.Property(b => b.CheckOutDate).IsRequired();
 
             builder.HasOne(b => b.Client)
-            .WithMany()
-            .HasForeignKey(b => b.ClientId)
-            .OnDelete(DeleteBehavior.Cascade);
+               .WithMany(u => u.Bookings)
+               .HasForeignKey(b => b.ClientId)
+               .OnDelete(DeleteBehavior.Cascade);
 
 
             builder.HasOne(b => b.Listing)
                    .WithMany()
                    .HasForeignKey(b => b.ListingId)
                    .OnDelete(DeleteBehavior.Restrict);
+            
+
         }
     }
 }
