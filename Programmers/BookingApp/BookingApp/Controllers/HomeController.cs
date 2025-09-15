@@ -2,6 +2,10 @@ using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using BookingApp.Models.ViewModels;
 using BookingApp.Services;
+using BookingApp.Interfaces;
+using Microsoft.AspNetCore.Identity;
+using BookingApp.Models.Entities;
+using System.Linq;
 
 namespace BookingApp.Controllers;
 
@@ -9,11 +13,40 @@ public class HomeController : Controller
 {
     private readonly ILogger<HomeController> _logger;
     private readonly SearchService _searchService;
+    private readonly IFavoriteService _favoriteService;
+    private readonly UserManager<ApplicationUser> _userManager;
 
-    public HomeController(ILogger<HomeController> logger, SearchService searchService)
+    public HomeController(ILogger<HomeController> logger, SearchService searchService, IFavoriteService favoriteService,
+            UserManager<ApplicationUser> userManager)
     {
         _logger = logger;
         _searchService = searchService;
+        _favoriteService = favoriteService;
+        _userManager = userManager;
+    }
+
+    public IActionResult CarRental()
+    {
+        ViewData["Title"] = "Оренда авто";
+        return View("Placeholder");
+    }
+
+    public IActionResult Flights()
+    {
+        ViewData["Title"] = "Переліт";
+        return View("Placeholder");
+    }
+
+    public IActionResult Leisure()
+    {
+        ViewData["Title"] = "Дозвілля";
+        return View("Placeholder");
+    }
+
+    public IActionResult AirportTaxi()
+    {
+        ViewData["Title"] = "Таксі з/до аеропорту";
+        return View("Placeholder");
     }
 
     // Зверни увагу: async, повертаємо HomeIndexViewModel
@@ -32,6 +65,16 @@ public class HomeController : Controller
         {
             // "Бронювання будиночків" — топ об'єктів за рейтингом
             model.TopCottages = await _searchService.GetTopRatedListingsAsync(6);
+            if (User.Identity.IsAuthenticated)
+            {
+                var user = await _userManager.GetUserAsync(User);
+                var favorites = await _favoriteService.GetUserFavoritesAsync(user.Id);
+
+                foreach (var cottage in model.TopCottages)
+                {
+                    cottage.IsFavorite = favorites.Contains(cottage.Id);
+                }
+            }
 
             // Можна наповнити інші блоки — наприклад популярні об'єкти
             model.PopularListings = await _searchService.GetTopRatedListingsAsync(8);

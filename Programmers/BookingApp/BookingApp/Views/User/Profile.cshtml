@@ -1,166 +1,184 @@
-﻿@model BookingApp.Models.Dtos.UpdateUserProfileDto
+@model BookingApp.Models.Dtos.UpdateUserProfileDto
 @{
-    ViewData["Title"] = "Мій профіль";
-    Layout = "_Layout";
+    ViewData["Title"] = "Профіль користувача";
+    var firstLetter = !string.IsNullOrEmpty(Model.FirstName) ? Model.FirstName.Substring(0, 1).ToUpper() : "?";
 }
-<link rel="stylesheet" href="~/css/UserProfile.css" />
 
-<div class="page-wrap">
-    <div class="grid">
-        <div class="card">
-            <div class="card-header">
-                <div class="user-row">
-                    <div class="avatar">
-                        @(string.IsNullOrWhiteSpace(Model?.FirstName) ? "U" : Model.FirstName.Trim()[0].ToString().ToUpper())
-                    </div>
-                    <div>
-                        <div class="user-name">
-                            @((Model?.FirstName ?? "").Trim()) @((Model?.LastName ?? "").Trim())
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/css/UserProfile.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    @await Html.PartialAsync("ProfileSection/_Header")
+
+    <main class="main-content">
+
+        <section class="profile-section">
+            <div class="profile-container">
+                @if (!string.IsNullOrEmpty(Model.UserPhotoUrl))
+                {
+                    <img src="@Model.UserPhotoUrl" alt="Profile Image" class="profile-image" />
+                }
+                else
+                {
+                    <div class="profile-image avatar-placeholder">@firstLetter</div>
+                }
+                <div class="profile-info">
+                    <h1 class="profile-title">Ваш акаунт</h1>
+                    <div class="profile-name">@Model.LastName @Model.FirstName</div>
+
+                    @if (ViewBag.Rating != null)
+                    {
+                        <div class="rating">
+                            <span class="rating-label">Рейтинг:</span>
+                            <span class="rating-value">@ViewBag.Rating</span>
+                            <span class="stars">
+                                @for (int i = 0; i < Math.Round((double)ViewBag.Rating); i++)
+                                {
+                                    @:★
+                                }
+                            </span>
                         </div>
-                        <div class="rating">★★★★★ 5.0</div>
-                    </div>
+                    }
+                </div>
+                <div class="flex flex-col space-y-2">
+                    <a href="/menu" class="bg-livo-teal-light text-livo-text-primary px-4 py-2 rounded text-sm font-medium hover:bg-livo-teal-light/80 text-center" style="color:#FFFFFF;font-family: Inter;font-weight: 400;font-size: 20px;line-height: 100%; background-color: #8AC6CE;">
+                        Меню налаштувань
+                    </a>
+                    <a href="/profile" class="bg-livo-teal-light text-livo-text-primary px-4 py-2 rounded text-sm font-medium hover:bg-livo-teal-light/80 text-center" style="color:#FFFFFF;font-family: Inter;font-weight: 400;font-size: 20px;line-height: 100%;background-color: #8AC6CE;">
+                        Ваша анкета
+                    </a>
+                    <a href="/bookings" class="bg-livo-teal-light text-livo-text-primary px-4 py-2 rounded text-sm font-medium hover:bg-livo-teal-light/80 text-center" style="color:#FFFFFF;font-family: Inter;font-weight: 400;font-size: 20px;line-height: 100%;background-color: #8AC6CE;">
+                        Поїздки та бронювання
+                    </a>
                 </div>
             </div>
+        </section>
 
-            <div class="card-body">
-                @if (TempData["Message"] != null)
-                {
-                    <div class="alert alert-success">@TempData["Message"]</div>
-                }
-                @if (TempData["Error"] != null)
-                {
-                    <div class="alert alert-error">@TempData["Error"]</div>
-                }
-                <form method="post" action="/profile">
-                    @Html.AntiForgeryToken()
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label>Ім’я</label>
-                            <input asp-for="FirstName" class="form-control" placeholder="Введіть своє ім’я" />
-                        </div>
-                        <div class="form-group">
-                            <label>Прізвище</label>
-                            <input asp-for="LastName" class="form-control" placeholder="Введіть своє прізвище" />
-                        </div>
-                        <div class="form-group">
-                            <label>Стать</label>
-                            <select asp-for="Sex" class="form-control">
-                                <option value="">Оберіть</option>
-                                <option value="чоловік">Чоловік</option>
-                                <option value="жінка">Жінка</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>День народження</label>
-                            <input asp-for="Birthday" type="date" class="form-control" />
-                        </div>
-                        <div class="form-group">
-                            <label>Пошта</label>
-                            <input asp-for="Email" type="email" class="form-control" />
-                        </div>
-                        <div class="form-group">
-                            <label>Юзернейм</label>
-                            <input asp-for="UserName" class="form-control" />
-                        </div>
-                        <div class="form-group">
-                            <label>Форма власності</label>
-                            <input asp-for="OwnerType" class="form-control" />
-                        </div>
-                        <div class="form-group">
-                            <label>Номер телефону</label>
-                            <input asp-for="PhoneNumber" type="tel" class="form-control" />
-                        </div>
+        <section class="form-section">
+            <div class="form-container">
+                <div>
+                    <h2 class="form-title">Ваша анкета</h2>
+                    <div class="btn-wrapper">
+                        <form asp-controller="Profile" asp-action="RequestPasswordChange" method="post">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="action-btn">Змінити пароль</button>
+                        </form>
                     </div>
-                    <div style="margin-top:16px;">
-                        <button type="submit" class="btn btn-primary">Зберегти</button>
-                    </div>
-                </form>
-                <hr style="margin: 32px 0;" />
-                <h3 style="font-size: 18px; margin-bottom: 12px;">Зміна пароля</h3>
-                <form method="post" action="/profile/change-password">
-                    @Html.AntiForgeryToken()
-                    <div class="form-grid">
-                        <div class="form-group password-wrapper">
-                            <label for="CurrentPassword">Поточний пароль</label>
-                            <div class="password-field">
-                                <input id="CurrentPassword" name="CurrentPassword" type="password" class="form-control" />
-                                <button type="button" class="password-toggle" data-target="CurrentPassword">
-                                    <img src="@Url.Content("~/images/ui/icons/eye.svg")" alt="Показати пароль" class="eye-icon" />
-                                    <img src="@Url.Content("~/images/ui/icons/eye-off.svg")" alt="Приховати пароль" class="eye-off-icon" />
-                                </button>
-                            </div>
-                        </div>
-                        <div class="form-group password-wrapper">
-                            <label for="NewPassword">Новий пароль</label>
-                            <div class="password-field">
-                                <input id="NewPassword" name="NewPassword" type="password" class="form-control" />
-                                <button type="button" class="password-toggle" data-target="NewPassword">
-                                    <img src="@Url.Content("~/images/ui/icons/eye.svg")" alt="Показати пароль" class="eye-icon" />
-                                    <img src="@Url.Content("~/images/ui/icons/eye-off.svg")" alt="Приховати пароль" class="eye-off-icon" />
-                                </button>
-                            </div>
-                        </div>
-                        <div class="form-group password-wrapper">
-                            <label for="ConfirmPassword">Підтвердження пароля</label>
-                            <div class="password-field">
-                                <input id="ConfirmPassword" name="ConfirmPassword" type="password" class="form-control" />
-                                <button type="button" class="password-toggle" data-target="ConfirmPassword">
-                                    <img src="@Url.Content("~/images/ui/icons/eye.svg")" alt="Показати пароль" class="eye-icon" />
-                                    <img src="@Url.Content("~/images/ui/icons/eye-off.svg")" alt="Приховати пароль" class="eye-off-icon" />
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                    <div style="margin-top: 16px;">
-                        <button type="submit" class="btn btn-primary">Змінити пароль</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-        <div class="actions-col">
-            <div class="card">
-                <div class="card-body actions-buttons">
-                    <a class="btn btn-full btn-primary" href="/housing/register">Зареєструвати помешкання</a>
-                    <a class="btn btn-full btn-ghost" href="/guides/register">Реєстрація на гідах / таксі</a>
-                    <a class="btn btn-full btn-ghost" href="/promotions">Додати можливі акції</a>
+                    <a asp-controller="Profile" asp-action="Menu" class="back-link">← Повернутися</a>
                 </div>
+
+                <form asp-action="UpdateProfile" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="form-grid">
+                        <div class="form-column">
+                            <div class="form-group">
+                                <label asp-for="FirstName"></label>
+                                <input asp-for="FirstName" />
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="Email"></label>
+                                <input asp-for="Email" type="email" />
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="UserName"></label>
+                                <input asp-for="UserName" />
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="Citizenship"></label>
+                                <input asp-for="Citizenship" />
+                            </div>
+                        </div>
+
+                        <div class="form-column">
+                            <div class="form-group">
+                                <label asp-for="LastName"></label>
+                                <input asp-for="LastName" />
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="PhoneNumber"></label>
+                                <input asp-for="PhoneNumber" type="tel" />
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="Sex"></label>
+                                <input asp-for="Sex" />
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="Birthday"></label>
+                                <input asp-for="Birthday" type="date" />
+                            </div>
+                        </div>
+                    </div>
+                    <div style="margin-top:20px;">
+                        <button type="submit" class="action-btn">Зберегти зміни</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+
+<footer class="footer">
+    <div class="footer-content">
+        <div class="footer-column">
+            <h3>Підтримка</h3>
+            <ul>
+                <li><a href="#">Керуйте своїми подорожами</a></li>
+                <li><a href="#">Зв’язатися з службою підтримки</a></li>
+                <li><a href="#">Центр ресурсів з безпеки</a></li>
+            </ul>
+        </div>
+        <div class="footer-column">
+            <h3>Різне</h3>
+            <ul>
+                <li><a href="#">Програма лояльності Alighn</a></li>
+                <li><a href="#">Сезонні та святкові пропозиції</a></li>
+                <li><a href="#">Livo для партнерів</a></li>
+                <li><a href="#">Прокат авто</a></li>
+                <li><a href="#">Пошук авіаквитків</a></li>
+                <li><a href="#">Замовлення столиків в ресторанах</a></li>
+            </ul>
+        </div>
+        <div class="footer-column">
+            <h3>Правила та налаштування</h3>
+            <ul>
+                <li><a href="#">Правила та умови</a></li>
+                <li><a href="#">Положення про доступність</a></li>
+                <li><a href="#">Розв’язання суперечок</a></li>
+                <li><a href="#">Заява про протидію сучасному рабству</a></li>
+                <li><a href="#">Заява про права людини</a></li>
+            </ul>
+        </div>
+        <div class="footer-column">
+            <h3>Партнери</h3>
+            <ul>
+                <li><a href="#">Увійти в екстранет</a></li>
+                <li><a href="#">Допомога партнерам</a></li>
+                <li><a href="#">Зареєструвати своє помешкання</a></li>
+                <li><a href="#">Станьте нашими афіліатом</a></li>
+            </ul>
+        </div>
+        <div class="footer-column">
+            <h3>Загальна інформація</h3>
+            <ul>
+                <li><a href="#">Про Livo</a></li>
+                <li><a href="#">Як ми працюємо</a></li>
+                <li><a href="#">Ековідповідальність</a></li>
+                <li><a href="#">Пресцентр</a></li>
+                <li><a href="#">Вакансії</a></
+                    <li><a href="#">Для інвесторів</a></li>
+                    <li><a href="#">Корпоративні контакти</a></li>
+                </ul>
             </div>
         </div>
-    </div>
-</div>
+    </footer>
 
-<script>
-    document.querySelectorAll('.password-toggle').forEach(toggle => {
-        toggle.addEventListener('click', () => {
-            const targetId = toggle.dataset.target;
-            const input = document.getElementById(targetId);
-            const isPasswordVisible = input.type === 'text';
-            input.type = isPasswordVisible ? 'password' : 'text';
-            toggle.classList.toggle('password-visible', !isPasswordVisible);
-        });
-    });
-</script>
-
-
-<style>
-    .password-toggle {
-        background: none;
-        border: none;
-        cursor: pointer;
-        padding: 0;
-        display: flex;
-        align-items: center;
-    }
-
-        .password-toggle .eye-off-icon {
-            display: none;
-        }
-
-        .password-toggle.password-visible .eye-icon {
-            display: none;
-        }
-
-        .password-toggle.password-visible .eye-off-icon {
-            display: inline;
-        }
-</style>
+</body>
+</html>

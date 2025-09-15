@@ -1,0 +1,128 @@
+@using BookingApp.Models.Entities
+@{
+    var user = ViewData["CurrentUser"] as ApplicationUser;
+    var firstLetter = !string.IsNullOrEmpty(user?.FirstName)
+                      ? user.FirstName.Substring(0, 1).ToUpper()
+                      : "?";
+}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Livo</title>
+    <link rel="stylesheet" href="~/css/UserProfile.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="..." crossorigin="anonymous" />
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    @await Html.PartialAsync("ProfileSection/_Header")
+    <section class="profile-section1">
+        <div class="profile-container1">
+            <div class="div-container1">
+
+           
+                @if (!string.IsNullOrEmpty(user.UserPhotoUrl))
+                {
+                    <img src="@user.UserPhotoUrl" alt="Profile Image" class="profile-image" style="margin-right:72px;" />
+                }
+                else
+                {
+                    <div class="profile-image avatar-placeholder" style="margin-right:72px;">@firstLetter</div>
+                }
+                <div class="profile-info">
+                    <h1 class="profile-title">Ваш акаунт</h1>
+                    <div class="profile-name">@user.LastName @user.FirstName</div>
+
+                    @if (ViewBag.Rating != null)
+                    {
+                        <div class="rating">
+                            <span class="rating-label">Рейтинг:</span>
+                            <span class="rating-value">@ViewBag.Rating</span>
+                            <span class="stars">
+                                @for (int i = 0; i < Math.Round((double)ViewBag.Rating); i++)
+                                {
+                                    @:★
+                                }
+                            </span>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="flex flex-col space-y-2">
+                <a href="/menu" class="bg-livo-teal-light text-livo-text-primary px-4 py-2 rounded text-sm font-medium hover:bg-livo-teal-light/80 text-center" style="color:#FFFFFF;font-family: Inter;font-weight: 400;font-size: 20px;line-height: 100%; background-color: #8AC6CE;">
+                    Меню налаштувань
+                </a>
+                <a href="/profile" class="bg-livo-teal-light text-livo-text-primary px-4 py-2 rounded text-sm font-medium hover:bg-livo-teal-light/80 text-center" style="color:#FFFFFF;font-family: Inter;font-weight: 400;font-size: 20px;line-height: 100%;background-color: #8AC6CE;">
+                    Ваша анкета
+                </a>
+                <a href="/bookings" class="bg-livo-teal-light text-livo-text-primary px-4 py-2 rounded text-sm font-medium hover:bg-livo-teal-light/80 text-center" style="color:#FFFFFF;font-family: Inter;font-weight: 400;font-size: 20px;line-height: 100%;background-color: #8AC6CE;">
+                    Поїздки та бронювання
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <main class="min-h-[60vh]">
+        @RenderBody()
+    </main>
+
+    <footer class="bg-gray-100 border-t border-gray-200 mt-12">
+        <div class="footer-content max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 md:grid-cols-5 gap-6">
+            <div class="footer-column">
+                <h3 class="font-semibold mb-3">Підтримка</h3>
+                <ul class="space-y-1">
+                    <li><a href="#" class="hover:underline">Керуйте своїми подорожами</a></li>
+                    <li><a href="#" class="hover:underline">Зв’язатися з службою підтримки</a></li>
+                    <li><a href="#" class="hover:underline">Центр ресурсів з безпеки</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h3 class="font-semibold mb-3">Різне</h3>
+                <ul class="space-y-1">
+                    <li><a href="#" class="hover:underline">Програма лояльності Alighn</a></li>
+                    <li><a href="#" class="hover:underline">Сезонні та святкові пропозиції</a></li>
+                    <li><a href="#" class="hover:underline">Livo для партнерів</a></li>
+                    <li><a href="#" class="hover:underline">Прокат авто</a></li>
+                    <li><a href="#" class="hover:underline">Пошук авіаквитків</a></li>
+                    <li><a href="#" class="hover:underline">Замовлення столиків в ресторанах</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h3 class="font-semibold mb-3">Правила та налаштування</h3>
+                <ul class="space-y-1">
+                    <li><a href="#" class="hover:underline">Правила та умови</a></li>
+                    <li><a href="#" class="hover:underline">Положення про доступність</a></li>
+                    <li><a href="#" class="hover:underline">Розв’язання суперечок</a></li>
+                    <li><a href="#" class="hover:underline">Заява про протидію сучасному рабству</a></li>
+                    <li><a href="#" class="hover:underline">Заява про права людини</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h3 class="font-semibold mb-3">Партнери</h3>
+                <ul class="space-y-1">
+                    <li><a href="#" class="hover:underline">Увійти в екстранет</a></li>
+                    <li><a href="#" class="hover:underline">Допомога партнерам</a></li>
+                    <li><a href="#" class="hover:underline">Зареєструвати своє помешкання</a></li>
+                    <li><a href="#" class="hover:underline">Станьте нашими афіліатом</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h3 class="font-semibold mb-3">Загальна інформація</h3>
+                <ul class="space-y-1">
+                    <li><a href="#" class="hover:underline">Про Livo</a></li>
+                    <li><a href="#" class="hover:underline">Як ми працюємо</a></li>
+                    <li><a href="#" class="hover:underline">Ековідповідальність</a></li>
+                    <li><a href="#" class="hover:underline">Пресцентр</a></li>
+                    <li><a href="#" class="hover:underline">Вакансії</a></li>
+                    <li><a href="#" class="hover:underline">Для інвесторів</a></li>
+                    <li><a href="#" class="hover:underline">Корпоративні контакти</a></li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/js/main-page.js"></script>
+</body>
+</html>

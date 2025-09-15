@@ -1,0 +1,165 @@
+﻿@using BookingApp.Models.Entities
+@using BookingApp.Models.ViewModels
+
+@{
+    ViewData["Title"] = "Мої оголошення";
+    Layout = "_ProfileLayout";
+    var currentUser = (ApplicationUser)ViewData["CurrentUser"];
+}
+@model List<BookingApp.Models.ViewModels.CardsViewModel>
+
+
+@if (!Model.Any())
+{
+    <p class="text-center">У вас поки немає оголошень.</p>
+}
+else
+{
+    <section>
+        <div class="max-w-7xl mx-auto px-6">
+            <h2 class="fav-title">Мої оголошення</h2>
+        </div>
+        <div class="border-t border-[#09B3C8] w-full"></div>
+
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-1 gap-6 fav-cards-container">
+                @foreach (var item in Model)
+                {
+                    var maxStars = 5;
+                    var rating = item.Rating;
+                    var stars = (int)Math.Round(rating / 2.0);
+
+                    string ratingDisplay;
+                    string ratingText;
+
+                    if (item.ReviewsCount == 0)
+                    {
+                        ratingDisplay = "-";
+                        ratingText = "Немає оцінок";
+                    }
+                    else
+                    {
+                        ratingDisplay = item.Rating.ToString("0.0");
+                        ratingText = item.Rating >= 9 ? "Чудово"
+                        : item.Rating >= 8 ? "Дуже добре"
+                        : item.Rating >= 7 ? "Добре"
+                        : item.Rating >= 6 ? "Досить добре"
+                        : "Середньо";
+                    }
+
+                    <div class="card-cont">
+                        <div class="relative">
+                            @if (!string.IsNullOrEmpty(item.PhotoUrl))
+                            {
+                                <img src="@item.PhotoUrl"
+                                     alt="@item.Title"
+                                     class="card-img"
+                                     onerror="this.onerror=null;this.src='https://upload.wikimedia.org/wikipedia/commons/1/14/No_Image_Available.jpg';" />
+
+                                @await Html.PartialAsync("_FavoriteButton", new BookingApp.Models.ViewModels.FavoriteButtonViewModel
+               {
+                   ListingId = item.Id,
+                   IsFavorite = item.IsFavorite,
+                   ButtonStyle = "absolute top-3 right-3 w-9 h-9 bg-white rounded-full flex items-center justify-center shadow-sm hover:bg-gray-50 transition-colors"
+               })
+                            }
+                        </div>
+                        <div class="info-all-card">
+
+                            <div class="card-info-main">
+                                <div class="title-and-rating">
+                                    <p class="card-info-title">
+                                        @item.Title
+                                    </p>
+                                    <div class="flex items-center space-x-1">
+                                        @for (int i = 0; i < stars; i++)
+                                        {
+                                            <img src="~/images/ui/icons/star.svg" alt="Star" class="w-4 h-4" />
+                                        }
+                                    </div>
+                                </div>
+
+                                <p class="card-address">@item.City, @item.Region, @item.Country</p>
+                                <p class="card-desc">@TruncateText(item.Description, 100)</p>
+
+                                <div class="card-bedrooms text-sm text-gray-700 mt-2">
+                                    <p class="font-semibold">Спальні місця:</p>
+                                    <div class="card-bedrooms space-y-1">
+                                        @foreach (var bedroom in item.Bedrooms)
+                                        {
+                                            <p>@bedroom.RoomType — @bedroom.BedsCount @(bedroom.BedsCount == 1 ? "спальне місце" : "спальних місць")</p>
+                                        }
+                                    </div>
+
+                                    @{
+                                        var totalBeds = item.Bedrooms.Sum(b => b.BedsCount);
+                                    }
+
+                                    <p class="mt-1 font-medium">
+                                        Загалом: @totalBeds спальних місць для дорослих,
+                                        @(item.ProvidesCribs ? "дитячі ліжечка передбачені" : "дитячі ліжечка не передбачені")
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="second-part">
+                                <div class="rating-card-div">
+                                    <div class="rating-div">
+                                        <span class="text-[#000000] text-sm font-normal rating-num">
+                                            @ratingDisplay
+                                        </span>
+                                    </div>
+                                    <div class="ml-2" style="width: 85px; height: 44px;opacity: 1; text-align: end;">
+                                        <p class="text-sm font-medium">@ratingText</p>
+                                        @if (item.ReviewsCount > 0)
+                                        {
+                                            <p class="text-sm text-gray-600 ">@item.ReviewsCount відгуків</p>
+                                        }
+                                    </div>
+                                </div>
+
+                                <p style="text-align: right; margin-top:36px;">@GetGuestsText(item.GuestsCount)</p>
+
+                                <p class="price-title">Ціна за день:</p>
+                                <p style=" text-align: right;">UAH @item.PricePerDay </p>
+                                <div class="mylist-btns-block">
+                                    <a asp-controller="Listings" asp-action="Details" asp-route-id="@item.Id" class="btn-cards flex justify-center items-center gap-2">
+                                        Переглянути
+                                    </a>
+                                    <a asp-controller="Housing" asp-action="EditListing" asp-route-id="@item.Id" class="btn-cards flex justify-center items-center gap-2">
+                                        Редагувати
+                                    </a>
+                                </div>
+                              
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="flex justify-center items-center mt-6">
+            <a class="back-link2" href="@Url.Action("Menu", "Profile")">Повернутися назад</a>
+        </div>
+
+        <div class="border-t border-[#09B3C8] w-full" style="margin-top:57px;"></div>
+    </section>
+}
+
+@functions {
+    string TruncateText(string text, int maxLength)
+    {
+        if (string.IsNullOrEmpty(text)) return "";
+        return text.Length <= maxLength ? text : text.Substring(0, maxLength).TrimEnd() + "...";
+    }
+
+    string GetGuestsText(int guests)
+    {
+        if (guests % 10 == 1 && guests % 100 != 11)
+            return $"{guests} місце";
+        else if ((guests % 10 >= 2 && guests % 10 <= 4) && !(guests % 100 >= 12 && guests % 100 <= 14))
+            return $"{guests} місця";
+        else
+            return $"{guests} місць";
+    }
+}

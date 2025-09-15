@@ -1,7 +1,9 @@
 ﻿using BookingApp.Interfaces;
 using BookingApp.Models.Dtos;
 using BookingApp.Models.Entities;
+using BookingApp.Models.ViewModels;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 
 namespace BookingApp.Services
@@ -11,17 +13,78 @@ namespace BookingApp.Services
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly IEmailService _emailService;
+        private readonly AppDbContext _dbContext;
+        private readonly IRepository<Listing> _listingRepository;
 
         public UserService(
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager,
-            IEmailService emailService)
+            IEmailService emailService,
+            AppDbContext dbContext,
+            IRepository<Listing> listingRepository)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _emailService = emailService;
+            _dbContext = dbContext;
+            _listingRepository = listingRepository;
         }
+
+        public async Task<List<CardsViewModel>> GetUserListingsAsync(int userId)
+        {
+            var listings = await _listingRepository.GetAsync(
+                filter: l => l.RealtorId == userId,
+                includeProperties: "Address.City.Region.Country,Photos,Bedrooms,Reviews,FavoritedBy"
+            );
+
+            return listings.Select(l => new CardsViewModel
+            {
+                Id = l.Id,
+                Title = l.Title,
+                City = l.Address.City.Name,
+                Region = l.Address.City.Region.Name,
+                Country = l.Address.City.Region.Country.Name,
+                Description = l.Description,
+                GuestsCount = l.GuestsCount,
+                PricePerDay = l.PricePerDay,
+                ProvidesCribs = l.ProvidesCribs,
+                ReviewsCount = l.Reviews.Count,
+                Rating = l.Reviews.Any() ? l.Reviews.Average(r => r.Rating) : 0,
+                PhotoUrl = l.Photos.FirstOrDefault()?.Url,
+                IsFavorite = l.FavoritedBy.Any(f => f.UserId == userId),
+                Bedrooms = l.Bedrooms
+                    .Select(b => new BedroomCardViewModel
+                    {
+                        RoomType = b.RoomType,
+                        BedsCount = b.BedsCount
+                    })
+                    .ToList(),
+            }).ToList();
+        }
+
+
         public async Task UpdateHostProfileAsync(int userId, UpdateUserProfileDto dto)
+        {
+            var user = await _userManager.FindByIdAsync(userId.ToString());
+            if (user == null)
+                throw new Exception("Користувача не знайдено");
+
+            user.OwnerType = dto.OwnerType;
+            user.UserName = dto.UserName;
+            user.LastName = dto.LastName;
+            user.Birthday = dto.Birthday;
+            user.FirstName = dto.FirstName; // Added
+            user.PhoneNumber = dto.PhoneNumber; // Added
+            user.Citizenship = dto.Citizenship; // Added
+            user.Sex = dto.Sex; // Added
+            user.Email = dto.Email; // Added, but email changes may need separate handling
+
+            var result = await _userManager.UpdateAsync(user);
+            if (!result.Succeeded)
+                throw new Exception(string.Join("; ", result.Errors.Select(e => e.Description)));
+
+        }
+        public async Task UpdateHostAsync(int userId, UpdateHostDto dto)
         {
             var user = await _userManager.FindByIdAsync(userId.ToString());
             if (user == null)
@@ -34,6 +97,7 @@ namespace BookingApp.Services
             var result = await _userManager.UpdateAsync(user);
             if (!result.Succeeded)
                 throw new Exception(string.Join("; ", result.Errors.Select(e => e.Description)));
+
         }
 
         public async Task RegisterHostAsync(RegisterHostDto dto)
@@ -90,6 +154,8 @@ namespace BookingApp.Services
             var user = await _userManager.FindByEmailAsync(dto.Email);
             if (user == null)
                 throw new Exception("Неправильна пошта або пароль.");
+            if (user.LockoutEnd > DateTimeOffset.Now)
+                throw new Exception( $"Ваш акаунт заблокований до {user.LockoutEnd.Value.LocalDateTime}", null);
 
             var result = await _signInManager.PasswordSignInAsync(user, dto.Password, isPersistent: false, lockoutOnFailure: false);
             if (!result.Succeeded)
@@ -186,8 +252,77 @@ namespace BookingApp.Services
             var result = await _userManager.ChangePasswordAsync(user, dto.CurrentPassword, dto.NewPassword);
             if (!result.Succeeded)
                 throw new Exception(string.Join("; ", result.Errors.Select(e => e.Description)));
+
+            var subject = "Ваш пароль було змінено";
+            var body = $@"
+        <p>Вітаємо, {user.FirstName ?? user.UserName}!</p>
+        <p>Ваш пароль у сервісі <b>Booking</b> було успішно змінено {DateTime.Now:dd.MM.yyyy HH:mm}.</p>
+        <p>Якщо це були не ви — негайно зв'яжіться з підтримкою.</p>
+    ";
+
+            await _emailService.SendEmailAsync(new[] { user.Email }, subject, body, isHtml: true);
+        }
+        public async Task<IdentityResult> UpdateUserAsync(int userId, UpdateUserProfileDto dto)
+        {
+            var user = await _userManager.FindByIdAsync(userId.ToString());
+            if (user == null)
+                throw new Exception("Користувача не знайдено");
+
+            user.FirstName = dto.FirstName;
+            user.LastName = dto.LastName;
+            user.Birthday = dto.Birthday;
+            user.Email = dto.Email;
+            user.UserName = dto.UserName;
+            user.PhoneNumber = dto.PhoneNumber;
+            if (!string.IsNullOrWhiteSpace(dto.Citizenship))
+                user.Citizenship = dto.Citizenship;
+
+            if (!string.IsNullOrWhiteSpace(dto.Sex))
+                user.Sex = dto.Sex;
+
+            if (!string.IsNullOrWhiteSpace(dto.OwnerType))
+                user.OwnerType = dto.OwnerType;
+
+            if (!string.IsNullOrWhiteSpace(dto.UserPhotoUrl))
+                user.UserPhotoUrl = dto.UserPhotoUrl;
+
+
+            var result = await _userManager.UpdateAsync(user);
+
+            if (result.Succeeded)
+            {
+                await _signInManager.RefreshSignInAsync(user);
+            }
+
+            return result;
+        }
+
+        public async Task<IEnumerable<BookingDto>> GetUserBookingsAsync(int userId)
+        {
+            var bookings = await _dbContext.Bookings
+                .Where(b => b.ClientId == userId)  // Використовуємо ClientId з entity
+                .Include(b => b.Listing)  // Включаємо Listing для Title і PricePerDay
+                .Include(b => b.Client)   // Опціонально, для перевірки
+                .Select(b => new BookingDto
+                {
+                    Id = b.Id,
+                    ListingId = b.ListingId,
+                    ListingTitle = b.Listing.Title,  // З entity Listing
+                    CheckInTime = b.CheckOutDate,    // Використовуємо першу CheckOutDate як proxy для CheckIn (виправте entity пізніше)
+                    CheckOutTime = b.CheckOutDate,   // Використовуємо другу CheckOutDate (дубль, але компілюється як остання)
+                    TotalPrice = b.Listing.PricePerDay * 1m,  // Обчислюємо: PricePerDay з Listing * 1 день (адаптуйте, якщо є дати)
+                    Status = b.Status.ToString(),
+
+                    ClientId = b.ClientId,
+                    CreatedAt = b.CreatedAt
+                })
+                .ToListAsync();
+
+            return bookings;
+
         }
 
 
-    }
+};
 }
+

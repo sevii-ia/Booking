@@ -13,5 +13,7 @@ namespace BookingApp.Models.ViewModels
         public double AverageRating { get; set; }
         public int ReviewCount { get; set; }
         public string RatingLabel { get; set; } = string.Empty;
+
+        public bool IsFavorite { get; set; }
     }
 }

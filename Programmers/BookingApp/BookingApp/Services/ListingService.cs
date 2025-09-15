@@ -1,6 +1,7 @@
 ﻿using BookingApp.Interfaces;
 using BookingApp.Models.Dtos;
 using BookingApp.Models.Entities;
+using BookingApp.Models.ViewModels;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -51,6 +52,75 @@ namespace BookingApp.Services
             _amentitiesRepo = amentitiesRepo;
 
         }
+        public async Task<ListingBookingViewModel?> GetListingForBookingAsync(int listingId)
+        {
+            var listing = (await _listingRepository.GetAsync(
+                l => l.Id == listingId,
+                includeProperties: "PropertyType,Address,Address.City,Address.City.Region,Address.City.Region.Country,Photos,Reviews"
+            )).FirstOrDefault();
+
+            if (listing == null) return null;
+
+            var rating = listing.Reviews.Any() ? listing.Reviews.Average(r => r.Rating) : 0;
+            var ratingText = rating switch
+            {
+                >= 9 => "Чудово",
+                >= 8 => "Дуже добре",
+                >= 7 => "Добре",
+                >= 6 => "Досить добре",
+                > 0 => "Середньо",
+                _ => "Немає оцінок"
+            };
+
+            return new ListingBookingViewModel
+            {
+                Id = listing.Id,
+                Title = listing.Title,
+                PropertyType = listing.PropertyType?.Name ?? "",
+                Street = listing.Address.Street,
+                City = listing.Address.City.Name,
+                Region = listing.Address.City.Region.Name,
+                Country = listing.Address.City.Region.Country.Name,
+                ZipCode = listing.Address.ZipCode,
+                PricePerDay = listing.PricePerDay,
+                GuestsCount = listing.GuestsCount,
+                ReviewsCount = listing.Reviews.Count,
+                Rating = rating,
+                RatingText = ratingText,
+                PhotosUrls = listing.Photos.Select(p => p.Url).ToList(),
+                CheckInFrom = listing.CheckInFrom,
+                CheckInTo = listing.CheckInTo,
+                CheckOutFrom = listing.CheckOutFrom,
+                CheckOutTo = listing.CheckOutTo,
+            };
+
+        }
+
+
+
+
+
+
+        public async Task DeleteListingAsync(int id)
+        {
+            _listingRepository.Delete(id);
+            await _listingRepository.SaveAsync();
+        }
+
+
+        public async Task UpdateListingAsync(Listing listing)
+        {
+            await _listingRepository.UpdateAsync(listing);
+        }
+        public async Task<Listing?> GetListingByIdForHostAsync(int listingId, int hostId)
+        {
+            var listings = await _listingRepository.GetAsync(
+                l => l.Id == listingId && l.RealtorId == hostId,
+                includeProperties: "StayType,PropertyType,Category"
+            );
+            return listings.FirstOrDefault();
+        }
+
         public async Task<List<Amenities>> GetAmenitiesAsync()
         {
             return await _amentitiesRepo.GetAllAsync();
@@ -91,21 +161,36 @@ namespace BookingApp.Services
             };
 
             await _listingRepository.AddAsync(listing);
-            await _listingRepository.SaveAsync(); 
+            await _listingRepository.SaveAsync();
 
-            foreach (var roomDto in dto.Bedrooms)
+            if (dto.Bedrooms != null && dto.Bedrooms.Any())
             {
-                var bedroom = new ListingBedrooms
+                foreach (var roomDto in dto.Bedrooms)
                 {
-                    ListingId = listing.Id,
-                    RoomType = roomDto.RoomType,
-                    BedsCount = roomDto.BedsCount
-                };
-                await _bedroomsRepository.AddAsync(bedroom);
+                    var bedroom = new ListingBedrooms
+                    {
+                        ListingId = listing.Id,
+                        RoomType = roomDto.RoomType,
+                        BedsCount = roomDto.BedsCount
+                    };
+                    await _bedroomsRepository.AddAsync(bedroom);
+                }
+                await _bedroomsRepository.SaveAsync();
             }
-            await _bedroomsRepository.SaveAsync();
 
-
+            if (dto.SelectedAmenitiesIds != null && dto.SelectedAmenitiesIds.Any())
+            {
+                foreach (var amenityId in dto.SelectedAmenitiesIds)
+                {
+                    var listingAmenity = new ListingAmenities
+                    {
+                        ListingId = listing.Id,
+                        AmenitiesId = amenityId
+                    };
+                    await _amenitiesRepository.AddAsync(listingAmenity);
+                }
+                await _amenitiesRepository.SaveAsync();
+            }
 
             return listing.Id;
         }

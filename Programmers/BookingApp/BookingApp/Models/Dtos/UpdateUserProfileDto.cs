@@ -4,34 +4,37 @@ namespace BookingApp.Models.Dtos
 {
     public class UpdateUserProfileDto
     {
-        [Required(ErrorMessage = "Вкажіть ім'я")]
+        [Display(Name = "Ім’я")]
         public string FirstName { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Вкажіть прізвище")]
+        [Display(Name = "Прізвище")]
         public string LastName { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Вкажіть дату народження")]
+        [Display(Name = "Дата народження")]
         [DataType(DataType.Date)]
-        public DateTime Birthday { get; set; }
+        public DateTime? Birthday { get; set; } = DateTime.Now;
 
+        [Display(Name = "Електронна пошта")]
         [Required(ErrorMessage = "Вкажіть email")]
         [EmailAddress(ErrorMessage = "Некоректний email")]
         public string Email { get; set; } = string.Empty;
 
+        [Display(Name = "Ім’я користувача")]
         [Required(ErrorMessage = "Вкажіть юзернейм")]
         public string UserName { get; set; } = string.Empty;
 
+        [Display(Name = "Номер телефону")]
         [Phone(ErrorMessage = "Некоректний номер телефону")]
-        public string PhoneNumber { get; set; } = string.Empty;
+        public string? PhoneNumber { get; set; }
 
-        [Required(ErrorMessage = "Вкажіть громадянство")]
-        public string Citizenship { get; set; } = string.Empty;
+        [Display(Name = "Громадянство")]
+        public string? Citizenship { get; set; }
 
-        [Required(ErrorMessage = "Вкажіть стать")]
-        public string Sex { get; set; } = string.Empty;
+        [Display(Name = "Стать")]
+        public string? Sex { get; set; }
 
-        [Required(ErrorMessage = "Вкажіть тип власника")]
-        public string OwnerType { get; set; } = string.Empty;
+        [Display(Name = "Тип власника")]
+        public string? OwnerType { get; set; }
 
         public string? UserPhotoUrl { get; set; }
     }

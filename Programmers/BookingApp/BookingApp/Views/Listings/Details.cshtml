@@ -4,6 +4,24 @@
     ViewData["Title"] = Model.Title ?? "Деталі оголошення";
 }
 
+@{
+    var popularAmenities = new List<string>
+    {
+        "Номери для некурців",
+        "Безкоштовна парковка",
+        "Цілодобова стійка реєстрації",
+        "Дуже добрий сніданок",
+        "Оздоровчий спа-центр",
+        "Безкоштовний WI-FI",
+        "Тераса",
+        "Обслуговування номерів",
+        "Сімейні номери",
+        "Чайо/-кавоварка в усіх номерах"
+    };
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
 @await Html.PartialAsync("_HeaderSection")
 <div class="min-h-screen hotel-bg">
     <!-- Breadcrumb Navigation -->
@@ -84,7 +102,17 @@
             </div>
             <div class="flex flex-row lg:flex-row items-center lg:items-end justify-between lg:justify-end gap-4 lg:gap-13">
                 <div class="flex items-center gap-4">
-                    <svg class="w-5 h-5 lg:w-6 lg:h-6 text-[#000000]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>
+                    @* сердечко *@
+                    @Html.AntiForgeryToken()
+
+
+                    @await Html.PartialAsync("_FavoriteButton", new BookingApp.Models.ViewModels.FavoriteButtonViewModel
+               {
+                   ListingId = Model.Id,
+                   IsFavorite = Model.IsFavorite,
+                   ButtonStyle = "ml-2 flex items-center justify-center w-10 h-10 bg-none "
+               })
+
                     <svg class="w-5 h-5 lg:w-6 lg:h-6 text-[#000000]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" /></svg>
                 </div>
                 <div class="flex px-3 py-3 justify-center items-center gap-2 rounded-lg bg-[#09B3C8]">
@@ -94,37 +122,35 @@
         </div>
 
         <!-- Image Gallery -->
-        <div class="flex flex-col gap-4 lg:gap-5 w-full mx-auto">
-            <div class="flex flex-col lg:flex-row w-full items-center gap-4 lg:gap-5">
+        <div class="flex flex-col gap-4 lg:gap-4 w-full mx-auto">
+            <div class="flex flex-col lg:flex-row w-full items-stretch gap-4">
                 @if (Model.PhotoUrls != null && Model.PhotoUrls.Any())
                 {
-                    <!-- Головне фото розтягуємо на всю ширину -->
-                    <img class="w-full h-48 lg:h-80 rounded-lg object-cover" src="/@Model.PhotoUrls.FirstOrDefault()" alt="Main view" />
-
-                    @* <!-- Другорядні фото --> *@
-                    @* <div class="flex flex-row lg:flex-row gap-4 w-full"> *@
-                    @*     @if (Model.PhotoUrls.Count() > 1) *@
-                    @*     { *@
-                    @*         <img class="flex-1 h-32 lg:h-36 rounded-lg object-cover" src="@Model.PhotoUrls.ElementAtOrDefault(1)" alt="Room" /> *@
-                    @*     } *@
-                    @*     @if (Model.PhotoUrls.Count() > 2) *@
-                    @*     { *@
-                    @*         <img class="flex-1 h-32 lg:h-36 rounded-lg object-cover" src="@Model.PhotoUrls.ElementAtOrDefault(2)" alt="Amenities" /> *@
-                    @*     } *@
-                    @* </div> *@
+                    <!-- Головне фото -->
+                    <img class="w-full lg:w-2/3 h-48 lg:h-80 rounded-lg object-cover" src="/@Model.PhotoUrls.FirstOrDefault()" alt="Main view" />
+                    <!-- Другорядні фото -->
+                    <div class="flex flex-row lg:flex-col w-full h-48 lg:w-1/3 gap-4">
+                        @if (Model.PhotoUrls.Count() > 1)
+                        {
+                            <img class="flex-1 h-[152px] rounded-lg object-cover" src="/@Model.PhotoUrls.ElementAtOrDefault(1)" alt="Room" />
+                        }
+                        @if (Model.PhotoUrls.Count() > 2)
+                        {
+                            <img class="flex-1 h-[152px] rounded-lg object-cover" src="/@Model.PhotoUrls.ElementAtOrDefault(2)" alt="Amenities" />
+                        }
+                    </div>
                 }
             </div>
-
             <!-- Додаткові фото -->
-            @* <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 lg:gap-5 w-full"> *@
-            @*     @if (Model.PhotoUrls != null && Model.PhotoUrls.Count() > 3) *@
-            @*     { *@
-            @*         for (int i = 3; i < Math.Min(8, Model.PhotoUrls.Count()); i++) *@
-            @*         { *@
-            @*             <img class="w-full h-24 lg:h-28 rounded-lg object-cover" src="@Model.PhotoUrls[i]" alt="Additional photo" /> *@
-            @*         } *@
-            @*     } *@
-            @* </div> *@
+            <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 w-full">
+                @if (Model.PhotoUrls != null && Model.PhotoUrls.Count() > 3)
+                {
+                    for (int i = 3; i < Model.PhotoUrls.Count(); i++)
+                    {
+                        <img class="w-full h-24 lg:h-28 rounded-lg object-cover" src="/@Model.PhotoUrls[i]" alt="Additional photo @(i - 2)" />
+                    }
+                }
+            </div>
         </div>
     </div>
 
@@ -147,29 +173,31 @@
             <h2 class="text-[#000000] text-lg font-bold">Найпопулярніші зручності в помешканні</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
                 <div class="flex flex-col gap-3">
-                    @if (Model.Amenities != null && Model.Amenities.Any())
+                    @for (int i = 0; i < (popularAmenities.Count + 1) / 2; i++)
                     {
-                        var leftAmenities = Model.Amenities.Take(5);
-                        foreach (var amenity in leftAmenities)
-                        {
-                            <div class="flex items-center gap-3">
-                                <div class="w-6 h-6 bg-[#00717F] rounded flex-shrink-0"></div>
-                                <span class="text-[#000000] text-sm lg:text-base font-normal">@amenity</span>
-                            </div>
-                        }
+                        var amenity = popularAmenities[i];
+                        var hasAmenity = Model.Amenities?.Any(a => a.Equals(amenity, StringComparison.OrdinalIgnoreCase)) ?? false;
+                        <div class="flex justify-between items-center">
+                            <span class="text-[#000000] text-sm lg:text-base font-normal">@amenity</span>
+                            @if (hasAmenity)
+                            {
+                                <i class="fas fa-check text-green-500 w-5 h-5"></i>
+                            }
+                        </div>
                     }
                 </div>
                 <div class="flex flex-col gap-3">
-                    @if (Model.Amenities != null && Model.Amenities.Count() > 5)
+                    @for (int i = (popularAmenities.Count + 1) / 2; i < popularAmenities.Count; i++)
                     {
-                        var rightAmenities = Model.Amenities.Skip(5).Take(5);
-                        foreach (var amenity in rightAmenities)
-                        {
-                            <div class="flex items-center gap-3">
-                                <div class="w-6 h-6 bg-[#00717F] rounded flex-shrink-0"></div>
-                                <span class="text-[#000000] text-sm lg:text-base font-normal">@amenity</span>
-                            </div>
-                        }
+                        var amenity = popularAmenities[i];
+                        var hasAmenity = Model.Amenities?.Any(a => a.Equals(amenity, StringComparison.OrdinalIgnoreCase)) ?? false;
+                        <div class="flex justify-between items-center">
+                            <span class="text-[#000000] text-sm lg:text-base font-normal">@amenity</span>
+                            @if (hasAmenity)
+                            {
+                                <i class="fas fa-check text-green-500 w-5 h-5"></i>
+                            }
+                        </div>
                     }
                 </div>
             </div>
@@ -177,7 +205,7 @@
     </div>
 
     <!-- Room Availability -->
-    <div class="max-w-7xl mx-auto px-4 lg:px-6 mt-6 lg:mt-8">
+    <div class="max-w-7xl mx-auto px-4 lg:px-6 mt-6 lg:mt-8" id="availability">
         <div class="flex flex-col gap-4 lg:gap-5">
             <h2 class="text-[#000000] text-xl lg:text-2xl font-bold">Наявність місць</h2>
             <div class="flex flex-col lg:flex-row items-stretch gap-2 lg:gap-1">
@@ -196,6 +224,24 @@
             </div>
         </div>
     </div>
+
+  @*   <div class="flex flex-col lg:flex-row items-stretch gap-2 lg:gap-1">
+        <input type="date" id="checkIn" class="border px-2 py-1 rounded" />
+        <input type="date" id="checkOut" class="border px-2 py-1 rounded" />
+        <input type="number" id="guests" class="border px-2 py-1 rounded" placeholder="Гості" min="1" />
+
+        <button id="checkAvailabilityBtn"
+                class="flex h-12 px-6 py-2 justify-center items-center gap-2 rounded-lg bg-[#09B3C8] text-white font-semibold">
+            <svg class="w-5 h-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none"
+                 viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            Шукати
+        </button>
+    </div> *@
+
+    <div id="availabilityResult" class="mt-3 text-sm font-bold"></div>
 
     <!-- Room Listings - Mobile Table -->
     <div class="max-w-7xl mx-auto px-4 lg:px-6 mt-6 lg:mt-8 lg:hidden">
@@ -233,10 +279,10 @@
                                 <span class="text-[#000000] text-sm font-bold">UAH @Model.PricePerDay</span>
                             </div>
                             <p class="text-[#00717F] text-xs">Включає податки та збори</p>
-                            <div class="flex gap-2 mt-2">
+                          @*   <div class="flex gap-2 mt-2">
                                 <span class="px-2 py-1 bg-[#FFCE31] text-[#000000] text-xs rounded">-28%</span>
                                 <span class="px-2 py-1 bg-[#4AE9F0] text-[#000000] text-xs rounded font-bold">Align</span>
-                            </div>
+                            </div> *@
                         </div>
                         <div class="text-center">
                             <div class="flex items-center gap-2 mb-2">
@@ -321,24 +367,12 @@
             <!-- Price -->
             <div class="flex min-w-[208px] px-2.5 py-2.5 flex-col gap-2 border-r border-[#09B3C8] bg-[#FFFFFF]">
                 <div class="flex items-center gap-2.5">
-                    <span class="text-[#F8312F] text-xs font-bold line-through">
-                        UAH @(Model.PricePerDay * 2m * 1.2m)
-                    </span>
+             
                     <span class="text-[#000000] text-xs font-bold">UAH @(Model.PricePerDay * 2)</span>
                 </div>
                 <div class="flex flex-col gap-2">
                     <span class="text-[#00717F] text-sm font-normal">Включає податки та збори</span>
-                    <div class="flex flex-col gap-2">
-                        <div class="flex h-6 px-2.5 py-1 justify-center items-center rounded-lg bg-[#FFCE31]">
-                            <span class="text-[#000000] text-sm font-normal">-28 %</span>
-                        </div>
-                        <div class="flex w-12 h-6 px-1.5 py-1 justify-center items-center bg-[#4AE9F0]">
-                            <span class="text-[#000000] text-sm font-bold">Align</span>
-                        </div>
-                        <div class="flex h-6 px-2.5 py-1 justify-center items-center rounded-lg bg-[#FFCE31]">
-                            <span class="text-[#000000] text-sm font-normal">Сезонна пропозиція</span>
-                        </div>
-                    </div>
+                
                 </div>
             </div>
 
@@ -386,6 +420,7 @@
                 </div>
             </div>
         </div>
+   
     </div>
 
     <!-- Guest Reviews Section -->
@@ -523,6 +558,14 @@
                     foreach (var review in Model.Reviews)
                     {
                         if (reviewCount >= 4) break;
+
+                        var shortComment = review.Comment ?? "Без коментаря";
+                        var isLong = shortComment.Length > 100;
+                        if (isLong)
+                        {
+                            shortComment = shortComment.Substring(0, 100) + "...";
+                        }
+
                         <div class="flex flex-col gap-3 p-4 rounded-lg border border-[#4AE9F0] bg-[#FFFFFF]">
                             <div class="flex items-center gap-2.5">
                                 <img class="w-10 h-10 rounded-full" src="https://via.placeholder.com/82" alt="@(review.ClientName ?? "Анонім")" />
@@ -532,8 +575,15 @@
                                 </div>
                             </div>
                             <div class="flex flex-col gap-3">
-                                <p class="text-[#000000] text-sm font-normal">@(review.Comment ?? "Без коментаря")</p>
-                                <span class="text-[#00717F] text-sm font-normal cursor-pointer">Докладніше</span>
+                                <p class="text-[#000000] text-sm font-normal">@shortComment</p>
+                                @if (isLong)
+                                {
+                                    <span class="text-[#00717F] text-sm font-normal cursor-pointer more-details"
+                                          data-full-comment="@(review.Comment ?? "Без коментаря")"
+                                          data-rating="@review.Rating"
+                                          data-client-name="@(review.ClientName ?? "Анонім")"
+                                          data-created-at="@review.CreatedAt.ToString("dd.MM.yyyy HH:mm")">Докладніше</span>
+                                }
                             </div>
                         </div>
                         reviewCount++;
@@ -545,15 +595,63 @@
                 }
             </div>
 
+            <!-- Модальне вікно для повного відгуку -->
+            <div id="reviewModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 overflow-y-auto">
+    <div class="bg-[#FFFFFF] p-6 rounded-lg max-w-lg w-full m-4 border border-[#4AE9F0] max-h-[80vh] flex flex-col">
+        <h3 class="text-lg font-bold text-[#000000] mb-4">Повний відгук</h3>
+        <div class="flex-1 overflow-y-auto pr-2">
+            <p id="modalClientName" class="text-[#000000] text-base font-normal mb-2"></p>
+            <p id="modalRating" class="text-[#000000] text-base font-normal mb-2"></p>
+            <p id="modalCreatedAt" class="text-[#575C58] text-sm font-normal mb-4"></p>
+            <p id="modalComment" class="text-[#000000] text-sm font-normal whitespace-pre-wrap"></p>
+        </div>
+        <button id="closeModal" class="mt-4 px-4 py-2 rounded-lg bg-[#09B3C8] text-[#FFFFFF] text-sm font-medium hover:bg-[#078a9b] transition-colors">
+            Закрити
+        </button>
+    </div>
+</div>
+
+            <!-- Add New Review Form (only if user is authenticated) -->
+            @if (User.Identity.IsAuthenticated)
+            {
+                <div class="flex flex-col gap-4 p-4 rounded-lg border border-[#4AE9F0] bg-[#FFFFFF]">
+                    <h3 class="text-lg font-bold text-[#000000]">Додати відгук</h3>
+                    <form asp-controller="Listings" asp-action="AddReview" method="post" class="flex flex-col gap-4">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="listingId" value="@Model.Id" />
+                        <div class="flex flex-col gap-2">
+                            <label for="rating" class="text-[#000000] text-sm font-normal">Оцінка (1-10):</label>
+                            <select id="rating" name="rating" class="px-3 py-2 rounded-lg border border-[#4AE9F0] bg-[#FFFFFF] text-[#000000] text-sm">
+                                @for (int i = 1; i <= 10; i++)
+                                {
+                                    <option value="@i">@i</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <label for="comment" class="text-[#000000] text-sm font-normal">Коментар:</label>
+                            <textarea id="comment" name="comment" rows="4" class="px-3 py-2 rounded-lg border border-[#4AE9F0] bg-[#FFFFFF] text-[#000000] text-sm" placeholder="Ваш коментар..."></textarea>
+                        </div>
+                        <button type="submit" class="px-4 py-2.5 rounded-lg bg-[#09B3C8] text-[#FFFFFF] text-sm font-medium hover:bg-[#078a9b] transition-colors">
+                            Надіслати відгук
+                        </button>
+                    </form>
+                </div>
+            }
+            else
+            {
+                <p class="text-[#00717F] text-sm">Увійдіть, щоб залишити відгук.</p>
+            }
+
             <!-- Read All Reviews Button -->
             <div class="flex items-center justify-center lg:justify-start gap-4">
                 <div class="flex px-4 py-2.5 justify-center items-center gap-1.5 rounded-lg border-2 border-[#00717F]">
                     <span class="text-[#000000] text-sm font-normal">Читати всі відгуки</span>
                     <svg class="w-4 h-6 text-[#000000]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                 </div>
-                <div class="flex px-3 py-3 justify-center items-center gap-2 rounded-lg bg-[#09B3C8]">
+                <a href="#availability" class="flex px-3 py-3 justify-center items-center gap-2 rounded-lg bg-[#09B3C8]">
                     <span class="text-[#FFFFFF] text-sm font-medium">Переглянути наявність місць</span>
-                </div>
+                </a>
             </div>
         </div>
     </div>
@@ -836,3 +934,96 @@
     @await Html.PartialAsync("HomeSection/_FooterSection")
 
 </div>
+
+
+<script>
+    (function() {
+        function getAntiForgeryToken() {
+            var input = document.querySelector('input[name="__RequestVerificationToken"]');
+            return input ? input.value : null;
+        }
+
+        var antiforgeryToken = getAntiForgeryToken();
+
+        document.addEventListener('click', async function(e) {
+            var btn = e.target.closest('.favorite-btn');
+            if (!btn) return;
+
+            e.preventDefault();
+
+            var listingId = parseInt(btn.dataset.listingId);
+            var isFavorite = btn.dataset.isFavorite === 'true';
+            var url = isFavorite ? '/Listings/RemoveFromFavorites' : '/Listings/AddToFavorites';
+
+            btn.disabled = true;
+
+            try {
+                const resp = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': antiforgeryToken
+                    },
+                    body: JSON.stringify({ listingId: listingId }),
+                    credentials: 'same-origin'
+                });
+
+                if (resp.status === 401) {
+                    window.location.href = '/Account/Login?returnUrl=' + encodeURIComponent(window.location.pathname + window.location.search);
+                    return;
+                }
+
+                if (!resp.ok) throw new Error('Network response was not ok');
+
+                const result = await resp.json();
+
+                btn.dataset.isFavorite = (!isFavorite).toString();
+
+                if (result.action === "added") {
+                    btn.innerHTML = '<i class="fa-solid fa-heart" style="color:#FF0000"></i>';
+                } else {
+                    btn.innerHTML = '<i class="fa-regular fa-heart text-black"></i>';
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Помилка при зміні улюбленого. Спробуйте ще раз.');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+    })();
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const modal = document.getElementById('reviewModal');
+        const closeModalBtn = document.getElementById('closeModal');
+        const moreDetailsBtns = document.querySelectorAll('.more-details');
+
+        moreDetailsBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const fullComment = btn.dataset.fullComment;
+                const rating = btn.dataset.rating;
+                const clientName = btn.dataset.clientName;
+                const createdAt = btn.dataset.createdAt;
+
+                document.getElementById('modalClientName').textContent = `Автор: ${clientName}`;
+                document.getElementById('modalRating').textContent = `Оцінка: ${rating}/10`;
+                document.getElementById('modalCreatedAt').textContent = `Дата: ${createdAt}`;
+                document.getElementById('modalComment').textContent = fullComment;
+
+                modal.classList.remove('hidden');
+            });
+        });
+
+        closeModalBtn.addEventListener('click', function() {
+            modal.classList.add('hidden');
+        });
+
+        // Закрити модалку при кліку поза вікном
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                modal.classList.add('hidden');
+            }
+        });
+    });
+</script>
+

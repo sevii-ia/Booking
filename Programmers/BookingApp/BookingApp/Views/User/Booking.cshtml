@@ -1,0 +1,59 @@
+﻿@model BookingApp.Models.ViewModels.BookingsPageViewModel
+
+@{
+    ViewData["Title"] = "Поїздки та бронювання";
+    Layout = "_ProfileLayout";
+}
+
+<div class="w-full min-h-screen bg-zinc-100 overflow-hidden px-8 py-10">
+    <h1 class="text-4xl font-semibold text-black mb-10">Поїздки та бронювання</h1>
+
+    @if (Model.Bookings.Any())
+    {
+        <div class="flex flex-col gap-10">
+            @foreach (var booking in Model.Bookings)
+            {
+                <div class="w-full bg-white rounded-lg border border-cyan-300 flex justify-between items-start p-6">
+
+                    <div class="flex flex-col gap-4">
+                        <h3 class="text-2xl font-bold text-black">@booking.ListingTitle</h3>
+
+                        <p class="text-sm text-black">
+                            Чек-ін: <span class="font-semibold">@booking.CheckInTime</span>
+                        </p>
+                        <p class="text-sm text-black">
+                            Чек-аут: <span class="font-semibold">@booking.CheckOutTime</span>
+                        </p>
+
+                        <p class="text-sm text-black">
+                            Статус: <span class="font-semibold">@booking.Status</span>
+                        </p>
+
+                        <p class="text-sm text-black">
+                            Дата бронювання: <span class="font-semibold">@booking.CreatedAt.ToString("dd.MM.yyyy")</span>
+                        </p>
+                    </div>
+
+                    <div class="flex flex-col items-end gap-4">
+                        <p class="text-lg font-bold text-black">Ціна: @booking.TotalPrice.ToString("C")</p>
+
+                        <form asp-controller="Booking" asp-action="Cancel" method="post" asp-route-id="@booking.Id">
+                            <button type="submit"
+                                    class="px-4 py-2 bg-cyan-500 hover:bg-cyan-600 rounded-lg text-white text-sm font-medium">
+                                Скасувати бронювання
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <p class="text-[#575C58] text-base">У вас поки що немає бронювань.</p>
+    }
+
+    <div class="flex justify-center items-center mt-6">
+        <a class="back-link2" href="@Url.Action("Menu", "Profile")">Повернутися назад</a>
+    </div>
+</div>

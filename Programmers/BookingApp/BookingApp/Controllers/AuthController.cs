@@ -33,6 +33,12 @@ public class AuthController : Controller
         _env = env;
     }
     [HttpGet]
+    public IActionResult AccessDenied()
+    {
+        return View();
+    }
+
+    [HttpGet]
     public async Task<IActionResult> RedirectToRegisterHost()
     {
         if (User.Identity != null && User.Identity.IsAuthenticated)
@@ -111,7 +117,24 @@ public class AuthController : Controller
         try
         {
             await _userService.LoginAsync(dto);
+
+            var user = await _userManager.FindByEmailAsync(dto.Email);
+
+            if (user == null)
+            {
+                ModelState.AddModelError("", "Користувача не знайдено.");
+                return View(dto);
+            }
+
+            var roles = await _userManager.GetRolesAsync(user);
+
+            if (roles.Contains("Admin"))
+            {
+                return RedirectToAction("Index", "Admin");
+            }
+
             return RedirectToAction("Index", "Home");
+           
         }
         catch (Exception ex)
         {
@@ -126,7 +149,7 @@ public class AuthController : Controller
         await _userService.LogoutAsync();
         return RedirectToAction("Index", "Home");
     }
-  
+
     [HttpGet]
     public IActionResult ForgotPassword()
     {

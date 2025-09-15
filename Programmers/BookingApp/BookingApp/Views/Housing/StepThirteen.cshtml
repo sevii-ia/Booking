@@ -1,0 +1,136 @@
+﻿@using BookingApp.Models.Dtos
+@model StepThirteenViewModel
+@{
+    Layout = "HouseRegisterLayout";
+}
+
+<div class="step13-container text-center">
+    <p class="page6-step" style="margin-bottom:32px;">13/14</p>
+    <p class="page11-title" style="margin-bottom:32px;">
+        Як виглядає ваше помешкання?
+    </p>
+    <p class="text13-subtitle">
+        <span style="font-weight:700">Завантажте будь ласка мінімум 6 фото свого помешкання з різних сторін.</span>
+        Чим більше якісних різноманітних фото, тим більше у вас шансів знайти клієнтів.
+    </p>
+
+    <form asp-action="StepThirteen" method="post" enctype="multipart/form-data">
+        <div class="d-flex align-items-center justify-content-center flex-column">
+            <span asp-validation-for="Photos" class="text-danger"></span>
+            <div class="form-photo align-self-center d-flex flex-column justify-content-center">
+
+                <div id="dropzone" class="dropzone">
+                    <p class="dropzone-title">Треба перетягнути фотографії сюди або</p>
+                    <span class="browse">Завантажити фото</span>
+                    <input asp-for="Photos" type="file" id="fileInput" multiple />
+                    <p class="form-info">
+                        Допустимі формати: jpg/jpeg, png. Розміри кожного файлу має бути не більше 47 Мб
+                    </p>
+                </div>
+
+                
+            </div>
+        </div>
+
+        <div id="previewContainer" class="uploaded-photos mt-3 d-flex gap-2 flex-wrap justify-content-center"></div>
+
+        @if (Model.PhotoPaths.Any())
+        {
+            <div class="uploaded-photos mt-3 d-flex gap-2 flex-wrap ">
+                @foreach (var photo in Model.PhotoPaths)
+                {
+                    <div class="photo-preview ">
+                        <img src="~/@photo" style="width:120px;height:80px;object-fit:cover;border-radius:8px;" />
+                    </div>
+                }
+            </div>
+        }
+
+        <div class="info13-block d-flex flex-column justify-content-center align-items-center">
+            <p class="edit12-text" style="margin-top:10px;">
+                Що, якщо у мене немає професійних фото?
+            </p>
+            <p class="info12-block-text" style="margin-top:0 !important;">
+                Нічого страшного! Використовуйте фотографії, зроблені на смартфон або цифровий фотоапарат.
+            </p>
+        </div>
+
+        <div style="margin-top:32px;">
+            <button type="submit" name="continueStep" value="true" class="submit-button-basic">Продовжити</button>
+        </div>
+    </form>
+
+    <div class="w-100 d-flex justify-content-center align-content-center" style="margin-top:32px;">
+        <a class="back-link" href="@Url.Action("StepTwelve", "Housing")">Повернутися назад</a>
+    </div>
+</div>
+@section Scripts {
+    <script>
+          document.addEventListener("DOMContentLoaded", () => {
+            const dropzone = document.getElementById("dropzone");
+            const fileInput = document.getElementById("fileInput");
+            const browse = dropzone.querySelector(".browse");
+            const previewContainer = document.getElementById("previewContainer");
+
+            fileInput.style.display = "none";
+
+            let selectedFiles = []; 
+
+            browse.addEventListener("click", () => fileInput.click());
+
+            dropzone.addEventListener("dragover", (e) => {
+                e.preventDefault();
+                dropzone.classList.add("dragover");
+            });
+
+            dropzone.addEventListener("dragleave", () => {
+                dropzone.classList.remove("dragover");
+            });
+
+            dropzone.addEventListener("drop", (e) => {
+                e.preventDefault();
+                dropzone.classList.remove("dragover");
+
+                handleFiles(e.dataTransfer.files);
+            });
+
+            fileInput.addEventListener("change", () => {
+                handleFiles(fileInput.files);
+            });
+
+            function handleFiles(files) {
+                for (let file of files) {
+                    if (!file.type.startsWith("image/")) continue;
+                    if (!selectedFiles.find(f => f.name === file.name && f.size === file.size)) {
+                        selectedFiles.push(file);
+                    }
+                }
+                updateFileInput();
+                showPreviews();
+            }
+
+            function updateFileInput() {
+                const dt = new DataTransfer();
+                for (let file of selectedFiles) {
+                    dt.items.add(file);
+                }
+                fileInput.files = dt.files;
+            }
+
+            function showPreviews() {
+                previewContainer.innerHTML = "";
+                for (let file of selectedFiles) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const img = document.createElement("img");
+                        img.src = e.target.result;
+                        img.style.cssText = "width:120px;height:80px;object-fit:cover;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,0.15);margin:2px;";
+                        previewContainer.appendChild(img);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+        });
+
+    </script>
+}

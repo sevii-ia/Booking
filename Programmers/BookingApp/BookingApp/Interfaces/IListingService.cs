@@ -1,5 +1,6 @@
 ﻿using BookingApp.Models.Dtos;
 using BookingApp.Models.Entities;
+using BookingApp.Models.ViewModels;
 
 namespace BookingApp.Interfaces
 {
@@ -15,5 +16,9 @@ namespace BookingApp.Interfaces
         Task<Address> GetOrCreateAddressAsync(string street, string zip, string apartment, int cityId, double lat, double lon);
         Task<ListingDetailsDto> GetListingDetailsAsync(int listingId);
         Task<List<Amenities>> GetAmenitiesAsync();
+        Task<Listing?> GetListingByIdForHostAsync(int listingId, int hostId);
+        Task UpdateListingAsync(Listing listing);
+        Task DeleteListingAsync(int id);
+        Task<ListingBookingViewModel?> GetListingForBookingAsync(int listingId);
     }
 }

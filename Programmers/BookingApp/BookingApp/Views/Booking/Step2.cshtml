@@ -1,0 +1,118 @@
+﻿@using BookingApp.Models.ViewModels
+@model BookingApp.Models.ViewModels.BookingViewModel
+@{
+    ViewData["Title"] = "Дані гостя";
+    Layout = "_BookingLayout";
+    var listing = ViewBag.Listing as ListingBookingViewModel;
+}
+@section Steps {
+    @await Html.PartialAsync("BookingSection/_StepsNumeration", "two")
+}
+
+<div >
+
+   
+
+
+    <form action="/booking/step2" method="post" class="space-y-4">
+        <input type="hidden" asp-for="ListingId" />
+        <input type="hidden" asp-for="TotalPrice" />
+        <div class="step2-cont">
+
+
+            <div class="step2-title-cont" style="margin-bottom:26px;">
+
+            <p class="add-info-title" style="margin-bottom:20px;">Введіть свої дані</p>
+            <div class="div-step2-info d-flex flex-row ">
+                <img src="~/images/ui/icons/attention-circle-thin.svg" style="height:24px; width:24px;" class="align-self-auto" alt="Alternate Text" />
+                <p class="price-per-day-title" style="width:698px; height:66px;">
+                    Майже готово! Залишилося заповнити обов’язкові поля.<br />
+                    Будь ласка введіть свої дані латиною, щоб в адміністрації помешкання змогли їх зрозуміти.
+                </p>
+            </div>
+        </div>
+
+
+        <div class="user-data-block">
+            <div style="height:89px; ">
+                <div class="input-block-step2" >
+                    <label asp-for="Email" class="block font-medium">Електронна адреса</label>
+                    <input asp-for="Email" type="email" class="custom-input input-text-custom" />
+                </div>
+                <p class="lil-text" style="height:22px; margin-top:8px;">Щоб ми могли надіслати вам лист-підтвердження та ваучер</p>
+            </div>
+         
+            <div class="input-block-step2">
+                <label asp-for="FirstName" class="block font-medium">Ім’я (латиною)</label>
+                <input asp-for="FirstName" class="custom-input input-text-custom" />
+            </div>
+
+            <div class="input-block-step2">
+                <label asp-for="LastName" class="block font-medium">Прізвище (латиною)</label>
+                <input asp-for="LastName" class="custom-input input-text-custom" />
+            </div>
+
+            <div style="height:89px; ">
+                <div class="input-block-step2">
+                    <label asp-for="PhoneNumber" class="block font-medium">Номер телефону</label>
+                    <input asp-for="PhoneNumber" class="custom-input input-text-custom" />
+                </div>
+                <p class="lil-text" style="height:22px; margin-top:8px;">Щоб ми могли зателефонувати , якщо виникнуть якісь проблеми</p>
+            </div>
+
+            <div class="input-block-step2">
+                <label asp-for="Country" class="block font-medium">Країна проживання</label>
+                <input asp-for="Country" class="custom-input input-text-custom" />
+            </div>
+        </div>
+
+        <div style=" margin-top:10px;">
+            <div class="mt-2 email-box">
+                <input asp-for="ReceiveConfirmationEmail" type="checkbox" />
+                <label for="ReceiveConfirmationEmail" class="email-input-label" style=" width: 321px; height: 26px;">Так, я хочу отримати безкоштовне електронне підтвердження (рекомендовано)</label>
+            </div>
+
+            <div class="mt-2">
+                <input type="checkbox" name="updateAccount" value="true" />
+                <label class="email-input-label">Оновити акаунт, щоб включити ці нові дані</label>
+            </div>
+        </div>
+     
+
+        <div class="">
+                <p class="font-add-info-label">Для кого ви бронюєте? <span>(за бажанням)</span></p>
+            <div>
+                <input asp-for="ForAnotherPerson" type="radio" value="false" checked />
+                <label>Я головний гість</label>
+            </div>
+            <div>
+                <input asp-for="ForAnotherPerson" type="radio" value="true" />
+                <label>Це бронювання не для мене</label>
+            </div>
+        </div>
+
+        <div>
+            <p class="font-add-info-label">Ви подорожуєте у справах?</p>
+                <div class="d-flex flex-row justify-content-between" style="width:151px;">
+                <div>
+                    <input type="radio" name="BusinessTrip" value="true" />
+                    <label>Так</label>
+                </div>
+                <div>
+                    <input type="radio" name="BusinessTrip" value="false" checked />
+                    <label>Ні</label>
+                </div>
+            </div>
+           
+        </div>
+        </div>
+
+        @await Html.PartialAsync("BookingSection/_BookingLayoutFields", Model)
+       
+
+        <div class="w-100 d-flex justify-content-end">
+            <button type="submit" id="continueBtn" class="continue-btn">Продовжити</button>
+        </div>
+    </form>
+
+</div>

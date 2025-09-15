@@ -1,0 +1,125 @@
+﻿@using BookingApp.Models.Entities
+@using BookingApp.Models.ViewModels
+@model EditListingViewModel
+
+@{
+    Layout = "_ProfileLayout";
+}
+
+<div style="max-width:60%; margin:0 auto;">
+    <p class="edit-title">Редагування оголошення</p>
+</div>
+<div class="border-t border-[#09B3C8] w-full" style="margin-bottom:32px;"></div>
+
+<div style="max-width:60%; margin:0 auto;">
+    @if (TempData["Success"] != null)
+    {
+        <div style="color:green; margin-bottom:10px;">@TempData["Success"]</div>
+    }
+
+    <form asp-action="EditListing" method="post">
+        <input type="hidden" asp-for="Id" />
+
+        <div class="form-row">
+            <div class="form-col">
+                <label class="edit-list-label">Назва</label>
+                <input asp-for="Title" class="border p-2 w-full rounded input-text-edit" />
+                <span class="error-val-text">@Html.ValidationMessageFor(m => m.Title)</span>
+            </div>
+            <div class="form-col">
+                <label class="edit-list-label">Розмір (м²)</label>
+                <input asp-for="Size" type="number" step="0.1" class="border p-2 w-full rounded input-text-edit" />
+                <span class="error-val-text">@Html.ValidationMessageFor(m => m.Size)</span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-col-left">
+                <label class="edit-list-label">Опис</label>
+                <textarea asp-for="Description" class="border p-2 w-full rounded desc-area input-text-edit"></textarea>
+                <span class="error-val-text">@Html.ValidationMessageFor(m => m.Description)</span>
+            </div>
+            <div class="form-col-right">
+                <div class="mb-4">
+                    <label class="edit-list-label">Тип проживання</label>
+                    <select asp-for="StayTypeId" asp-items="@(new SelectList(Model.StayTypes, "Id", "Name"))" class="border p-2 w-full rounded input-text-edit"></select>
+                    <span class="error-val-text">@Html.ValidationMessageFor(m => m.StayTypeId)</span>
+                </div>
+                <div class="mb-4">
+                    <label class="edit-list-label">Тип власності</label>
+                    <select asp-for="PropertyTypeId" asp-items="@(new SelectList(Model.PropertyTypes, "Id", "Name"))" class="border p-2 w-full rounded input-text-edit"></select>
+                    <span class="error-val-text">@Html.ValidationMessageFor(m => m.PropertyTypeId)</span>
+                </div>
+                <div class="mb-4">
+                    <label class="edit-list-label">Категорія</label>
+                    <select asp-for="CategoryId" asp-items="@(new SelectList(Model.Categories, "Id", "Name"))" class="border p-2 w-full rounded input-text-edit"></select>
+                    <span class="error-val-text">@Html.ValidationMessageFor(m => m.CategoryId)</span>
+                </div>
+                <div class="mb-4">
+                    <label class="edit-list-label">Ціна за день</label>
+                    <input asp-for="PricePerDay" type="number" step="0.01" class="border p-2 w-full rounded input-text-edit" />
+                    <span class="error-val-text">@Html.ValidationMessageFor(m => m.PricePerDay)</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-col">
+                <label class="edit-list-label">Час заселення</label>
+                <div class="time-row">
+                    <div class="time-col">
+                        <input asp-for="CheckInFrom" type="time" class="border p-2 w-full rounded input-text-edit" />
+                        <span class="error-val-text">@Html.ValidationMessageFor(m => m.CheckInFrom)</span>
+                    </div>
+                    <div class="time-col">
+                        <input asp-for="CheckInTo" type="time" class="border p-2 w-full rounded input-text-edit" />
+                        <span class="error-val-text">@Html.ValidationMessageFor(m => m.CheckInTo)</span>
+                    </div>
+                </div>
+            </div>
+            <div class="form-col">
+                <label class="edit-list-label">Час виселення</label>
+                <div class="time-row">
+                    <div class="time-col">
+                        <input asp-for="CheckOutFrom" type="time" class="border p-2 w-full rounded input-text-edit" />
+                        <span class="error-val-text">@Html.ValidationMessageFor(m => m.CheckOutFrom)</span>
+                    </div>
+                    <div class="time-col">
+                        <input asp-for="CheckOutTo" type="time" class="border p-2 w-full rounded input-text-edit" />
+                        <span class="error-val-text">@Html.ValidationMessageFor(m => m.CheckOutTo)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-row" style="display:flex; gap:20px; align-items:flex-end;">
+  
+            <div class="form-col" style="flex:1;">
+                <label class="edit-list-label">К-сть гостей</label>
+                <input asp-for="GuestsCount" type="number" class="border p-2 w-full rounded input-text-edit" />
+                <span class="error-val-text">@Html.ValidationMessageFor(m => m.GuestsCount)</span>
+            </div>
+
+            <div style="flex:1; display:flex; gap:10px; margin-bottom: 10px;">
+                <form asp-action="EditListing" method="post" style="flex:1;">
+                    <input type="hidden" asp-for="Id" />
+                    <button type="submit" style="width:100%; background:#06b6d4;color:white;padding:8px 16px;border-radius:4px;">Зберегти</button>
+                </form>
+
+                <form asp-action="DeleteListing" method="post" onsubmit="return confirm('Ви впевнені?');" style="flex:1;">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" style="width:100%; background:#ef4444;color:white;padding:8px 16px;border-radius:4px;">Видалити</button>
+                </form>
+            </div>
+        </div>
+
+
+
+    </form>
+
+
+</div>
+<div class="border-t border-[#09B3C8] w-full" style="margin-bottom:32px;margin-top:32px;"></div>
+<div class="flex justify-center items-center mt-6">
+    <a class="back-link2" href="@Url.Action("MyListings", "Profile")">Повернутися назад</a>
+</div>
