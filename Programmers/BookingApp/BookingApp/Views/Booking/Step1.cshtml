@@ -3,6 +3,7 @@
 @{
     Layout = "_BookingLayout";
     var listing = ViewBag.Listing as ListingBookingViewModel;
+    var maxGuests = listing?.GuestsCount ?? 1;
 }
 @section Steps {
     @await Html.PartialAsync("BookingSection/_StepsNumeration", "one")
@@ -36,22 +37,27 @@
 
 <form id="bookingForm" asp-action="Step1" method="post" class="row g-3">
     <input type="hidden" asp-for="ListingId" />
-
-    <div class="col-md-6">
-        <label asp-for="CheckInDate" class="form-label"></label>
-        <input asp-for="CheckInDate" type="date" class="form-control" />
+    <div class="first-step-form ml-2">
+        <div class="w-100 d-flex flex-row justify-content-between ">
+            <div class="col-md-3">
+                <label asp-for="CheckInDate" class="form-label">Дата заїзду</label>
+                <input asp-for="CheckInDate" type="date" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label asp-for="CheckOutDate" class="form-label">Дата виїзду</label>
+                <input asp-for="CheckOutDate" type="date" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label asp-for="GuestsCount" class="form-label">Кількість гостей</label>
+                <input asp-for="GuestsCount" type="number"
+                       min="1"
+                       max="@maxGuests"
+                       class="form-control" />
+            </div>
+        </div>
+    
     </div>
-    <div class="col-md-6">
-        <label asp-for="CheckOutDate" class="form-label"></label>
-        <input asp-for="CheckOutDate" type="date" class="form-control" />
-    </div>
-    <div class="col-md-6">
-        <label asp-for="GuestsCount" class="form-label"></label>
-        <input asp-for="GuestsCount" type="number"
-               min="1"
-               max="@listing?.GuestsCount ?? 1"
-               class="form-control" />
-    </div>
+    
 
     @await Html.PartialAsync("BookingSection/_BookingLayoutFields", Model)
 
