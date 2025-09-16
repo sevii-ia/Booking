@@ -39,7 +39,7 @@ sudo docker run --restart=on-failure -v /opt/mssql:/var/opt/mssql -e "ACCEPT_EUL
 
 # Відновлення БД з бекапу
 sleep 30
-sudo docker exec -it sql111 /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P '<DATABASE_PASSWORD>' -Q "
+sudo docker exec -it sql111 /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P '<DATABASE_PASSWORD>' -N -C -Q "
 RESTORE DATABASE [BookingDb]
 FROM DISK = N'/var/opt/mssql/bookinkdb_backup.bak'
 WITH MOVE 'BookingDb_Data' TO '/var/opt/mssql/data/asdd.mdf',
