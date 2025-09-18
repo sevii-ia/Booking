@@ -30,9 +30,11 @@
             });
 
             if (resp.status === 401) {
-                window.location.href = '/Account/Login?returnUrl=' + encodeURIComponent(window.location.pathname + window.location.search);
+                const returnUrl = encodeURIComponent(window.location.pathname + window.location.search);
+                window.location.href = '/Auth/Login?returnUrl=' + returnUrl;
                 return;
             }
+
 
             if (!resp.ok) throw new Error('Network response was not ok');
 

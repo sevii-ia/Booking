@@ -297,32 +297,82 @@ namespace BookingApp.Services
             return result;
         }
 
+        public async Task UpdateBookingStatusAsync(int bookingId, string newStatus, int userId)
+        {
+            var booking = await _dbContext.Bookings
+                .Include(b => b.Listing)
+                .FirstOrDefaultAsync(b => b.Id == bookingId);
+
+            if (booking == null)
+                throw new Exception("Бронювання не знайдено.");
+
+            if (booking.Listing.RealtorId != userId)
+                throw new Exception("Ви не маєте прав для зміни статусу цього бронювання.");
+
+            if (!Enum.TryParse<BookingStatus>(newStatus, out var parsedStatus))
+                throw new Exception("Невалідний статус бронювання.");
+
+            booking.Status = parsedStatus;
+            _dbContext.Bookings.Update(booking);
+            await _dbContext.SaveChangesAsync();
+        }
+
         public async Task<IEnumerable<BookingDto>> GetUserBookingsAsync(int userId)
         {
-            var bookings = await _dbContext.Bookings
-                .Where(b => b.ClientId == userId)  // Використовуємо ClientId з entity
-                .Include(b => b.Listing)  // Включаємо Listing для Title і PricePerDay
-                .Include(b => b.Client)   // Опціонально, для перевірки
-                .Select(b => new BookingDto
-                {
-                    Id = b.Id,
-                    ListingId = b.ListingId,
-                    ListingTitle = b.Listing.Title,  // З entity Listing
-                    CheckInTime = b.CheckOutDate,    // Використовуємо першу CheckOutDate як proxy для CheckIn (виправте entity пізніше)
-                    CheckOutTime = b.CheckOutDate,   // Використовуємо другу CheckOutDate (дубль, але компілюється як остання)
-                    TotalPrice = b.Listing.PricePerDay * 1m,  // Обчислюємо: PricePerDay з Listing * 1 день (адаптуйте, якщо є дати)
-                    Status = b.Status.ToString(),
+            var user = await _userManager.FindByIdAsync(userId.ToString());
+            var roles = await _userManager.GetRolesAsync(user);
+            bool isHost = roles.Contains("Host");
 
-                    ClientId = b.ClientId,
-                    CreatedAt = b.CreatedAt
-                })
-                .ToListAsync();
+            IQueryable<Booking> query;
+
+            if (isHost)
+            {
+                query = _dbContext.Bookings
+                    .Where(b => b.Listing.RealtorId == userId)
+                    .Include(b => b.Listing)
+                        .ThenInclude(l => l.Photos)
+                    .Include(b => b.Listing.Address)
+                        .ThenInclude(a => a.City)
+                            .ThenInclude(c => c.Region)
+                                .ThenInclude(r => r.Country)
+                    .Include(b => b.Client);
+            }
+            else
+            {
+                query = _dbContext.Bookings
+                    .Where(b => b.ClientId == userId)
+                    .Include(b => b.Listing)
+                        .ThenInclude(l => l.Photos)
+                    .Include(b => b.Listing.Address)
+                        .ThenInclude(a => a.City)
+                            .ThenInclude(c => c.Region)
+                                .ThenInclude(r => r.Country)
+                    .Include(b => b.Client);
+            }
+
+            var bookings = await query.Select(b => new BookingDto
+            {
+                Id = b.Id,
+                ListingId = b.ListingId,
+                ListingTitle = b.Listing.Title,
+                Location = $"{b.Listing.Address.City.Name}, {b.Listing.Address.City.Region.Name}, {b.Listing.Address.City.Region.Country.Name}",
+                CheckInTime = b.CheckInDate,
+                CheckOutTime = b.CheckOutDate,
+                TotalPrice = b.TotalPrice,
+                Status = b.Status.ToString(), // Конвертуємо enum BookingStatus у string
+                ClientId = b.ClientId,
+                CreatedAt = b.CreatedAt,
+                PhotoUrl = b.Listing.Photos.FirstOrDefault() != null ? b.Listing.Photos.FirstOrDefault().Url : null,
+                ClientFirstName = b.FirstName,
+                ClientLastName = b.LastName,
+                ClientEmail = b.Email,
+                ClientPhoneNumber = b.PhoneNumber
+            }).ToListAsync();
 
             return bookings;
-
         }
 
 
-};
+    };
 }
 

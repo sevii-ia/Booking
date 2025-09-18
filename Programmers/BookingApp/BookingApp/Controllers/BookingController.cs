@@ -2,12 +2,14 @@
 using BookingApp.Models.Entities;
 using BookingApp.Models.ViewModels;
 using BookingApp.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 
 namespace BookingApp.Controllers
 {
+    [Authorize]
     public class BookingController : Controller
     {
 
@@ -37,6 +39,16 @@ namespace BookingApp.Controllers
             var json = HttpContext.Session.GetString("BookingData");
             return json == null ? null : JsonConvert.DeserializeObject<BookingViewModel>(json);
         }
+
+        [HttpGet("booking/confirmation/{id}")]
+        public async Task<IActionResult> BookingConfirmation(int id)
+        {
+
+            return View();
+        }
+
+
+
         [HttpGet("booking/step3/{listingId}")]
         public async Task<IActionResult> Step3Async(int listingId)
         {
@@ -179,8 +191,23 @@ namespace BookingApp.Controllers
                     }
                 }
             }
+            var sessionBooking = GetBookingFromSession() ?? new BookingViewModel();
 
-            SaveBookingToSession(model);
+            sessionBooking.FirstName = model.FirstName;
+            sessionBooking.LastName = model.LastName;
+            sessionBooking.Email = model.Email;
+            sessionBooking.PhoneNumber = model.PhoneNumber;
+            sessionBooking.Country = model.Country;
+            sessionBooking.Comment = model.Comment;
+            sessionBooking.EstimatedArrivalTime = model.EstimatedArrivalTime;
+            sessionBooking.GuestsCount = model.GuestsCount;
+            sessionBooking.CheckInDate = model.CheckInDate;
+            sessionBooking.CheckOutDate = model.CheckOutDate;
+            sessionBooking.TotalPrice = model.TotalPrice;
+            sessionBooking.ForAnotherPerson = model.ForAnotherPerson;
+            sessionBooking.ReceiveConfirmationEmail = model.ReceiveConfirmationEmail;
+
+            SaveBookingToSession(sessionBooking);
             DebugSession();
             return RedirectToAction("Step3", new { listingId = model.ListingId });
         }
