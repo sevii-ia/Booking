@@ -5,6 +5,7 @@ using BookingApp.Models.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using BookingApp.Models.Dtos;
+using Microsoft.AspNetCore.Authorization;
 
 namespace BookingApp.Controllers
 {
@@ -27,7 +28,6 @@ namespace BookingApp.Controllers
             _context = context;
 
         }
-      
 
         [HttpPost]
         public async Task<IActionResult> AddToFavorites([FromBody] FavoriteRequest request)
@@ -38,7 +38,7 @@ namespace BookingApp.Controllers
             await _favoriteService.AddToFavoritesAsync(user.Id, request.ListingId);
             return Json(new { success = true, action = "added" });
         }
-
+     
         [HttpPost]
         public async Task<IActionResult> RemoveFromFavorites([FromBody] FavoriteRequest request)
         {
