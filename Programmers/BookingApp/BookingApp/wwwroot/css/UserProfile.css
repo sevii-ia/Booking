@@ -872,7 +872,7 @@ body {
     justify-content: space-between;
 }
 .user-photo-container {
-    width: 441px;
+    /*width: 441px;*/
     height: 176px;
     opacity: 1;
     display: flex;
