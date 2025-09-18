@@ -47,8 +47,7 @@ resource "aws_security_group" "mysql_sg" {
     from_port   = 1433
     to_port     = 1433
     protocol    = "tcp"
-    security_groups = [aws_security_group.instance_sg.id]
-    #cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = ["0.0.0.0/0"]
     description = "Allow MySQL traffic on 1433"
   }
 

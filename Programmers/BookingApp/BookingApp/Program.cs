@@ -56,7 +56,7 @@ namespace BookingApp
                 options.LogoutPath = new PathString("/Auth/Logout");
                 options.AccessDeniedPath = new PathString("/Auth/AccessDenied");
                 options.Cookie.HttpOnly = true;
-                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+                options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
                 options.ExpireTimeSpan = TimeSpan.FromDays(15);
                 options.SlidingExpiration = true;
             });
