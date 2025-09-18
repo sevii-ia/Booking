@@ -39,6 +39,8 @@ namespace BookingApp
             // MVC + FluentValidation
             builder.Services.AddControllersWithViews();
 
+        
+
             // Add services to the container.
             // Identity
             builder.Services.AddIdentity<ApplicationUser, IdentityRole<int>>()
@@ -46,14 +48,13 @@ namespace BookingApp
              .AddDefaultTokenProviders();
              //.AddErrorDescriber<Services.IdentityErrorDescriber>();
 
-            builder.Services.AddScoped<SearchService>();
 
             // Cookie settings
             builder.Services.ConfigureApplicationCookie(options =>
             {
-                options.LoginPath = "/Auth/Login";
-                options.LogoutPath = "/Auth/Logout";
-                options.AccessDeniedPath = "/Auth/AccessDenied";
+                options.LoginPath = new PathString("/Auth/Login");
+                options.LogoutPath = new PathString("/Auth/Logout");
+                options.AccessDeniedPath = new PathString("/Auth/AccessDenied");
                 options.Cookie.HttpOnly = true;
                 options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
                 options.ExpireTimeSpan = TimeSpan.FromDays(15);
@@ -72,6 +73,8 @@ namespace BookingApp
             builder.Services.AddScoped<IListingService, ListingService>();
             builder.Services.AddScoped<IGoogleAuthService, GoogleAuthService>();
             builder.Services.AddScoped<IGeocodingService, GeocodingService>();
+            builder.Services.AddScoped<SearchService>();
+
             builder.Services.AddScoped<IImageService, ImageService>();
             builder.Services.AddScoped<IFavoriteService, FavoriteService>();
             builder.Services.AddMemoryCache();
