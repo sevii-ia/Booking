@@ -199,36 +199,30 @@ namespace BookingApp.Controllers
                 favoriteIds = (await _favoriteService.GetUserFavoritesAsync(user.Id)).ToHashSet();
             }
 
-         //   var model = listings.Select(l => new ListingCardViewModel
-         //   {
-         //       Id = l.Id,
-         //       Title = l.Title,
-         //       PricePerDay = l.PricePerDay,
-         //       City = l.Address?.City?.Name ?? "",
-         //       Country = l.Address?.City?.Region?.Country?.Name ?? "",
-         //       PhotoUrl = l.Photos.FirstOrDefault()?.Url ?? "/images/placeholder.jpg",
-         //       AverageRating = l.Reviews.Any() ? Math.Round(l.Reviews.Average(r => (double)r.Rating), 2) : 0,
-         //       ReviewCount = l.Reviews.Count,
-         //       RatingLabel = l.Reviews.Any()
-         //? (l.Reviews.Average(r => r.Rating) >= 9 ? "Чудово"
-         //  : l.Reviews.Average(r => r.Rating) >= 8 ? "Дуже добре"
-         //  : "Добре")
-         //: "Без відгуків",
-         //       IsFavorite = favoriteIds.Contains(l.Id)
-         //   }).ToList();
 
             var model = listings.Select(l => new CardsViewModel
             {
                 Id = l.Id,
                 Title = l.Title,
-                PricePerDay = l.PricePerDay,
+                Description = l.Description ?? "",
                 City = l.Address?.City?.Name ?? "",
+                Region = l.Address?.City?.Region?.Name ?? "",
                 Country = l.Address?.City?.Region?.Country?.Name ?? "",
-                PhotoUrl = l.Photos.FirstOrDefault()?.Url ?? "/images/placeholder.jpg",
+                PhotoUrl = l.Photos.FirstOrDefault() is { Url: { } url } ? "/" + url : "/images/placeholder.jpg",
+
                 Rating = l.Reviews.Any() ? Math.Round(l.Reviews.Average(r => (double)r.Rating), 2) : 0,
                 ReviewsCount = l.Reviews.Count,
+                GuestsCount = l.GuestsCount,
+                PricePerDay = l.PricePerDay,
+                ProvidesCribs = l.ProvidesCribs, 
+                Bedrooms = l.Bedrooms.Select(b => new BedroomCardViewModel
+                {
+                    RoomType = b.RoomType, 
+                    BedsCount = b.BedsCount
+                }).ToList(),
                 IsFavorite = favoriteIds.Contains(l.Id)
             }).ToList();
+
 
             return View(model);
         }
