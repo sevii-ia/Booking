@@ -1,0 +1,199 @@
+﻿@using BookingApp.Models.ViewModels
+@using BookingApp.Models.Entities
+@model IEnumerable<BookingApp.Models.ViewModels.CardsViewModel>
+
+@section styles {
+    <link rel="stylesheet" href="~/css/searchresults.css" />
+
+} 
+@* @section scripts{
+    <script src="https://cdn.tailwindcss.com"></script>
+} *@
+@{
+    ViewData["Title"] = "Результати пошуку";
+
+    int.TryParse(Context.Request.Query["Bedrooms"], out var qBedrooms);
+    int.TryParse(Context.Request.Query["Bathrooms"], out var qBathrooms);
+
+    decimal vbMin = ViewBag.MinPrice is decimal ? (decimal)ViewBag.MinPrice : 0;
+    decimal vbMax = ViewBag.MaxPrice is decimal ? (decimal)ViewBag.MaxPrice : 0;
+
+    decimal minPrice = 0;
+    decimal maxPrice = 0;
+    if (!decimal.TryParse(Context.Request.Query["MinPrice"], out minPrice)) minPrice = vbMin;
+    if (!decimal.TryParse(Context.Request.Query["MaxPrice"], out maxPrice)) maxPrice = vbMax;
+
+    var propertyTypes = ViewBag.PropertyTypes as List<string> ?? new List<string>();
+    var selectedTypes = Context.Request.Query["PropertyTypes"].ToArray() ?? Array.Empty<string>();
+
+    var amenities = ViewBag.Amenities as List<Amenities> ?? new List<Amenities>();
+    var selectedAmenities = Context.Request.Query["Amenities"];
+    var selectedCity = Context.Request.Query["City"].ToString();
+
+}
+
+@Html.Partial("~/Views/Shared/_HeaderSection.cshtml")
+
+<section class="max-w-7xl mx-auto px-6 mt-6 grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-8">
+    
+    <aside class="sidebar bg-white rounded-lg p-6 shadow-sm">
+        <h3 class="sidebar-title font-semibold mb-4">Фільтри</h3>
+
+        <form method="get" asp-controller="Listings" asp-action="SearchResults">
+            <input type="hidden" name="City" value="@selectedCity" />
+
+            <div class="filter-section mb-6">
+                <label class="block mb-2">Ваш бюджет (за ніч)</label>
+                <div class="flex items-center gap-3">
+                    <input type="number" name="MinPrice" value="@minPrice"
+                           class="w-1/2 border rounded px-3 py-2" placeholder="Мін" />
+                    <input type="number" name="MaxPrice" value="@maxPrice"
+                           class="w-1/2 border rounded px-3 py-2" placeholder="Макс" />
+                </div>
+            </div>
+
+            <div class="filter-section mb-6">
+                <h4 class="font-semibold mb-2">Пропозиції</h4>
+                <label class="flex items-center">
+                    <input type="checkbox" name="Offers" value="All" class="form-checkbox" />
+                    <span class="ml-2">Усі пропозиції</span>
+                </label>
+            </div>
+
+            <div class="filter-section mb-6">
+                <h4 class="font-semibold mb-2">Оцінка за відгуками</h4>
+                <label class="flex items-center">
+                    <input type="checkbox" name="Rating" value="9" class="form-checkbox" />
+                    <span class="ml-2">Чудово: 9+</span>
+                </label>
+                <label class="flex items-center">
+                    <input type="checkbox" name="Rating" value="8" class="form-checkbox" />
+                    <span class="ml-2">Дуже добре: 8+</span>
+                </label>
+                <label class="flex items-center">
+                    <input type="checkbox" name="Rating" value="7" class="form-checkbox" />
+                    <span class="ml-2">Добре: 7+</span>
+                </label>
+                <label class="flex items-center">
+                    <input type="checkbox" name="Rating" value="6" class="form-checkbox" />
+                    <span class="ml-2">Досить добре: 6+</span>
+                </label>
+            </div>
+
+            <div class="filter-section mb-6">
+                <h4 class="font-semibold mb-2">Тип помешкання</h4>
+                <div class="space-y-2">
+                    @foreach (var type in propertyTypes)
+                    {
+                        var isChecked = selectedTypes.Contains(type, StringComparer.OrdinalIgnoreCase);
+                        <label class="flex items-center">
+                            <input type="checkbox" name="PropertyTypes" value="@type"
+                                   class="form-checkbox" @(isChecked ? "checked" : "") />
+                            <span class="ml-2">@type</span>
+                        </label>
+                    }
+                </div>
+            </div>
+
+            <div class="filter-section mb-6">
+                <h4 class="font-semibold mb-2">Спальні</h4>
+                <select name="Bedrooms" class="w-full border rounded px-3 py-2">
+                    <option value="">Будь-яка</option>
+                    @if (qBedrooms == 1)
+                    {
+                        <option value="1" selected>1</option>
+                    }
+                    else
+                    {
+                        <option value="1">1</option>
+                    }
+                    @if (qBedrooms == 2)
+                    {
+                        <option value="2" selected>2</option>
+                    }
+                    else
+                    {
+                        <option value="2">2</option>
+                    }
+                    @if (qBedrooms >= 3 && qBedrooms != 0)
+                    {
+                        <option value="3" selected>3+</option>
+                    }
+                    else
+                    {
+                        <option value="3">3+</option>
+                    }
+                </select>
+            </div>
+
+            <div class="filter-section mb-6">
+                <h4 class="font-semibold mb-2">Ванні кімнати</h4>
+                <select name="Bathrooms" class="w-full border rounded px-3 py-2">
+                    <option value="">Будь-яка</option>
+                    @if (qBathrooms == 1)
+                    {
+                        <option value="1" selected>1</option>
+                    }
+                    else
+                    {
+                        <option value="1">1</option>
+                    }
+                    @if (qBathrooms == 2)
+                    {
+                        <option value="2" selected>2</option>
+                    }
+                    else
+                    {
+                        <option value="2">2</option>
+                    }
+                    @if (qBathrooms >= 3 && qBathrooms != 0)
+                    {
+                        <option value="3" selected>3+</option>
+                    }
+                    else
+                    {
+                        <option value="3">3+</option>
+                    }
+                </select>
+            </div>
+
+            <div class="filter-section mb-8">
+                <h4 class="font-semibold mb-2">Зручності</h4>
+                <div class="space-y-2">
+                    @foreach (var a in amenities)
+                    {
+                        var isChecked = selectedAmenities.Contains(a.Name);
+                        <label class="flex items-center">
+                            <input type="checkbox" name="Amenities" value="@a.Name"
+                                   class="form-checkbox" @(isChecked ? "checked" : "") />
+                            <span class="ml-2">@a.Name</span>
+                        </label>
+                    }
+                </div>
+            </div>
+
+            <button type="submit"
+                    class="w-full bg-[#0A696D] text-white py-2 rounded-lg hover:bg-[#085a59] transition">
+                Застосувати фільтри
+            </button>
+        </form>
+    </aside>
+
+    <section>
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-1 gap-6 fav-cards-container">
+                @foreach (var item in Model)
+                {
+                    @await Html.PartialAsync("_CardItem", item)
+                }
+            </div>
+        </div>
+
+        <div class="flex justify-center items-center mt-6">
+            <a class="back-link2" href="@Url.Action("Menu", "Profile")">Повернутися назад</a>
+        </div>
+
+
+        <div class="border-t border-[#09B3C8] w-full" style="margin-top:57px;"></div>
+    </section>
+</section>
