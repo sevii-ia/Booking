@@ -36,7 +36,7 @@
 
 <section class="max-w-7xl mx-auto px-6 mt-6 grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-8">
     
-    <aside class="sidebar bg-white rounded-lg p-6 shadow-sm">
+    <aside class="sidebar bg-white rounded-lg p-6 shadow-sm" style="margin-right: 50px;">
         <h3 class="sidebar-title font-semibold mb-4">Фільтри</h3>
 
         <form method="get" asp-controller="Listings" asp-action="SearchResults">
@@ -190,7 +190,7 @@
         </div>
 
         <div class="flex justify-center items-center mt-6">
-            <a class="back-link2" href="@Url.Action("Menu", "Profile")">Повернутися назад</a>
+            <a class="back-link2" href="@Url.Action("Index", "Home")">Повернутися назад</a>
         </div>
 
 
