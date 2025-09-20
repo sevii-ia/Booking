@@ -1,0 +1,102 @@
+﻿@* Подключение FontAwesome для всех иконок *@
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+      integrity="sha512-PLACEHOLDER_HASH"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer" />
+
+<header class="livo-header bg-white shadow">
+    <nav class="top-nav">
+        <div class="nav-container max-w-6xl mx-auto flex items-center justify-between py-3 px-4">
+            <a asp-controller="Auth"
+               asp-action="RedirectToRegisterHost"
+               class="host-link flex items-center gap-2 text-gray-700 hover:text-gray-900">
+                <i class="fas fa-flag"></i>
+                <span>Стати господарем</span>
+            </a>
+
+            <div class="logo-container">
+                <a asp-controller="Home" asp-action="Index" class="logo-link">
+                    <img src="~/images/ui/icons/logo.svg"
+                         alt="Livo"
+                         class="livo-logo h-8" />
+                </a>
+            </div>
+
+            <div class="auth-buttons flex items-center gap-4">
+                @if (!User.Identity.IsAuthenticated)
+                {
+                    <a asp-controller="Auth"
+                       asp-action="Register"
+                       class="auth-btn register-btn text-gray-700 hover:text-gray-900">
+                        Реєстрація
+                    </a>
+                    <a asp-controller="Auth"
+                       asp-action="Login"
+                       class="auth-btn login-btn text-gray-700 hover:text-gray-900">
+                        Вхід
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Menu"
+                       asp-action="Index"
+                       class="auth-btn profile-btn text-gray-700 hover:text-gray-900">
+                        Профіль
+                    </a>
+                    <form asp-controller="Auth"
+                          asp-action="Logout"
+                          method="post"
+                          class="logout-form inline">
+                        @Html.AntiForgeryToken()
+                        <button type="submit"
+                                class="auth-btn logout-btn text-gray-700 hover:text-gray-900">
+                            Вийти
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    </nav>
+
+    <div class="service-tabs bg-[#0A696D] py-2">
+        <div class="tabs-container max-w-6xl mx-auto flex justify-center gap-6">
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="tab-item flex flex-col items-center text-white hover:text-gray-200 transition @(ViewBag.ActiveTab == "Accommodations" ? "active" : "")">
+                <i class="fas fa-house tab-icon mb-1"></i>
+                <span>Помешкання</span>
+            </a>
+            <a asp-controller="Home"
+               asp-action="CarRental"
+               class="tab-item flex flex-col items-center text-white hover:text-gray-200 transition @(ViewBag.ActiveTab == "CarRental" ? "active" : "")">
+                <i class="fas fa-car tab-icon mb-1"></i>
+                <span>Оренда авто</span>
+            </a>
+            <a asp-controller="Home"
+               asp-action="Flights"
+               class="tab-item flex flex-col items-center text-white hover:text-gray-200 transition @(ViewBag.ActiveTab == "Flights" ? "active" : "")">
+                <i class="fas fa-plane tab-icon mb-1"></i>
+                <span>Перельоти</span>
+            </a>
+            <a asp-controller="Home"
+               asp-action="Leisure"
+               class="tab-item flex flex-col items-center text-white hover:text-gray-200 transition @(ViewBag.ActiveTab == "Leisure" ? "active" : "")">
+                <i class="fas fa-ticket-alt tab-icon mb-1"></i>
+                <span>Дозвілля</span>
+            </a>
+            <a asp-controller="Home"
+               asp-action="AirportTaxi"
+               class="tab-item flex flex-col items-center text-white hover:text-gray-200 transition @(ViewBag.ActiveTab == "AirportTaxi" ? "active" : "")">
+                <i class="fas fa-taxi tab-icon mb-1"></i>
+                <span>Таксі до/з аеропорту</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="search-section py-6">
+        <div class="search-container max-w-4xl mx-auto">
+            @Html.Partial("~/Views/Shared/HomeSection/_SearchComponent.cshtml")
+        </div>
+    </div>
+</header>

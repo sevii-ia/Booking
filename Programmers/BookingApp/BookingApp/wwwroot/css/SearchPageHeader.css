@@ -1,0 +1,322 @@
+﻿/* Livo Header Styles */
+.livo-header {
+    background: linear-gradient(135deg, #4BC8CD 0%, #289EA3 100%);
+    width: 100%;
+    font-family: 'Inter', sans-serif;
+}
+
+/* Top Navigation */
+.top-nav {
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.nav-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Host Link */
+.host-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: #002027;
+    font-size: 14px;
+    font-weight: 500;
+    transition: opacity .2s;
+}
+
+    .host-link:hover {
+        opacity: .8;
+    }
+
+.ukraine-flag {
+    width: 20px;
+    height: 14px;
+    border-radius: 2px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.flag-blue {
+    background: #005BBB;
+    flex: 1;
+}
+
+.flag-yellow {
+    background: #FFD500;
+    flex: 1;
+}
+
+/* Logo */
+.logo-container {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.livo-logo {
+    width: 120px;
+    display: block;
+}
+
+/* Auth Buttons */
+.auth-buttons {
+    display: flex;
+    gap: 12px;
+}
+
+.auth-btn {
+    padding: 8px 20px;
+    border-radius: 8px;
+    background: #fff;
+    color: #002027;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    transition: background .2s, transform .2s;
+}
+
+    .auth-btn:hover {
+        background: rgba(255,255,255,.9);
+        transform: translateY(-1px);
+    }
+
+/* Service Tabs */
+.service-tabs {
+    padding: 20px 0;
+}
+
+.tabs-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    flex-wrap: wrap;
+}
+
+.tab-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: 24px;
+    font-size: 16px;
+    font-weight: 500;
+    color: #002027;
+    text-decoration: none;
+    transition: background .2s;
+    position: relative;
+}
+
+    .tab-item:hover {
+        background: rgba(255,255,255,.1);
+    }
+
+    .tab-item.active {
+        background: rgba(255,255,255,.2);
+    }
+
+        .tab-item.active::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 6px;
+            height: 6px;
+            background: #002027;
+            border-radius: 50%;
+        }
+
+.tab-icon {
+    width: 20px;
+    height: 20px;
+}
+
+/* Search Section */
+.search-section {
+    padding: 32px 0 40px;
+}
+
+.search-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+.search-form {
+    display: flex;
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,32,39,.1);
+    margin-bottom: 16px;
+    align-items: stretch; /* ← фікс висоти */
+}
+
+.search-input {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding: 16px 20px;
+    gap: 12px;
+    border-right: 1px solid #E5E7EB;
+}
+
+    .search-input:last-of-type {
+        border-right: none;
+    }
+
+.input-icon {
+    width: 20px;
+    height: 20px;
+    color: #6B7280;
+}
+
+.form-control {
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 16px;
+    color: #002027;
+    width: 100%;
+    font-weight: 500;
+}
+
+    .form-control::placeholder {
+        color: #6B7280;
+        font-weight: 400;
+    }
+
+/* Search Button */
+.search-btn {
+    background: #4BC8CD;
+    border: none;
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s;
+    height: 100%; /* ← фікс висоти */
+    border-left: none; /* ← прибрати білу лінію */
+}
+
+    .search-btn:hover {
+        background: #289EA3;
+    }
+
+.search-icon {
+    width: 20px;
+    height: 20px;
+}
+
+/* Search Options */
+.search-options {
+    display: flex;
+    padding-left: 20px;
+}
+
+.checkbox-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: #002027;
+    cursor: pointer;
+}
+
+.search-checkbox {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(0,32,39,.3);
+    border-radius: 3px;
+    background: transparent;
+}
+
+    .search-checkbox:checked {
+        background: #4BC8CD;
+        border-color: #4BC8CD;
+    }
+
+/* Responsive */
+@media (max-width:768px) {
+    .nav-container {
+        flex-direction: column;
+        gap: 16px;
+        padding: 0 16px;
+        text-align: center;
+    }
+
+    .logo-container {
+        position: static;
+        transform: none;
+        order: -1;
+    }
+
+    .tabs-container {
+        padding: 0 16px;
+        gap: 20px;
+    }
+
+    .tab-item {
+        font-size: 14px;
+        padding: 10px 16px;
+    }
+
+    .search-form {
+        flex-direction: column;
+    }
+
+    .search-input {
+        border-right: none;
+        border-bottom: 1px solid #E5E7EB;
+    }
+
+        .search-input:last-of-type {
+            border-bottom: none;
+        }
+
+    .search-container {
+        padding: 0 16px;
+    }
+}
+
+@media (max-width:480px) {
+    .tabs-container {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .tab-item {
+        width: 100%;
+        max-width: 280px;
+        justify-content: center;
+    }
+
+    .auth-buttons {
+        flex-direction: column;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .auth-btn {
+        width: 100%;
+        text-align: center;
+    }
+}

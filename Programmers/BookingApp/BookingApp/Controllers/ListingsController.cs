@@ -5,7 +5,12 @@ using BookingApp.Models.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using BookingApp.Models.Dtos;
+
+using BookingApp.Models.Queries;
+
+
 using Microsoft.AspNetCore.Authorization;
+
 
 namespace BookingApp.Controllers
 {
@@ -28,6 +33,7 @@ namespace BookingApp.Controllers
             _context = context;
 
         }
+
 
         [HttpPost]
         public async Task<IActionResult> AddToFavorites([FromBody] FavoriteRequest request)
@@ -172,5 +178,60 @@ namespace BookingApp.Controllers
 
             return RedirectToAction("Details", new { id = listingId });
         }
+        [HttpGet]
+        public async Task<IActionResult> SearchResults([FromQuery] ListingSearchQuery query)
+        {
+            ViewBag.MinPrice = await _listingService.GetMinPriceAsync();
+            ViewBag.MaxPrice = await _listingService.GetMaxPriceAsync();
+            ViewBag.Cities = await _listingService.GetAllCitiesAsync();
+            ViewBag.Categories = await _listingService.GetListingCategoriesAsync();
+            ViewBag.PropertyTypes = await _listingService.GetPropertyTypesAsync();
+            ViewBag.Amenities = await _listingService.GetAmenitiesAsync();
+            ViewBag.BedroomCounts = await _listingService.GetBedroomCountsAsync();
+            ViewBag.BathroomCounts = await _listingService.GetBathroomCountsAsync();
+
+            var listings = await _listingService.SearchListingsAsync(query);
+
+            var user = await _userManager.GetUserAsync(User);
+            HashSet<int> favoriteIds = new();
+            if (user != null)
+            {
+                favoriteIds = (await _favoriteService.GetUserFavoritesAsync(user.Id)).ToHashSet();
+            }
+
+         //   var model = listings.Select(l => new ListingCardViewModel
+         //   {
+         //       Id = l.Id,
+         //       Title = l.Title,
+         //       PricePerDay = l.PricePerDay,
+         //       City = l.Address?.City?.Name ?? "",
+         //       Country = l.Address?.City?.Region?.Country?.Name ?? "",
+         //       PhotoUrl = l.Photos.FirstOrDefault()?.Url ?? "/images/placeholder.jpg",
+         //       AverageRating = l.Reviews.Any() ? Math.Round(l.Reviews.Average(r => (double)r.Rating), 2) : 0,
+         //       ReviewCount = l.Reviews.Count,
+         //       RatingLabel = l.Reviews.Any()
+         //? (l.Reviews.Average(r => r.Rating) >= 9 ? "Чудово"
+         //  : l.Reviews.Average(r => r.Rating) >= 8 ? "Дуже добре"
+         //  : "Добре")
+         //: "Без відгуків",
+         //       IsFavorite = favoriteIds.Contains(l.Id)
+         //   }).ToList();
+
+            var model = listings.Select(l => new CardsViewModel
+            {
+                Id = l.Id,
+                Title = l.Title,
+                PricePerDay = l.PricePerDay,
+                City = l.Address?.City?.Name ?? "",
+                Country = l.Address?.City?.Region?.Country?.Name ?? "",
+                PhotoUrl = l.Photos.FirstOrDefault()?.Url ?? "/images/placeholder.jpg",
+                Rating = l.Reviews.Any() ? Math.Round(l.Reviews.Average(r => (double)r.Rating), 2) : 0,
+                ReviewsCount = l.Reviews.Count,
+                IsFavorite = favoriteIds.Contains(l.Id)
+            }).ToList();
+
+            return View(model);
+        }
+
     }
 }
