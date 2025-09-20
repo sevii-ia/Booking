@@ -1,8 +1,8 @@
-﻿using BookingApp.Configurations;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using BookingApp.Models.Entities;
 using Microsoft.AspNetCore.Identity;
+using BookingApp.Seeder;
 
 namespace BookingApp
 {

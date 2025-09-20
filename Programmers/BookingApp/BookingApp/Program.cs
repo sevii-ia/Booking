@@ -13,11 +13,10 @@ using System.Text;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
-using BookingApp.Configurations;
-
 using Microsoft.AspNetCore.Authorization;
 using System.Net.NetworkInformation;
 using Microsoft.Extensions.FileProviders;
+using BookingApp.Seeder;
 
 
 namespace BookingApp
@@ -154,6 +153,7 @@ namespace BookingApp
                 }
 
                 await DbSeeder.SeedUsersAsync(services);  // Call your user seeding here
+                await DbSeeder.SeedListingsAsync(services);
             }
 
 
