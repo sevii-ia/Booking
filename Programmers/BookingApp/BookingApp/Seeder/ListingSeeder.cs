@@ -70,6 +70,52 @@ namespace BookingApp.Seeder
                     AvailabilityDays = new[] { 0, 7 },
                     AmenitiesIds = new List<int> { 1, 3, 5 }
                 },
+                new
+                {
+                    Title = "Сучасна квартира біля Оперного театру",
+                    Description = "Комфортна квартира з усім необхідним для відпочинку та роботи",
+                    CountryName = "Україна",
+                    RegionName = "Львівська",
+                    CityName = "Львів",
+                    Street = "Вулиця Січових Стрільців",
+                    ZipCode = "79007",
+                    ApartmentInfo = "5 поверх, ліфт присутній",
+                    Latitude = 49.8410,
+                    Longitude = 24.0315,
+                    Size = 55f,
+                    GuestsCount = 4,
+                    PricePerDay = 4500m,
+                    RealtorId = 2,
+                    StayTypeId = 1,
+                    PropertyTypeId = 1,
+                    CategoryId = 2,
+                    AllowsChildren = true,
+                    ProvidesCribs = true,
+                    AllowsPets = true,
+                    BathroomsCount = 2,
+                    CheckInFrom = new TimeSpan(15,0,0),
+                    CheckInTo = new TimeSpan(21,0,0),
+                    CheckOutFrom = new TimeSpan(8,0,0),
+                    CheckOutTo = new TimeSpan(11,0,0),
+                    AcceptLongBookings = true,
+                    BookingDateOption = "AllYear",
+                    PhotoUrls = new[] {
+                        "images/listings/2-1.jpg",
+                        "images/listings/2-2.jpg",
+                        "images/listings/2-3.jpg",
+                        "images/listings/2-4.jpg",
+                        "images/listings/2-5.jpg",
+                         "images/listings/2-6.jpg"
+                    },
+                    Bedrooms = new[]
+                    {
+                        new { BedsCount = 1, RoomType = "Спальня" },
+                        new { BedsCount = 2, RoomType = "Вітальня" }
+                    },
+                    AvailabilityDays = new[] { 0, 14 },
+                    AmenitiesIds = new List<int> { 2, 4, 6, 8 }
+                },
+
             };
 
             foreach (var item in listingsData)
@@ -79,6 +125,13 @@ namespace BookingApp.Seeder
                 var city = await _listingService.GetOrCreateCityAsync(item.CityName, region.Id, item.Latitude, item.Longitude);
                 var address = await _listingService.GetOrCreateAddressAsync(
                     item.Street, item.ZipCode, item.ApartmentInfo, city.Id, item.Latitude, item.Longitude);
+
+                var existsListing = await _listingRepository.AnyAsync(l =>
+                    l.Title == item.Title && l.AddressId == address.Id);
+
+                if (existsListing)
+                    continue;
+
 
                 var listing = new Listing
                 {
@@ -138,12 +191,18 @@ namespace BookingApp.Seeder
 
                 foreach (var amenityId in item.AmenitiesIds)
                 {
-                    var listingAmenity = new ListingAmenities
+                    var existsAmenity = await _listingAmenitiesRepository.AnyAsync(la =>
+                        la.ListingId == listing.Id && la.AmenitiesId == amenityId);
+
+                    if (!existsAmenity)
                     {
-                        ListingId = listing.Id,
-                        AmenitiesId = amenityId
-                    };
-                    await _listingAmenitiesRepository.AddAsync(listingAmenity);
+                        var listingAmenity = new ListingAmenities
+                        {
+                            ListingId = listing.Id,
+                            AmenitiesId = amenityId
+                        };
+                        await _listingAmenitiesRepository.AddAsync(listingAmenity);
+                    }
                 }
 
                 await _listingAmenitiesRepository.SaveAsync();
