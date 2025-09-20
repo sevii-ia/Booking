@@ -143,6 +143,9 @@ namespace SmartGreenhouse.Repositories
             return await dbSet.Where(predicate).ToListAsync();
         }
 
-
+        public async Task<bool> AnyAsync(Expression<Func<TEntity, bool>> predicate)
+        {
+            return await dbSet.AnyAsync(predicate);
+        }
     }
 }

@@ -237,6 +237,28 @@ namespace BookingApp.Controllers
                 return View(model);
             }
 
+            var overlappingBookings = await _bookingRepository
+                .GetAsync(b =>
+                    b.ListingId == model.ListingId &&
+                    b.Status != BookingStatus.Cancelled &&
+                    model.CheckInDate < b.CheckOutDate &&
+                    model.CheckOutDate > b.CheckInDate);
+
+            if (overlappingBookings.Any())
+            {
+                var nextAvailableDate = overlappingBookings
+                    .OrderByDescending(b => b.CheckOutDate)
+                    .First().CheckOutDate;
+
+                ModelState.AddModelError("",
+                    $"На вибрані дати помешкання вже заброньоване. " +
+                    $"Найближча доступна дата для бронювання: {nextAvailableDate:dd.MM.yyyy}");
+
+                var listingVm = await _listingService.GetListingForBookingAsync(model.ListingId);
+                ViewBag.Listing = listingVm;
+                return View(model);
+            }
+
             var listing = await _listingService.GetListingForBookingAsync(model.ListingId);
             int nights = (model.CheckOutDate - model.CheckInDate).Days;
             model.TotalPrice = nights * listing.PricePerDay;
@@ -245,6 +267,8 @@ namespace BookingApp.Controllers
 
             return RedirectToAction("Step2", new { listingId = model.ListingId });
         }
+
+
 
         public void DebugSession()
         {
