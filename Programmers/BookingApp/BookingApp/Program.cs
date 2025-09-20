@@ -13,11 +13,10 @@ using System.Text;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
-using BookingApp.Configurations;
-
 using Microsoft.AspNetCore.Authorization;
 using System.Net.NetworkInformation;
 using Microsoft.Extensions.FileProviders;
+using BookingApp.Seeder;
 
 
 namespace BookingApp
@@ -46,7 +45,12 @@ namespace BookingApp
             builder.Services.AddIdentity<ApplicationUser, IdentityRole<int>>()
              .AddEntityFrameworkStores<AppDbContext>()
              .AddDefaultTokenProviders();
-             //.AddErrorDescriber<Services.IdentityErrorDescriber>();
+            //.AddErrorDescriber<Services.IdentityErrorDescriber>();
+            builder.Services.Configure<IdentityOptions>(options =>
+            {
+                options.User.AllowedUserNameCharacters =
+                    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._@+ àáâã´äåºæçèé³¿êëìíîïğñòóôõö÷øùüşÿÀÁÂÃ¥ÄÅªÆÇÈÉ²¯ÊËÌÍÎÏĞÑÒÓÔÕÖ×ØÙÜŞß";
+            });
 
 
             // Cookie settings
@@ -149,6 +153,7 @@ namespace BookingApp
                 }
 
                 await DbSeeder.SeedUsersAsync(services);  // Call your user seeding here
+                await DbSeeder.SeedListingsAsync(services);
             }
 
 
