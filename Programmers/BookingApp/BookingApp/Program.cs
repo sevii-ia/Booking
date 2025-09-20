@@ -46,7 +46,12 @@ namespace BookingApp
             builder.Services.AddIdentity<ApplicationUser, IdentityRole<int>>()
              .AddEntityFrameworkStores<AppDbContext>()
              .AddDefaultTokenProviders();
-             //.AddErrorDescriber<Services.IdentityErrorDescriber>();
+            //.AddErrorDescriber<Services.IdentityErrorDescriber>();
+            builder.Services.Configure<IdentityOptions>(options =>
+            {
+                options.User.AllowedUserNameCharacters =
+                    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._@+ àáâã´äåºæçèé³¿êëìíîïğñòóôõö÷øùüşÿÀÁÂÃ¥ÄÅªÆÇÈÉ²¯ÊËÌÍÎÏĞÑÒÓÔÕÖ×ØÙÜŞß";
+            });
 
 
             // Cookie settings
