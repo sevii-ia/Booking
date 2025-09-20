@@ -37,11 +37,11 @@
 
 
             @await Html.PartialAsync("_FavoriteButton", new BookingApp.Models.ViewModels.FavoriteButtonViewModel
-   {
-       ListingId = Model.Id,
-       IsFavorite = Model.IsFavorite,
-       ButtonStyle = "absolute top-3 right-3 w-9 h-9 bg-white rounded-full flex items-center justify-center shadow-sm hover:bg-gray-50 transition-colors"
-   })
+            {
+                ListingId = Model.Id,
+                IsFavorite = Model.IsFavorite,
+                ButtonStyle = "absolute top-3 right-3 w-9 h-9 bg-white rounded-full flex items-center justify-center shadow-sm hover:bg-gray-50 transition-colors"
+            })
         }
     </div>
     <div class="info-all-card">
