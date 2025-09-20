@@ -2,12 +2,13 @@
 using BookingApp.Models.Dtos;
 using BookingApp.Models.Entities;
 using BookingApp.Models.ViewModels;
+using BookingApp.Models.Queries;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace BookingApp.Services
 {
-    public class ListingService:IListingService
+    public class ListingService : IListingService
     {
         private readonly IRepository<Listing> _listingRepository;
         private readonly UserManager<ApplicationUser> _userManager;
@@ -23,6 +24,7 @@ namespace BookingApp.Services
         private readonly IRepository<ListingBedrooms> _bedroomsRepository;
         private readonly IRepository<ListingAmenities> _amenitiesRepository;
         private readonly IRepository<ListingCategories> _listingCategories;
+        private readonly AppDbContext _context;
 
         public ListingService(
         IRepository<Listing> listingRepository,
@@ -36,7 +38,9 @@ namespace BookingApp.Services
         IRepository<ListingBedrooms> bedroomsRepository,
         IRepository<ListingAmenities> amenitiesRepository,
         IRepository<ListingCategories> listingCategories,
-        IRepository<Amenities> amentitiesRepo)
+        IRepository<Amenities> amentitiesRepo,
+        AppDbContext context
+            )
         {
             _listingRepository = listingRepository;
             _userManager = userManager;
@@ -50,7 +54,7 @@ namespace BookingApp.Services
             _amenitiesRepository = amenitiesRepository;
             _listingCategories = listingCategories;
             _amentitiesRepo = amentitiesRepo;
-
+            _context = context;
         }
         public async Task<ListingBookingViewModel?> GetListingForBookingAsync(int listingId)
         {
@@ -401,6 +405,100 @@ namespace BookingApp.Services
 
             return listingDto;
         }
+        public async Task<List<Listing>> SearchListingsAsync(ListingSearchQuery query)
+        {
+            var q = _context.Listings
+                .Include(l => l.Address).ThenInclude(a => a.City).ThenInclude(c => c.Region).ThenInclude(r => r.Country)
+                .Include(l => l.PropertyType)
+                .Include(l => l.Category)
+                .Include(l => l.Bedrooms)
+                .Include(l => l.Reviews)
+                .Include(l => l.Photos)
+                .Include(l => l.ListingAmenities).ThenInclude(la => la.Amenities)
+                .AsQueryable();
 
+            if (!string.IsNullOrWhiteSpace(query.City))
+                q = q.Where(l => l.Address.City.Name == query.City);
+
+            if (query.MinPrice.HasValue)
+                q = q.Where(l => l.PricePerDay >= query.MinPrice.Value);
+
+            if (query.MaxPrice.HasValue)
+                q = q.Where(l => l.PricePerDay <= query.MaxPrice.Value);
+
+            if (query.Types?.Any() == true)
+                q = q.Where(l => query.Types.Contains(l.PropertyType.Name));
+
+            if (query.Categories?.Any() == true)
+                q = q.Where(l => query.Categories.Contains(l.Category.Name));
+
+            if (query.Bedrooms.HasValue)
+                q = q.Where(l => l.Bedrooms.Count == query.Bedrooms.Value);
+
+            if (query.Bathrooms.HasValue)
+                q = q.Where(l => l.BathroomsCount == query.Bathrooms.Value);
+
+            if (query.Amenities?.Any() == true)
+                q = q.Where(l => l.ListingAmenities.Any(a => query.Amenities.Contains(a.Amenities.Name)));
+
+            if (query.MinRating.HasValue)
+                q = q.Where(l => l.Reviews.Any() && l.Reviews.Average(r => r.Rating) >= query.MinRating.Value);
+
+            q = query.SortBy switch
+            {
+                "priceAsc" => q.OrderBy(l => l.PricePerDay),
+                "priceDesc" => q.OrderByDescending(l => l.PricePerDay),
+                "ratingDesc" => q.OrderByDescending(l => l.Reviews.Any() ? l.Reviews.Average(r => r.Rating) : 0),
+                _ => q.OrderBy(l => l.Id)
+            };
+
+            return await q
+                .Skip((query.Page - 1) * query.PageSize)
+                .Take(query.PageSize)
+                .ToListAsync();
+        }
+
+        // ------------------ ДОВІДКОВІ ДАНІ ДЛЯ ФІЛЬТРІВ ------------------
+        public async Task<decimal> GetMinPriceAsync()
+        {
+            var prices = await _context.Listings.Select(l => l.PricePerDay).ToListAsync();
+            return prices.Any() ? prices.Min() : 0;
+        }
+
+        public async Task<decimal> GetMaxPriceAsync()
+        {
+            var prices = await _context.Listings.Select(l => l.PricePerDay).ToListAsync();
+            return prices.Any() ? prices.Max() : 0;
+        }
+
+        public async Task<List<string>> GetAllCitiesAsync()
+        {
+            return await _context.Listings
+                .Include(l => l.Address).ThenInclude(a => a.City)
+                .Where(l => l.Address != null && l.Address.City != null)
+                .Select(l => l.Address.City.Name)
+                .Distinct()
+                .OrderBy(n => n)
+                .ToListAsync();
+        }
+
+        public async Task<List<int>> GetBedroomCountsAsync()
+        {
+            return await _context.Listings
+                .Include(l => l.Bedrooms)
+                .Select(l => l.Bedrooms.Count)
+                .Distinct()
+                .OrderBy(c => c)
+                .ToListAsync();
+        }
+
+        public async Task<List<int>> GetBathroomCountsAsync()
+        {
+            return await _context.Listings
+                .Select(l => l.BathroomsCount ?? 0)
+                .Distinct()
+                .OrderBy(c => c)
+                .ToListAsync();
+        }
     }
 }

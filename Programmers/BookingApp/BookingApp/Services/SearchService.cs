@@ -1,6 +1,7 @@
 ﻿using BookingApp.Models.ViewModels;
 using BookingApp.Models.Entities;
 using Microsoft.EntityFrameworkCore;
+
 namespace BookingApp.Services
 {
     public class SearchService
@@ -26,7 +27,7 @@ namespace BookingApp.Services
 
                 var cities = await _context.Cities
                     .Include(c => c.Region)
-                    .ThenInclude(r => r.Country)
+                        .ThenInclude(r => r.Country)
                     .Where(c => EF.Functions.Like(c.Name, $"%{query}%"))
                     .Take(5)
                     .Select(c => new
@@ -37,11 +38,6 @@ namespace BookingApp.Services
                     .ToListAsync();
 
                 _logger.LogInformation($"GetCitiesAsync: Query='{query}', found {cities.Count} cities");
-                foreach (var city in cities)
-                {
-                    _logger.LogInformation($"City: {city.city}, Country: {city.countryCode}");
-                }
-
                 return new { data = cities };
             }
             catch (Exception ex)
@@ -55,12 +51,16 @@ namespace BookingApp.Services
         {
             try
             {
-                _logger.LogInformation($"Search Input: Destination={model?.Destination ?? "null"}, CheckInDate={model?.CheckInDate}, CheckOutDate={model?.CheckOutDate}, AdultsCount={model?.AdultsCount}, AllowsPets={model?.AllowsPets}, Page={model?.Page}, PageSize={model?.PageSize}");
+                _logger.LogInformation(
+                    $"Search Input: Destination={model?.Destination ?? "null"}, " +
+                    $"CheckInDate={model?.CheckInDate}, CheckOutDate={model?.CheckOutDate}, " +
+                    $"AdultsCount={model?.AdultsCount}, AllowsPets={model?.AllowsPets}, " +
+                    $"Page={model?.Page}, PageSize={model?.PageSize}");
 
                 bool hasValidFilters = !string.IsNullOrWhiteSpace(model?.Destination) ||
-                                      (model?.CheckInDate.HasValue == true && model?.CheckOutDate.HasValue == true) ||
-                                      model?.AdultsCount > 0 ||
-                                      model?.AllowsPets == true;
+                                       (model?.CheckInDate.HasValue == true && model?.CheckOutDate.HasValue == true) ||
+                                       model?.AdultsCount > 0 ||
+                                       model?.AllowsPets == true;
 
                 if (!hasValidFilters)
                 {
@@ -75,61 +75,53 @@ namespace BookingApp.Services
                     };
                 }
 
-                string cityName = null;
-                string countryName = null;
+                string? cityName = null;
+                string? countryName = null;
                 if (!string.IsNullOrWhiteSpace(model?.Destination))
                 {
-                    var destinationParts = model.Destination.Split(',', StringSplitOptions.TrimEntries);
-                    cityName = destinationParts.Length > 0 ? destinationParts[0] : null;
-                    countryName = destinationParts.Length > 1 ? destinationParts[1] : null;
+                    var parts = model.Destination.Split(',', StringSplitOptions.TrimEntries);
+                    cityName = parts.Length > 0 ? parts[0] : null;
+                    countryName = parts.Length > 1 ? parts[1] : null;
                 }
-                _logger.LogInformation($"Parsed Destination: cityName={cityName ?? "null"}, countryName={countryName ?? "null"}");
 
                 var query = _context.Listings
                     .Include(l => l.Address)
-                    .ThenInclude(a => a.City)
-                    .ThenInclude(c => c.Region)
-                    .ThenInclude(r => r.Country)
+                        .ThenInclude(a => a.City)
+                            .ThenInclude(c => c.Region)
+                                .ThenInclude(r => r.Country)
                     .Include(l => l.Photos)
-                    .Where(l => l.IsActive);
-
-                _logger.LogInformation("Building query with IsActive filter");
+                    .Include(l => l.Reviews)
+                    .Where(l => l.IsActive)
+                    .AsQueryable();
 
                 if (!string.IsNullOrEmpty(cityName))
                 {
-                    query = query.Where(l => EF.Functions.Like(l.Address.City.Name, cityName));
-                    _logger.LogInformation($"Applied city filter: {cityName}");
-                }
-                else
-                {
-                    _logger.LogInformation("No city filter applied");
+                    query = query.Where(l => l.Address.City.Name == cityName);
                 }
 
                 if (!string.IsNullOrEmpty(countryName))
                 {
-                    query = query.Where(l => EF.Functions.Like(l.Address.City.Region.Country.Name, countryName));
-                    _logger.LogInformation($"Applied country filter: {countryName}");
-                }
-                else
-                {
-                    _logger.LogInformation("No country filter applied");
+                    query = query.Where(l => l.Address.City.Region.Country.Name == countryName);
                 }
 
                 if (model?.CheckInDate.HasValue == true && model?.CheckOutDate.HasValue == true)
                 {
-                    query = query.Where(l => _context.ListingAvailability.Any(la =>
-                    la.ListingId == l.Id &&
-                    la.AvailableFrom.Date <= model.CheckInDate.Value.Date &&
-                    la.AvailableTo.Date >= model.CheckOutDate.Value.Date &&
-                    !_context.Bookings.Any(b =>
-                        b.ListingId == l.Id &&
-                        b.Status != BookingStatus.Pending &&
-                        (b.CheckInDate <= model.CheckOutDate.Value &&
-                         b.CheckOutDate >= model.CheckInDate.Value)
-                    )
-                ));
+                    var checkIn = model.CheckInDate.Value.Date;
+                    var checkOut = model.CheckOutDate.Value.Date;
 
-                    _logger.LogInformation($"Applied date filter: CheckIn={model.CheckInDate.Value.Date}, CheckOut={model.CheckOutDate.Value.Date}");
+                    query = query.Where(l => _context.ListingAvailability.Any(la =>
+                        la.ListingId == l.Id &&
+                        la.AvailableFrom.Date <= checkIn &&
+                        la.AvailableTo.Date >= checkOut &&
+                        !_context.Bookings.Any(b =>
+                            b.ListingId == l.Id &&
+                            b.Status != BookingStatus.Pending &&
+                            (b.CheckInDate <= checkOut &&
+                             b.CheckOutDate >= checkIn)
+                        )
+                    ));
+
+                    _logger.LogInformation($"Applied date filter: CheckIn={checkIn}, CheckOut={checkOut}");
                 }
                 else
                 {
@@ -139,56 +131,44 @@ namespace BookingApp.Services
                 if (model?.AdultsCount > 0)
                 {
                     query = query.Where(l => l.GuestsCount >= model.AdultsCount);
-                    _logger.LogInformation($"Applied adults count filter: {model.AdultsCount}");
                 }
-                else
-                {
-                    _logger.LogInformation("No adults count filter applied");
-                }
-
                 if (model?.AllowsPets == true)
                 {
                     query = query.Where(l => l.AllowsPets == true);
-                    _logger.LogInformation("Applied AllowsPets filter: true");
-                }
-                else
-                {
-                    _logger.LogInformation("No AllowsPets filter applied");
                 }
 
                 var totalItems = await query.CountAsync();
-                var totalPages = (int)Math.Ceiling(totalItems / (double)model.PageSize);
+                var totalPages = (int)Math.Ceiling(totalItems / (double)(model?.PageSize ?? 10));
+                var currentPage = model?.Page ?? 1;
                 var listings = await query
                     .OrderBy(l => l.PricePerDay)
-                    .Skip((model.Page - 1) * model.PageSize)
-                    .Take(model.PageSize)
-                    .Select(l => new
+                    .Skip((currentPage - 1) * (model?.PageSize ?? 10))
+                    .Take(model?.PageSize ?? 10)
+                    .Select(l => new ListingCardViewModel
                     {
-                        l.Id,
-                        l.Title,
-                        l.Description,
+                        Id = l.Id,
+                        Title = l.Title,
+                        PricePerDay = l.PricePerDay,
                         City = l.Address.City.Name,
                         Country = l.Address.City.Region.Country.Name,
-                        l.PricePerDay,
-                        PhotoUrl = l.Photos.FirstOrDefault() != null ? l.Photos.FirstOrDefault().Url : "No photo",
-                        l.GuestsCount,
-                        l.AllowsPets,
-                        AvailableFrom = l.AvailableFrom
+                        PhotoUrl = l.Photos.Select(p => p.Url).FirstOrDefault() ?? "/images/placeholder.jpg",
+                        AverageRating = l.Reviews.Any() ? Math.Round(l.Reviews.Average(r => (double)r.Rating), 2) : 0,
+                        ReviewCount = l.Reviews.Count,
+                        RatingLabel = l.Reviews.Any()
+                            ? (l.Reviews.Average(r => r.Rating) >= 9 ? "Чудово"
+                              : l.Reviews.Average(r => r.Rating) >= 8 ? "Дуже добре"
+                              : "Добре")
+                            : "Без відгуків",
+                        IsFavorite = false
                     })
                     .ToListAsync();
-
-                _logger.LogInformation($"Total listings after filtering: {listings.Count}");
-                foreach (var listing in listings)
-                {
-                    _logger.LogInformation($"Post-filter: ID={listing.Id}, City={listing.City}, Country={listing.Country}, AllowsPets={listing.AllowsPets}, GuestsCount={listing.GuestsCount}, AvailableFrom={listing.AvailableFrom}");
-                }
 
                 return new
                 {
                     success = true,
                     data = listings,
                     totalPages,
-                    currentPage = model.Page,
+                    currentPage,
                     totalItems
                 };
             }
@@ -198,20 +178,19 @@ namespace BookingApp.Services
                 return new { success = false, message = "An error occurred during search" };
             }
         }
+
         public async Task<List<ListingCardViewModel>> GetTopRatedListingsAsync(int count = 6)
         {
             try
             {
-                // Підтягнемо фото та відгуки для підрахунку середнього рейтингу
-                var q = _context.Listings
+                var items = await _context.Listings
                     .Where(l => l.IsActive)
                     .Include(l => l.Photos)
-                    .Include(l => l.Address.City)
-                        .ThenInclude(c => c.Region)
-                        .ThenInclude(r => r.Country)
-                    .Include(l => l.Reviews);
-
-                var items = await q
+                    .Include(l => l.Address)
+                        .ThenInclude(a => a.City)
+                            .ThenInclude(c => c.Region)
+                                .ThenInclude(r => r.Country)
+                    .Include(l => l.Reviews)
                     .Select(l => new
                     {
                         l.Id,
@@ -220,25 +199,32 @@ namespace BookingApp.Services
                         City = l.Address.City.Name,
                         Country = l.Address.City.Region.Country.Name,
                         PhotoUrl = l.Photos.OrderBy(p => p.Id).Select(p => p.Url).FirstOrDefault(),
-                        AvgRating = l.Reviews.Any() ? l.Reviews.Average(r => (double)r.Rating) : 0.0
+                        AvgRating = l.Reviews.Any() ? l.Reviews.Average(r => (double)r.Rating) : 0.0,
+                        ReviewCount = l.Reviews.Count
                     })
                     .OrderByDescending(x => x.AvgRating)
+                    .ThenByDescending(x => x.ReviewCount)
                     .ThenByDescending(x => x.Id)
                     .Take(count)
                     .ToListAsync();
 
-                var result = items.Select(x => new ListingCardViewModel
+                return items.Select(x => new ListingCardViewModel
                 {
                     Id = x.Id,
                     Title = x.Title,
                     PricePerDay = x.PricePerDay,
                     City = x.City,
                     Country = x.Country,
-                    PhotoUrl = string.IsNullOrWhiteSpace(x.PhotoUrl) ? "/images/placeholder.jpg" : (x.PhotoUrl.StartsWith("/") ? x.PhotoUrl : "/" + x.PhotoUrl),
-                    AverageRating = Math.Round(x.AvgRating, 2)
+                    PhotoUrl = string.IsNullOrWhiteSpace(x.PhotoUrl)
+                        ? "/images/placeholder.jpg"
+                        : (x.PhotoUrl.StartsWith("/") ? x.PhotoUrl : "/" + x.PhotoUrl),
+                    AverageRating = Math.Round(x.AvgRating, 2),
+                    ReviewCount = x.ReviewCount,
+                    RatingLabel = x.AvgRating >= 9 ? "Чудово"
+                                : x.AvgRating >= 8 ? "Дуже добре"
+                                : "Добре",
+                    IsFavorite = false
                 }).ToList();
-
-                return result;
             }
             catch (Exception ex)
             {
