@@ -2,11 +2,22 @@ using Microsoft.EntityFrameworkCore;
 using BookingApp.Models.Entities;
 using System;
 using Microsoft.AspNetCore.Identity;
+using BookingApp.Interfaces;
 
-namespace BookingApp.Configurations
+namespace BookingApp.Seeder
 {
     public static class DbSeeder
     {
+        public static async Task SeedListingsAsync(IServiceProvider services)
+        {
+            var listingService = services.GetRequiredService<IListingService>();
+            var listingRepository = services.GetRequiredService<IRepository<Listing>>();
+            var listingAmenitiesRepository = services.GetRequiredService<IRepository<ListingAmenities>>();
+
+            var seeder = new ListingSeeder(listingService, listingRepository, listingAmenitiesRepository);
+            await seeder.SeedListingsAsync();
+        }
+
         public static async Task SeedUsersAsync(IServiceProvider services)
         {
             var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
@@ -525,5 +536,9 @@ public static void SeedData(this ModelBuilder modelBuilder)
                 }
             );
         }
+   
+    
+    
+    
     }
 }
