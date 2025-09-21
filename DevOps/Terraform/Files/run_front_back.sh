@@ -67,4 +67,4 @@ sudo docker push vsevolod0823/livoapp:latest
 sleep 30
 
 # Запуск контейнера
-sudo docker run -d --restart=on-failure -v /wwwroot:/wwwroot --name livoapp -p 80:8080 vsevolod0823/livoapp:latest
+sudo docker run -d --restart=on-failure -v /wwwroot:/app/wwwroot --name livoapp -p 80:8080 vsevolod0823/livoapp:latest
