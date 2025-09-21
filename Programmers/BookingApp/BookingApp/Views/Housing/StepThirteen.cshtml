@@ -99,15 +99,26 @@
             });
 
             function handleFiles(files) {
+                const allowedExtensions = ["jpg", "jpeg", "png"];
+
                 for (let file of files) {
+                    const ext = file.name.split(".").pop().toLowerCase();
+                    if (!allowedExtensions.includes(ext)) {
+                        alert(`Файл "${file.name}" має невірний формат. Допустимі: jpg, jpeg, png.`);
+                        continue;
+                    }
+
                     if (!file.type.startsWith("image/")) continue;
+
                     if (!selectedFiles.find(f => f.name === file.name && f.size === file.size)) {
                         selectedFiles.push(file);
                     }
                 }
+
                 updateFileInput();
                 showPreviews();
             }
+
 
             function updateFileInput() {
                 const dt = new DataTransfer();
@@ -130,6 +141,7 @@
                     reader.readAsDataURL(file);
                 }
             }
+
         });
 
     </script>

@@ -26,5 +26,6 @@ namespace BookingApp.Interfaces
         );
         Task<List<TEntity>> FindAsync(Expression<Func<TEntity, bool>> predicate);
         Task UpdateAsync(TEntity entityToUpdate);
+        Task<bool> AnyAsync(Expression<Func<TEntity, bool>> predicate);
     }
 }

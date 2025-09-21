@@ -53,6 +53,6 @@ namespace BookingApp.Models.Entities
         public ICollection<ListingAvailability> ListingAvailabilities { get; set; } = new List<ListingAvailability>();
         public ICollection<Favorite> FavoritedBy { get; set; } = new List<Favorite>();
 
-
+        public ICollection<ListingAmenities> ListingAmenities { get; set; } = new List<ListingAmenities>();
     }
 }

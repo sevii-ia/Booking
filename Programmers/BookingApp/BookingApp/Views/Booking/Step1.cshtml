@@ -8,6 +8,12 @@
 @section Steps {
     @await Html.PartialAsync("BookingSection/_StepsNumeration", "one")
 }
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger">
+        @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+    </div>
+}
 
 
 @if (listing != null && listing.PhotosUrls.Any())
