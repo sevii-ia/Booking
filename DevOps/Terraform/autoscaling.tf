@@ -257,7 +257,7 @@ resource "aws_launch_template" "app" {
               sleep 30
 
               echo "Docker run status: $?" >> /tmp/install.log
-              sudo docker run -d --restart=on-failure -v /wwwroot:/wwwroot --name livoapp -p 80:8080 vsevolod0823/livoapp:latest >> /tmp/install.log 2>&1
+              sudo docker run -d --restart=on-failure -v /wwwroot:/app/wwwroot --name livoapp -p 80:8080 vsevolod0823/livoapp:latest >> /tmp/install.log 2>&1
               EOF
   )
 }
