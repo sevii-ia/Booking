@@ -12,13 +12,13 @@
         <p class="step2-text">
             Щоб відповісти різним юридичним і нормативним вимогам, нам потрібно отримати й перевірити певну інформацію про вас і ваше помешкання.
         </p>
-
+@* 
         @if (TempData["Success"] != null)
         {
             <div class="alert alert-success">
                 @TempData["Success"]
             </div>
-        }
+        } *@
 
         <div class="form-wrapper">
             @using (Html.BeginForm("StepTwo", "Housing", FormMethod.Post))

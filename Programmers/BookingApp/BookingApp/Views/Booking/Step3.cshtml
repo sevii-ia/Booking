@@ -3,6 +3,7 @@
 @{
     ViewData["Title"] = "Оплата та завершення бронювання";
     Layout = "_BookingLayout";
+    var listing = ViewBag.Listing as ListingBookingViewModel;
 }
 @section Steps {
     @await Html.PartialAsync("BookingSection/_StepsNumeration", "three")
