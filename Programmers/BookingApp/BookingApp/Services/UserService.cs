@@ -185,22 +185,22 @@ namespace BookingApp.Services
         <style>
             body {{ margin: 0; padding: 0; background: #f4f4f8; font-family: Arial, sans-serif; }}
             .container {{ max-width: 600px; margin: 40px auto; background: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }}
-            .header {{ background-color: #006cff; color: #fff; padding: 20px; text-align: center; font-size: 22px; font-weight: bold; }}
+            .header {{ background-color: #46818F; color: #fff; padding: 20px; text-align: center; font-size: 22px; font-weight: bold; }}
             .content {{ padding: 30px; color: #333; }}
-            .code {{ display: block; background: #eef2ff; color: #006cff; font-size: 28px; font-weight: bold; text-align: center; padding: 20px; margin: 20px auto; width: fit-content; border-radius: 6px; letter-spacing: 4px; }}
+            .code {{ display: block; background: #eef2ff; color: #46818F; font-size: 28px; font-weight: bold; text-align: center; padding: 20px; margin: 20px auto; width: fit-content; border-radius: 6px; letter-spacing: 4px; }}
             .footer {{ padding: 20px; font-size: 14px; color: #777; text-align: center; background: #f9fafb; }}
         </style>
         </head>
         <body>
         <div class='container'>
-            <div class='header'>Booking</div>
+            <div class='header'>Livo</div>
             <div class='content'>
             <p>Привіт,</p>
             <p>Ваш код для підтвердження особи:</p>
             <span class='code'>{code}</span>
             <p>Цей код дійсний протягом 10 хвилин. Якщо ви не надсилали цей запит — просто проігноруйте лист.</p>
             </div>
-            <div class='footer'>© {DateTime.UtcNow.Year} Booking. Ус права захищені.</div>
+            <div class='footer'>© {DateTime.UtcNow.Year} Livo. Усі права захищені.</div>
         </div>
         </body>
         </html>
