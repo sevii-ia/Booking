@@ -57,7 +57,7 @@ namespace BookingApp.Controllers
 
             var listingVm = await _listingService.GetListingForBookingAsync(listingId);
             ViewBag.Listing = listingVm;
-
+            ViewBag.Booking = booking;
             return View(booking);
         }
 
@@ -71,7 +71,7 @@ namespace BookingApp.Controllers
                 return View(model);
             }
 
-            var sessionBooking = GetBookingFromSession() ?? new BookingViewModel();
+            var sessionBooking = GetBookingFromSession();
 
             sessionBooking.CardHolderName = model.CardHolderName;
             sessionBooking.CardNumber = model.CardNumber;
@@ -200,10 +200,10 @@ namespace BookingApp.Controllers
             sessionBooking.Country = model.Country;
             sessionBooking.Comment = model.Comment;
             sessionBooking.EstimatedArrivalTime = model.EstimatedArrivalTime;
-            sessionBooking.GuestsCount = model.GuestsCount;
-            sessionBooking.CheckInDate = model.CheckInDate;
-            sessionBooking.CheckOutDate = model.CheckOutDate;
-            sessionBooking.TotalPrice = model.TotalPrice;
+            //sessionBooking.GuestsCount = model.GuestsCount;
+            //sessionBooking.CheckInDate = model.CheckInDate;
+            //sessionBooking.CheckOutDate = model.CheckOutDate;
+            //sessionBooking.TotalPrice = model.TotalPrice;
             sessionBooking.ForAnotherPerson = model.ForAnotherPerson;
             sessionBooking.ReceiveConfirmationEmail = model.ReceiveConfirmationEmail;
 
