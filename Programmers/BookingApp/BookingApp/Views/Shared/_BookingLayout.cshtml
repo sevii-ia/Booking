@@ -2,10 +2,24 @@
 @using Newtonsoft.Json
 @{
     Layout = null;
-
     var listing = ViewBag.Listing as ListingBookingViewModel;
-
-    BookingViewModel? booking = null;
+    // var booking = ViewBag.Booking as BookingViewModel ?? new BookingViewModel
+    //         {
+    //             CheckInDate = DateTime.Today,
+    //             CheckOutDate = DateTime.Today.AddDays(1),
+    //             GuestsCount = 1,
+    //             TotalPrice = listing?.PricePerDay ?? 0
+    //         };
+    var bookingJson = Context.Session.GetString("BookingData");
+    var booking = !string.IsNullOrEmpty(bookingJson)
+        ? JsonConvert.DeserializeObject<BookingViewModel>(bookingJson)
+        : new BookingViewModel
+                {
+                    CheckInDate = DateTime.Today,
+                    CheckOutDate = DateTime.Today.AddDays(1),
+                    GuestsCount = 1,
+                    TotalPrice = listing?.PricePerDay ?? 0
+                };
 
     var json = Context.Session.GetString("BookingData");
     if (!string.IsNullOrEmpty(json))
