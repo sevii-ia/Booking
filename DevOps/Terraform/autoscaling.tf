@@ -238,10 +238,6 @@ resource "aws_launch_template" "app" {
               sudo systemctl enable docker
               sleep 60
 
-              sudo mkdir -p /wwwroot
-              sudo chown -R 10001:0 /wwwroot
-              sudo chmod -R 770 /wwwroot
-
               echo "Git clone status: $?" >> /tmp/install.log
               sudo apt install git -y >> /tmp/install.log 2>&1
               git clone --branch main --single-branch https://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@github.com/sevii-ia/Booking.git >> /tmp/install.log 2>&1
@@ -257,7 +253,7 @@ resource "aws_launch_template" "app" {
               sleep 30
 
               echo "Docker run status: $?" >> /tmp/install.log
-              sudo docker run -d --restart=on-failure -v /wwwroot:/app/wwwroot --name livoapp -p 80:8080 vsevolod0823/livoapp:latest >> /tmp/install.log 2>&1
+              sudo docker run -d --restart=on-failure -v /Booking/Programmers/BookingApp/BookingApp/wwwroot:/app/wwwroot --name livoapp -p 80:8080 vsevolod0823/livoapp:latest >> /tmp/install.log 2>&1
               EOF
   )
 }
