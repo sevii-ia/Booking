@@ -17,9 +17,9 @@ sudo apt-get update
 sudo apt-get install -y docker-ce
 sudo systemctl start docker
 sudo systemctl enable docker
+sleep 60
 
 # Підготовка директорії для MSSQL
-sleep 60
 sudo mkdir -p /opt/mssql
 sudo chown -R 10001:0 /opt/mssql
 sudo chmod -R 770 /opt/mssql
