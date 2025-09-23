@@ -25,6 +25,7 @@ namespace BookingApp.Services
         private readonly IRepository<ListingAmenities> _amenitiesRepository;
         private readonly IRepository<ListingCategories> _listingCategories;
         private readonly AppDbContext _context;
+        private readonly IRepository<Booking> _bookingsRepository;
 
         public ListingService(
         IRepository<Listing> listingRepository,
@@ -39,7 +40,8 @@ namespace BookingApp.Services
         IRepository<ListingAmenities> amenitiesRepository,
         IRepository<ListingCategories> listingCategories,
         IRepository<Amenities> amentitiesRepo,
-        AppDbContext context
+        AppDbContext context,
+           IRepository<Booking> bookingsRepository
             )
         {
             _listingRepository = listingRepository;
@@ -55,6 +57,7 @@ namespace BookingApp.Services
             _listingCategories = listingCategories;
             _amentitiesRepo = amentitiesRepo;
             _context = context;
+            _bookingsRepository = bookingsRepository;
         }
         public async Task<ListingBookingViewModel?> GetListingForBookingAsync(int listingId)
         {
@@ -75,6 +78,8 @@ namespace BookingApp.Services
                 > 0 => "Середньо",
                 _ => "Немає оцінок"
             };
+
+
 
             return new ListingBookingViewModel
             {
@@ -320,6 +325,21 @@ namespace BookingApp.Services
                 filter: la => la.ListingId == listingId,
                 includeProperties: "Amenities");
 
+            var bookings = await _bookingsRepository.GetAsync(
+                filter: b => b.ListingId == listingId);
+
+            DateTime availableFrom;
+            if (bookings.Any())
+            {
+                availableFrom = bookings.Max(b => b.CheckOutDate);
+                if (availableFrom < DateTime.Today)
+                    availableFrom = DateTime.Today;
+            }
+            else
+            {
+                availableFrom = listing.AvailableFrom;
+            }
+
             var listingDto = new ListingDetailsDto
             {
                 Id = listing.Id,
@@ -337,7 +357,7 @@ namespace BookingApp.Services
                 CheckOutFrom = listing.CheckOutFrom,
                 CheckOutTo = listing.CheckOutTo,
                 AcceptLongBookings = listing.AcceptLongBookings,
-                AvailableFrom = listing.AvailableFrom,
+                AvailableFrom = availableFrom,
                 CityName = listing.Address?.City?.Name ?? string.Empty,
                 CountryName = listing.Address?.City?.Region?.Country?.Name ?? string.Empty,
                 RegionName = listing.Address?.City?.Region?.Name ?? string.Empty,
