@@ -79,6 +79,8 @@ namespace BookingApp.Services
                 _ => "Немає оцінок"
             };
 
+
+
             return new ListingBookingViewModel
             {
                 Id = listing.Id,

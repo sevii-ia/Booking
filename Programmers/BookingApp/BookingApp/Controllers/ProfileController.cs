@@ -14,17 +14,20 @@ public class ProfileController : Controller
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly IFavoriteService _favoriteService;
+    private readonly IRepository<Booking> _bookingRepository;
 
     public ProfileController(
         IUserService userService,
         UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
-        IFavoriteService favoriteService)
+        IFavoriteService favoriteService,
+        IRepository<Booking> bookingRepository)
     {
         _userService = userService;
         _userManager = userManager;
         _signInManager = signInManager;
         _favoriteService = favoriteService;
+        _bookingRepository = bookingRepository;
     }
     [HttpGet("/news-letter")]
     public async Task<IActionResult> Newsletter()
@@ -302,6 +305,43 @@ public class ProfileController : Controller
             TempData["Error"] = ex.Message;
         }
         return RedirectToAction("Bookings");
+    }
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize] 
+    public async Task<IActionResult> Cancel(int id)
+    {
+        try
+        {
+            var userId = int.Parse(_userManager.GetUserId(User));
+
+            var booking = await _bookingRepository.GetByIdAsync(id);
+            if (booking == null)
+            {
+                return RedirectToAction("Bookings", "Profile");
+            }
+
+            if (booking.ClientId != userId)
+            {
+                return RedirectToAction("Bookings", "Profile");
+            }
+
+            if (booking.Status == BookingStatus.Cancelled || booking.Status == BookingStatus.Completed)
+            {
+                return RedirectToAction("Bookings", "Profile");
+            }
+
+            booking.Status = BookingStatus.Cancelled;
+            await _bookingRepository.UpdateAsync(booking);
+
+            TempData["Message"] = "Бронювання успішно скасовано ✅";
+        }
+        catch (Exception ex)
+        {
+            TempData["Error"] = ex.Message;
+        }
+
+        return RedirectToAction("Bookings", "Profile");
     }
 
 }
