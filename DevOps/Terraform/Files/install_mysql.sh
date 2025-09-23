@@ -37,7 +37,7 @@ sudo apt-get update
 sudo ACCEPT_EULA=Y apt-get install -y mssql-tools18 unixodbc-dev
 
 # Завантаження резервної копії БД
-sudo wget -O /opt/mssql/bookinkdb_backup.bak https://my-bucket-vsevolod0823.s3.eu-north-1.amazonaws.com/booking/bookinkdb_backup.bak
+aws s3 cp s3://my-bucket-vsevolod0823/booking/bookinkdb_backup.bak /opt/mssql/bookinkdb_backup.bak
 sudo chmod 777 /opt/mssql/bookinkdb_backup.bak
 
 # Запуск MSSQL контейнера
@@ -45,10 +45,4 @@ sudo docker run --restart=on-failure -v /opt/mssql:/var/opt/mssql -e "ACCEPT_EUL
 
 # Відновлення БД з бекапу
 sleep 30
-sudo docker exec -it sql111 /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P '<DATABASE_PASSWORD>' -N -C -Q "
-RESTORE DATABASE [BookingDb]
-FROM DISK = N'/var/opt/mssql/bookinkdb_backup.bak'
-WITH MOVE 'BookingDb_Data' TO '/var/opt/mssql/data/asdd.mdf',
-     MOVE 'BookingDb_Logs' TO '/var/opt/mssql/data/asdd_log.ldf',
-     REPLACE
-"
+sudo docker exec sql111 /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P '<DATABASE_PASSWORD>' -N -C -Q "RESTORE DATABASE [BookingDb] FROM DISK = N'/var/opt/mssql/bookinkdb_backup.bak' WITH MOVE 'BookingDb_Data' TO '/var/opt/mssql/data/asdd.mdf', MOVE 'BookingDb_Logs' TO '/var/opt/mssql/data/asdd_log.ldf', REPLACE"
