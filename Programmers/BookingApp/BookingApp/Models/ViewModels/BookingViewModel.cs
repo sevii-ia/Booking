@@ -141,6 +141,8 @@ namespace BookingApp.Models.ViewModels
         public string RatingText { get; set; } = "-";
 
         public List<string> PhotosUrls { get; set; } = new List<string>();
+
+        //public DateTime AvailableFrom { get; set; }
     }
 
 }
