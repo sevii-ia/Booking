@@ -3,13 +3,7 @@
 @{
     Layout = null;
     var listing = ViewBag.Listing as ListingBookingViewModel;
-    // var booking = ViewBag.Booking as BookingViewModel ?? new BookingViewModel
-    //         {
-    //             CheckInDate = DateTime.Today,
-    //             CheckOutDate = DateTime.Today.AddDays(1),
-    //             GuestsCount = 1,
-    //             TotalPrice = listing?.PricePerDay ?? 0
-    //         };
+ 
     var bookingJson = Context.Session.GetString("BookingData");
     var booking = !string.IsNullOrEmpty(bookingJson)
         ? JsonConvert.DeserializeObject<BookingViewModel>(bookingJson)
@@ -30,12 +24,12 @@
     if (booking == null)
     {
         booking = new BookingViewModel
-                {
-                    CheckInDate = DateTime.Today,
-                    CheckOutDate = DateTime.Today.AddDays(1),
-                    GuestsCount = 1,
-                    TotalPrice = listing?.PricePerDay ?? 0
-                };
+        {
+            CheckInDate = DateTime.Today,
+            CheckOutDate = DateTime.Today.AddDays(1),
+            GuestsCount = 1,
+            TotalPrice = listing?.PricePerDay ?? 0
+        };
     }
 
     var stars = (int)Math.Round(listing?.Rating / 2.0 ?? 0);
