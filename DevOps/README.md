@@ -14,9 +14,7 @@ DevOps/
 ## Підсказки
 * Terraform запускає всю інфраструктуру три інстанса: Jenkins, MySQL, AutoScalling Group
 * Jenkins запускається вже з готового іміджа і в середині має ключі до GitHub і DockerHub і також налаштовані пайплайни
-* MySQL має приватну IP "192.168.1.60" і ми її вказуємо для BackEnd в AutoScalling Group (обережно тому що image backend уже білдиться з цією IP)
 * AutoScalling Group не видаляється через terraform тому що desired_capacity стоїть 1
-* Фото об'єктів у реальному часі зберігати в папці на сервері через Docker volume — просто примонтувати потрібну директорію.
 
 ### Додавання домену через AWS Route53
 

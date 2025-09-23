@@ -83,3 +83,32 @@ resource "aws_iam_instance_profile" "ec2_cloudwatch_profile" {
   name = "ec2-cloudwatch-profile"
   role = aws_iam_role.ec2_cloudwatch_role.name
 }
+
+# Політика S3 read-only для твого бакету
+resource "aws_iam_policy" "s3_read_policy" {
+  name        = "S3ReadOnlyPolicy"
+  description = "Policy allowing read-only access to my S3 bucket"
+
+  policy = jsonencode({
+    Version = "2012-10-17",
+    Statement = [
+      {
+        Effect = "Allow",
+        Action = [
+          "s3:GetObject",
+          "s3:ListBucket"
+        ],
+        Resource = [
+          "${aws_s3_bucket.my_bucket.arn}",    # для ListBucket
+          "${aws_s3_bucket.my_bucket.arn}/*"  # для GetObject
+        ]
+      }
+    ]
+  })
+}
+
+# Прикріплюємо політику S3 до існуючої ролі EC2 CloudWatch
+resource "aws_iam_role_policy_attachment" "s3_read_attach" {
+  role       = aws_iam_role.ec2_cloudwatch_role.name
+  policy_arn = aws_iam_policy.s3_read_policy.arn
+}

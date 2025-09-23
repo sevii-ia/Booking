@@ -102,7 +102,8 @@ sudo systemctl enable jenkins
 sudo systemctl start jenkins
 
 # Відновлення Jenkins з бекапу
-sudo wget -O /tmp/jenkins_backup.tar.gz https://my-bucket-vsevolod0823.s3.eu-north-1.amazonaws.com/booking/jenkins_backup.tar.gz
+#sudo wget -O /tmp/jenkins_backup.tar.gz https://my-bucket-vsevolod0823.s3.eu-north-1.amazonaws.com/booking/jenkins_backup.tar.gz
+aws s3 cp s3://my-bucket-vsevolod0823/booking/jenkins_backup.tar.gz /tmp/jenkins_backup.tar.gz
 sudo rm -rf /var/lib/jenkins
 sudo tar xzf /tmp/jenkins_backup.tar.gz -C /
 sudo chown -R jenkins:jenkins /var/lib/jenkins
