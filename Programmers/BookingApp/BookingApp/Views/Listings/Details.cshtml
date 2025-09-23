@@ -82,7 +82,7 @@
                         <div class="flex w-10 px-2.5 py-2.5 flex-col justify-center items-center gap-2.5
             rounded-lg rounded-bl-none bg-[#4AE9F0]">
                             <span class="text-[#000000] text-sm font-normal">
-                                @(Model.AverageRating?.ToString("F1") ?? "9,6")
+                                @(Model.AverageRating?.ToString("F1") ?? "-")
                             </span>
                         </div>
 
@@ -575,11 +575,17 @@
                             shortComment = shortComment.Substring(0, 100) + "...";
                         }
 
+                        var clientName = review.ClientName ?? "Анонім";
+                        var firstLetter = clientName.Substring(0, 1).ToUpper();
+
                         <div class="flex flex-col gap-3 p-4 rounded-lg border border-[#4AE9F0] bg-[#FFFFFF]">
                             <div class="flex items-center gap-2.5">
-                                <img class="w-10 h-10 rounded-full" src="https://via.placeholder.com/82" alt="@(review.ClientName ?? "Анонім")" />
+                                <div class="w-10 h-10 rounded-full flex items-center justify-center bg-[#09b3c8] text-white font-bold" style="font-size:22px;">
+                                    @firstLetter
+                                </div>
+
                                 <div class="flex flex-col">
-                                    <span class="text-[#000000] text-lg font-bold">@(review.ClientName ?? "Анонім")</span>
+                                    <span class="text-[#000000] text-lg font-bold">@clientName</span>
                                     <span class="text-[#575C58] text-sm font-normal">@(Model.CountryName ?? "Україна")</span>
                                 </div>
                             </div>
@@ -590,7 +596,7 @@
                                     <span class="text-[#00717F] text-sm font-normal cursor-pointer more-details"
                                           data-full-comment="@(review.Comment ?? "Без коментаря")"
                                           data-rating="@review.Rating"
-                                          data-client-name="@(review.ClientName ?? "Анонім")"
+                                          data-client-name="@clientName"
                                           data-created-at="@review.CreatedAt.ToString("dd.MM.yyyy HH:mm")">Докладніше</span>
                                 }
                             </div>
@@ -603,6 +609,7 @@
                     <p>Відгуків немає.</p>
                 }
             </div>
+
 
             <!-- Модальне вікно для повного відгуку -->
             <div id="reviewModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 overflow-y-auto">
@@ -753,7 +760,7 @@
                 <h2 class="text-xl lg:text-2xl font-bold text-[#000000]">Зручності у @(Model.Title ?? "помешканні")</h2>
                 <div class="flex items-center gap-6">
                     <span class="text-[#000000] text-base font-normal">Відмінні зручності!</span>
-                    <span class="text-[#00717F] text-base font-normal">Оцінка @(Model.AverageRating?.ToString("F1") ?? "9,6")</span>
+                    <span class="text-[#00717F] text-base font-normal">Оцінка @(Model.AverageRating?.ToString("F1") ?? "-")</span>
                 </div>
             </div>
 
