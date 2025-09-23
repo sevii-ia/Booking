@@ -6,7 +6,8 @@ namespace BookingApp.Models.Entities
     {
         Pending,     // очікує підтвердження
         Confirmed,   // підтверджено
-        Cancelled    // скасовано
+        Cancelled,    // скасовано
+        Completed
     }
     public class Booking
     {
