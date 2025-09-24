@@ -1,0 +1,86 @@
+﻿@using BookingApp.Models.Entities
+@using BookingApp.Models.ViewModels
+
+@{
+    Layout = "_ProfileLayout";
+    var currentUser = (ApplicationUser)ViewData["CurrentUser"];
+}
+
+@model CommentsViewModel
+
+<section>
+    <div class="max-w-7xl mx-auto px-6">
+        <h2 class="fav-title">Ваші Відгуки</h2>
+    </div>
+
+    <div class="border-t border-[#09B3C8] w-full"></div>
+
+    <div class="max-w-7xl mx-auto px-6 py-8">
+        @if (User.IsInRole("User"))
+        {
+            <h3 class="text-xl font-semibold text-gray-700 mb-6 text-center">Коментарі, які ви залишили</h3>
+
+            @if (Model.UserComments.Any())
+            {
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    @foreach (var comment in Model.UserComments)
+                    {
+                        <div class="bg-white rounded-lg shadow-md p-6 border border-gray-200 hover:shadow-lg transition">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-semibold text-gray-900">@comment.AdTitle</span>
+                                <span class="text-sm text-gray-500">@comment.CreatedAt.ToString("dd.MM.yyyy")</span>
+                            </div>
+                            <p class="text-gray-700 mb-3">@comment.Comment</p>
+                            <div class="flex justify-between text-sm text-gray-600">
+                                <span>⭐ @comment.Rating / 10</span>
+                                <span>Автор: @comment.AuthorName</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center text-gray-500 mt-6">Ви ще не залишали коментарів.</div>
+            }
+        }
+        else if (User.IsInRole("Host"))
+        {
+            <h3 class="text-xl font-semibold text-gray-700 mb-6 text-center">Коментарі, які ви отримали</h3>
+
+            @if (Model.HostComments.Any())
+            {
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    @foreach (var comment in Model.HostComments)
+                    {
+                        <div class="bg-white rounded-lg shadow-md p-6 border border-gray-200 hover:shadow-lg transition">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-semibold text-gray-900">@comment.AdTitle</span>
+                                <span class="text-sm text-gray-500">@comment.CreatedAt.ToString("dd.MM.yyyy")</span>
+                            </div>
+                            <p class="text-gray-700 mb-3">@comment.Comment</p>
+                            <div class="flex justify-between text-sm text-gray-600">
+                                <span>⭐ @comment.Rating / 10</span>
+                                <span>Автор: @comment.AuthorName</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center text-gray-500 mt-6">Ви ще не отримували коментарів.</div>
+            }
+        }
+        else
+        {
+            <div class="text-center text-red-500 mt-6">Ваша роль не визначена.</div>
+        }
+    </div>
+
+    <div class="flex justify-center items-center mt-6">
+        <a class="back-link2" href="@Url.Action("Menu", "Profile")">Повернутися назад</a>
+    </div>
+
+    <div class="border-t border-[#09B3C8] w-full" style="margin-top:57px;"></div>
+</section>
