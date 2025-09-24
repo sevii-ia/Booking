@@ -142,7 +142,7 @@ namespace BookingApp.Models.ViewModels
 
         public List<string> PhotosUrls { get; set; } = new List<string>();
 
-        //public DateTime AvailableFrom { get; set; }
+       
     }
 
 }
