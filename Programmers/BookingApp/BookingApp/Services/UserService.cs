@@ -228,10 +228,41 @@ namespace BookingApp.Services
         public async Task SendVerificationCodeAsync(string email)
         {
             var code = await _emailService.GenerateCodeAsync(email);
-            var subject = "Код підтвердження реєстрації";
-            var body = $"Ваш код: <b>{code}</b>. Діє 10 хвилин.";
-            await _emailService.SendEmailAsync(new[] { email }, subject, body, isHtml: true);
+            var subject = "Код підтвердження реєстрації — Booking";
+
+            var htmlBody = $@"
+            <!doctype html>
+            <html>
+            <head>
+            <meta charset='UTF-8'>
+            <meta name='viewport' content='width=device-width,initial-scale=1'>
+            <style>
+                body {{ margin: 0; padding: 0; background: #f4f4f8; font-family: Arial, sans-serif; }}
+                .container {{ max-width: 600px; margin: 40px auto; background: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }}
+                .header {{ background-color: #46818F; color: #fff; padding: 20px; text-align: center; font-size: 22px; font-weight: bold; }}
+                .content {{ padding: 30px; color: #333; }}
+                .code {{ display: block; background: #eef2ff; color: #46818F; font-size: 28px; font-weight: bold; text-align: center; padding: 20px; margin: 20px auto; width: fit-content; border-radius: 6px; letter-spacing: 4px; }}
+                .footer {{ padding: 20px; font-size: 14px; color: #777; text-align: center; background: #f9fafb; }}
+            </style>
+            </head>
+            <body>
+            <div class='container'>
+                <div class='header'>Livo</div>
+                <div class='content'>
+                    <p>Привіт,</p>
+                    <p>Ваш код для підтвердження реєстрації:</p>
+                    <span class='code'>{code}</span>
+                    <p>Цей код дійсний протягом <b>10 хвилин</b>. Якщо ви не надсилали цей запит — просто проігноруйте лист.</p>
+                </div>
+                <div class='footer'>© {DateTime.UtcNow.Year} Livo. Усі права захищені.</div>
+            </div>
+            </body>
+            </html>
+            ";
+
+            await _emailService.SendEmailAsync(new[] { email }, subject, htmlBody, isHtml: true);
         }
+
 
 
         public async Task<ApplicationUser> GetUserProfileAsync(int userId)
@@ -253,15 +284,39 @@ namespace BookingApp.Services
             if (!result.Succeeded)
                 throw new Exception(string.Join("; ", result.Errors.Select(e => e.Description)));
 
-            var subject = "Ваш пароль було змінено";
-            var body = $@"
-        <p>Вітаємо, {user.FirstName ?? user.UserName}!</p>
-        <p>Ваш пароль у сервісі <b>Booking</b> було успішно змінено {DateTime.Now:dd.MM.yyyy HH:mm}.</p>
-        <p>Якщо це були не ви — негайно зв'яжіться з підтримкою.</p>
-    ";
+            var subject = "Ваш пароль було змінено — Booking";
 
-            await _emailService.SendEmailAsync(new[] { user.Email }, subject, body, isHtml: true);
+            var htmlBody = $@"
+            <!doctype html>
+            <html>
+            <head>
+            <meta charset='UTF-8'>
+            <meta name='viewport' content='width=device-width,initial-scale=1'>
+            <style>
+                body {{ margin: 0; padding: 0; background: #f4f4f8; font-family: Arial, sans-serif; }}
+                .container {{ max-width: 600px; margin: 40px auto; background: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }}
+                .header {{ background-color: #46818F; color: #fff; padding: 20px; text-align: center; font-size: 22px; font-weight: bold; }}
+                .content {{ padding: 30px; color: #333; }}
+                .footer {{ padding: 20px; font-size: 14px; color: #777; text-align: center; background: #f9fafb; }}
+            </style>
+            </head>
+            <body>
+            <div class='container'>
+                <div class='header'>Livo</div>
+                <div class='content'>
+                    <p>Вітаємо, <b>{user.FirstName ?? user.UserName}</b>!</p>
+                    <p>Ваш пароль у сервісі <b>Booking</b> було успішно змінено {DateTime.Now:dd.MM.yyyy HH:mm}.</p>
+                    <p>Якщо це були <b>не ви</b> — негайно зв'яжіться з підтримкою.</p>
+                </div>
+                <div class='footer'>© {DateTime.UtcNow.Year} Livo. Усі права захищені.</div>
+            </div>
+            </body>
+            </html>
+            ";
+
+            await _emailService.SendEmailAsync(new[] { user.Email }, subject, htmlBody, isHtml: true);
         }
+
         public async Task<IdentityResult> UpdateUserAsync(int userId, UpdateUserProfileDto dto)
         {
             var user = await _userManager.FindByIdAsync(userId.ToString());
