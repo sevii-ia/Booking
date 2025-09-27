@@ -235,26 +235,21 @@
         let checkInDate = null;
         let checkOutDate = null;
 
-        if (dateRangeValue.includes(' to ')) {
-            const [start, end] = dateRangeValue.split(' to ');
+        if (dateRangeValue.includes(' - ')) {
+            const [start, end] = dateRangeValue.split(' - ');
             checkInDate = flatpickr.parseDate(start, 'd.m.Y');
             checkOutDate = flatpickr.parseDate(end, 'd.m.Y');
         }
 
-        const searchData = {
-            destination: document.getElementById('destinationInput').value,
-            checkInDate: checkInDate ? checkInDate.toISOString() : null,
-            checkOutDate: checkOutDate ? checkOutDate.toISOString() : null,
-            adultsCount: parseInt(document.getElementById('adultsCount').textContent),
-            includeFlights: document.getElementById('includeFlights')?.checked || false,
-            allowsPets: document.getElementById('petsSwitch').checked,
-            page: 1,
-            pageSize: 10
-        };
-
-        console.log('Sending search data:', searchData);
-
-        performSearch(searchData);
+        const params = new URLSearchParams({
+            City: document.getElementById('destinationInput').value,
+            CheckInDate: checkInDate ? checkInDate.toISOString() : "",
+            CheckOutDate: checkOutDate ? checkOutDate.toISOString() : "",
+            Adults: parseInt(document.getElementById('adultsCount').textContent),
+            Page: 1,
+            PageSize: 10
+        });
+        window.location.href = `/Listings/SearchResults?${params.toString()}`;
     });
 
     function performSearch(searchData) {
