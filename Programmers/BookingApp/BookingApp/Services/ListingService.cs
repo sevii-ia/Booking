@@ -396,10 +396,17 @@ namespace BookingApp.Services
                 .Include(l => l.Reviews)
                 .Include(l => l.Photos)
                 .Include(l => l.ListingAmenities).ThenInclude(la => la.Amenities)
+                .Include(l => l.Bookings)
                 .AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(query.City))
-                q = q.Where(l => l.Address.City.Name == query.City);
+            {
+                var cityName = query.City.Split(',')[0].Trim();
+                q = q.Where(l => EF.Functions.Like(l.Address.City.Name, cityName));
+            }
+
+            if (query.Adults.HasValue)
+                q = q.Where(l => l.GuestsCount >= query.Adults.Value);
 
             if (query.MinPrice.HasValue)
                 q = q.Where(l => l.PricePerDay >= query.MinPrice.Value);
@@ -414,22 +421,42 @@ namespace BookingApp.Services
                 q = q.Where(l => query.Categories.Contains(l.Category.Name));
 
             if (query.Bedrooms.HasValue)
-                q = q.Where(l => l.Bedrooms.Count == query.Bedrooms.Value);
-
+            {
+                if (query.Bedrooms.Value >= 3)
+                    q = q.Where(l => l.Bedrooms.Count >= 3);
+                else
+                    q = q.Where(l => l.Bedrooms.Count == query.Bedrooms.Value);
+            }
             if (query.Bathrooms.HasValue)
-                q = q.Where(l => l.BathroomsCount == query.Bathrooms.Value);
+            {
+                if (query.Bathrooms.Value >= 3)
+                    q = q.Where(l => (l.BathroomsCount ?? 0) >= 3);
+                else
+                    q = q.Where(l => (l.BathroomsCount ?? 0) == query.Bathrooms.Value);
+            }
 
             if (query.Amenities?.Any() == true)
                 q = q.Where(l => l.ListingAmenities.Any(a => query.Amenities.Contains(a.Amenities.Name)));
 
             if (query.MinRating.HasValue)
-                q = q.Where(l => l.Reviews.Any() && l.Reviews.Average(r => r.Rating) >= query.MinRating.Value);
+                q = q.Where(l => l.Reviews.Any() && l.Reviews.Average(r => (double?)r.Rating) >= query.MinRating.Value);
+
+            if (query.CheckInDate.HasValue && query.CheckOutDate.HasValue)
+            {
+                var checkIn = query.CheckInDate.Value;
+                var checkOut = query.CheckOutDate.Value;
+
+                q = q.Where(l => !l.Bookings.Any(b =>
+                    (b.Status == BookingStatus.Confirmed || b.Status == BookingStatus.Pending) &&
+                    checkIn < b.CheckOutDate && checkOut > b.CheckInDate
+                ));
+            }
 
             q = query.SortBy switch
             {
                 "priceAsc" => q.OrderBy(l => l.PricePerDay),
                 "priceDesc" => q.OrderByDescending(l => l.PricePerDay),
-                "ratingDesc" => q.OrderByDescending(l => l.Reviews.Any() ? l.Reviews.Average(r => r.Rating) : 0),
+                "ratingDesc" => q.OrderByDescending(l => l.Reviews.Average(r => (double?)r.Rating) ?? 0),
                 _ => q.OrderBy(l => l.Id)
             };
 
@@ -438,8 +465,6 @@ namespace BookingApp.Services
                 .Take(query.PageSize)
                 .ToListAsync();
         }
-
-        // ------------------ ДОВІДКОВІ ДАНІ ДЛЯ ФІЛЬТРІВ ------------------
         public async Task<decimal> GetMinPriceAsync()
         {
             var prices = await _context.Listings.Select(l => l.PricePerDay).ToListAsync();
