@@ -119,9 +119,56 @@ namespace BookingApp.Controllers
             if (sessionBooking.ReceiveConfirmationEmail)
             {
                 var listingVm = await _listingService.GetListingForBookingAsync(bookingEntity.ListingId);
-                var subject = $"Підтвердження бронювання: {bookingEntity.Listing.Title}";
-                var body = $"Дякуємо, {bookingEntity.FirstName}!<br/>Ваше бронювання на {bookingEntity.CheckInDate:dd MMM yyyy} підтверджено.";
-                await emailService.SendEmailAsync(new string[] { bookingEntity.Email! }, subject, body, isHtml: true);
+
+                var formattedPrice = bookingEntity.TotalPrice.ToString("C");
+                var arrivalTime = bookingEntity.EstimatedArrivalTime is TimeSpan ts
+                    ? ts.ToString(@"hh\:mm")
+                    : "-";
+
+                var firstPhoto = listingVm.PhotosUrls?.FirstOrDefault()?.TrimStart('/') ?? "";
+                var photoUrl = !string.IsNullOrEmpty(firstPhoto)
+                    ? $"{Request.Scheme}://{Request.Host}/{firstPhoto}"   
+                    : $"https://via.placeholder.com/300x200?text={Uri.EscapeDataString(listingVm.Title)}";
+
+                var bookingsUrl = $"{Request.Scheme}://{Request.Host}/bookings";
+
+                var body = $@"
+                 <html>
+                     <body style='font-family: Arial, sans-serif; background-color: #f4f6f8; padding: 30px;'>
+                         <div style='max-width: 650px; margin: auto; background: #ffffff; border-radius: 12px; padding: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);'>
+                             <h1 style='color: #09B3C8; font-size: 28px; margin-bottom: 15px; text-align: center;'>Бронювання підтверджено!</h1>
+                             <p style='color: #333333; font-size: 16px; line-height: 1.5; text-align: center; margin-bottom: 30px;'>
+                                 Дякуємо, <strong>{bookingEntity.FirstName}</strong>! Ваше бронювання успішно підтверджено.
+                             </p>
+
+                             <!-- Картка бронювання -->
+                             <div style='border: 1px solid #e0e0e0; border-radius: 10px; overflow: hidden; display: flex;'>
+                                 <div style='flex: 1; background-image: url({photoUrl}); background-size: cover; background-position: center; min-height: 120px;'></div>
+                                 <div style='flex: 2; padding: 20px;'>
+                                     <h2 style='margin: 0 0 10px 0; font-size: 20px; color: #222222;'>{listingVm.Title}</h2>
+                                     <p style='margin: 5px 0; font-size: 14px; color: #555555;'><strong>Ціна:</strong> {formattedPrice}</p>
+                                     <p style='margin: 5px 0; font-size: 14px; color: #555555;'><strong>Дата в’їзду:</strong> {bookingEntity.CheckInDate:dd.MM.yyyy}</p>
+                                     <p style='margin: 5px 0; font-size: 14px; color: #555555;'><strong>Час в’їзду:</strong> {arrivalTime}</p>
+                                 </div>
+                             </div>
+
+                             <!-- Кнопка Переглянути -->
+                             <div style='text-align: center; margin-top: 30px;'>
+                                 <a href='{bookingsUrl}'
+                                    style='display: inline-block; background-color: #09B3C8; color: #ffffff; text-decoration: none; padding: 14px 28px; border-radius: 8px; font-weight: bold; font-size: 16px;'>
+                                    Переглянути бронювання
+                                 </a>
+                             </div>
+
+                             <p style='margin-top: 25px; font-size: 12px; color: #999999; text-align: center;'>
+                                 Якщо ви не робили цього бронювання, ігноруйте цей лист.
+                             </p>
+                         </div>
+                     </body>
+                 </html>
+                 ";
+
+                await emailService.SendEmailAsync(new string[] { bookingEntity.Email! }, $"Підтвердження бронювання: {listingVm.Title}", body, isHtml: true);
             }
 
             HttpContext.Session.Remove("BookingData");
