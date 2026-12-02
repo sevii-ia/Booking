@@ -141,7 +141,7 @@ namespace BookingApp.Controllers
                                  Дякуємо, <strong>{bookingEntity.FirstName}</strong>! Ваше бронювання успішно підтверджено.
                              </p>
 
-                             <!-- Картка бронювання -->
+                             <!-- Booking card -->
                              <div style='border: 1px solid #e0e0e0; border-radius: 10px; overflow: hidden; display: flex;'>
                                  <div style='flex: 1; background-image: url({photoUrl}); background-size: cover; background-position: center; min-height: 120px;'></div>
                                  <div style='flex: 2; padding: 20px;'>
@@ -152,7 +152,7 @@ namespace BookingApp.Controllers
                                  </div>
                              </div>
 
-                             <!-- Кнопка Переглянути -->
+                             <!-- View button -->
                              <div style='text-align: center; margin-top: 30px;'>
                                  <a href='{bookingsUrl}'
                                     style='display: inline-block; background-color: #09B3C8; color: #ffffff; text-decoration: none; padding: 14px 28px; border-radius: 8px; font-weight: bold; font-size: 16px;'>

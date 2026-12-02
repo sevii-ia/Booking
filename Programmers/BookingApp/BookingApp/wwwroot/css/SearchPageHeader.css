@@ -163,7 +163,7 @@
     overflow: hidden;
     box-shadow: 0 8px 32px rgba(0,32,39,.1);
     margin-bottom: 16px;
-    align-items: stretch; /* ← фікс висоти */
+    align-items: stretch; /* Keep the height fixed */
 }
 
 .search-input {
@@ -213,8 +213,8 @@
     font-weight: 600;
     cursor: pointer;
     transition: background .2s;
-    height: 100%; /* ← фікс висоти */
-    border-left: none; /* ← прибрати білу лінію */
+    height: 100%; /* Keep the height fixed */
+    border-left: none; /* Remove the white line */
 }
 
     .search-btn:hover {

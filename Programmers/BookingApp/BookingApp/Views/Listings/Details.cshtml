@@ -133,9 +133,9 @@
             <div class="flex flex-col lg:flex-row w-full items-stretch gap-4">
                 @if (Model.PhotoUrls != null && Model.PhotoUrls.Any())
                 {
-                    <!-- Головне фото -->
+                    <!-- Main photo -->
                     <img class="w-full lg:w-2/3 h-48 lg:h-80 rounded-lg object-cover" src="/@Model.PhotoUrls.FirstOrDefault()" alt="Main view" />
-                    <!-- Другорядні фото -->
+                    <!-- Secondary photos -->
                     <div class="flex flex-row lg:flex-col w-full h-48 lg:w-1/3 gap-4">
                         @if (Model.PhotoUrls.Count() > 1)
                         {
@@ -148,7 +148,7 @@
                     </div>
                 }
             </div>
-            <!-- Додаткові фото -->
+            <!-- Additional photos -->
             <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 w-full">
                 @if (Model.PhotoUrls != null && Model.PhotoUrls.Count() > 3)
                 {
@@ -611,7 +611,7 @@
             </div>
 
 
-            <!-- Модальне вікно для повного відгуку -->
+            <!-- Modal dialog for the full review -->
             <div id="reviewModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 overflow-y-auto">
     <div class="bg-[#FFFFFF] p-6 rounded-lg max-w-lg w-full m-4 border border-[#4AE9F0] max-h-[80vh] flex flex-col">
         <h3 class="text-lg font-bold text-[#000000] mb-4">Повний відгук</h3>
