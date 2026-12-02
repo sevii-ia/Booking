@@ -1,7 +1,7 @@
-# terraform файли та папки
+# Terraform files and directories.
 *terraform*
 
-# приватні дані та секрети
+# Private data and secrets.
 user_credentials.txt
 Access/
 variable.tf
