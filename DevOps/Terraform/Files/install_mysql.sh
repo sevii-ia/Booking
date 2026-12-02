@@ -41,8 +41,9 @@ aws s3 cp s3://my-bucket-vsevolod0823/booking/bookinkdb_backup.bak /opt/mssql/bo
 sudo chmod 777 /opt/mssql/bookinkdb_backup.bak
 
 # Запуск MSSQL контейнера
-sudo docker run --restart=on-failure -v /opt/mssql:/var/opt/mssql -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=<DATABASE_PASSWORD>" -p 1433:1433 --name sql111 --hostname sql1 -d mcr.microsoft.com/mssql/server:2022-latest
+: "${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD before running this script}"
+sudo docker run --restart=on-failure -v /opt/mssql:/var/opt/mssql -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=${MSSQL_SA_PASSWORD}" -p 1433:1433 --name sql111 --hostname sql1 -d mcr.microsoft.com/mssql/server:2022-latest
 
 # Відновлення БД з бекапу
 sleep 30
-sudo docker exec sql111 /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P '<DATABASE_PASSWORD>' -N -C -Q "RESTORE DATABASE [BookingDb] FROM DISK = N'/var/opt/mssql/bookinkdb_backup.bak' WITH MOVE 'BookingDb_Data' TO '/var/opt/mssql/data/asdd.mdf', MOVE 'BookingDb_Logs' TO '/var/opt/mssql/data/asdd_log.ldf', REPLACE"
+sudo docker exec sql111 /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$MSSQL_SA_PASSWORD" -N -C -Q "RESTORE DATABASE [BookingDb] FROM DISK = N'/var/opt/mssql/bookinkdb_backup.bak' WITH MOVE 'BookingDb_Data' TO '/var/opt/mssql/data/asdd.mdf', MOVE 'BookingDb_Logs' TO '/var/opt/mssql/data/asdd_log.ldf', REPLACE"

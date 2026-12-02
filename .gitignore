@@ -9,3 +9,15 @@
 /DevOps/Test/BackEnd/Amazon-clone/ShopApi/obj/Debug/net6.0
 /DevOps/Test/BackEnd/Amazon-clone/ShopApi/obj
 /Programmers/BookingApp/BookingApp/Views/User/Profile.cshtml
+graphify-out/
+
+# Local secrets and generated deployment state
+**/.env
+**/*.pem
+**/*.key
+**/terraform.tfvars
+**/*.tfstate
+**/*.tfstate.*
+**/user_credentials.txt
+**/id_ed25519
+**/id_ed25519.pub

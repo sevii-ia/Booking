@@ -89,43 +89,7 @@ resource "aws_instance" "EC2_Instance_Jenkins" {
         connection {
             type        = "ssh"
             user        = "ubuntu"
-            private_key = file("Terraform.pem")
-            host        = self.public_ip
-        }
-    }
-
-    provisioner "file" {
-        source      = "Files/.env"
-        destination = "/tmp/.env"
-
-        connection {
-            type        = "ssh"
-            user        = "ubuntu"
-            private_key = file("Terraform.pem")
-            host        = self.public_ip
-        }
-    }
-
-    provisioner "file" {
-        source      = "Files/id_ed25519"
-        destination = "/tmp/id_ed25519"
-
-        connection {
-            type        = "ssh"
-            user        = "ubuntu"
-            private_key = file("Terraform.pem")
-            host        = self.public_ip
-        }
-    }
-
-    provisioner "file" {
-        source      = "Files/id_ed25519.pub"
-        destination = "/tmp/id_ed25519.pub"
-
-        connection {
-            type        = "ssh"
-            user        = "ubuntu"
-            private_key = file("Terraform.pem")
+            private_key = file(var.ssh_private_key_path)
             host        = self.public_ip
         }
     }
@@ -135,14 +99,13 @@ resource "aws_instance" "EC2_Instance_Jenkins" {
         inline = [
             "sudo chmod +x /tmp/install_apps.sh",
             "sudo sed -i 's/\r$//' /tmp/install_apps.sh",
-            "sudo sed -i 's/\r$//' /tmp/.env",
             "sudo sh /tmp/install_apps.sh"
         ]
 
         connection {
             type        = "ssh"
             user        = "ubuntu"
-            private_key = file("Terraform.pem")
+            private_key = file(var.ssh_private_key_path)
             host        = self.public_ip
         }
     }
@@ -205,9 +168,9 @@ resource "aws_instance" "EC2_Instance_MySQL" {
                 aws s3 cp s3://my-bucket-vsevolod0823/booking/bookinkdb_backup.bak /opt/mssql/bookinkdb_backup.bak
                 sudo chmod 777 /opt/mssql/bookinkdb_backup.bak
 
-                sudo docker run --restart=on-failure -v /opt/mssql:/var/opt/mssql -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=<DATABASE_PASSWORD>" -p 1433:1433 --name sql111 --hostname sql1 -d mcr.microsoft.com/mssql/server:2022-latest
+                sudo docker run --restart=on-failure -v /opt/mssql:/var/opt/mssql -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=${var.database_password}" -p 1433:1433 --name sql111 --hostname sql1 -d mcr.microsoft.com/mssql/server:2022-latest
 
                 sleep 30
-                sudo docker exec sql111 /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P '<DATABASE_PASSWORD>' -N -C -Q "RESTORE DATABASE [BookingDb] FROM DISK = N'/var/opt/mssql/bookinkdb_backup.bak' WITH MOVE 'BookingDb_Data' TO '/var/opt/mssql/data/asdd.mdf', MOVE 'BookingDb_Logs' TO '/var/opt/mssql/data/asdd_log.ldf', REPLACE"
+                sudo docker exec sql111 /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P '${var.database_password}' -N -C -Q "RESTORE DATABASE [BookingDb] FROM DISK = N'/var/opt/mssql/bookinkdb_backup.bak' WITH MOVE 'BookingDb_Data' TO '/var/opt/mssql/data/asdd.mdf', MOVE 'BookingDb_Logs' TO '/var/opt/mssql/data/asdd_log.ldf', REPLACE"
                 EOF
 }

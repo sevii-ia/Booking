@@ -1,6 +1,5 @@
-# Конфігурація AWS провайдера для роботи в регіоні eu-north-1 (Стокгольм)
+# AWS provider configuration. Credentials must come from an AWS profile or
+# AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY environment variables.
 provider "aws" {
-    region     = "eu-north-1"
-    access_key = var.access_key
-    secret_key = var.secret_key
+  region = var.aws_region
 }

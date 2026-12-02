@@ -146,10 +146,10 @@ resource "aws_launch_template" "app" {
 
               echo "Git clone status: $?" >> /tmp/install.log
               sudo apt install git -y >> /tmp/install.log 2>&1
-              git clone --branch main --single-branch https://<GITHUB_TOKEN>@github.com/sevii-ia/Booking.git >> /tmp/install.log 2>&1
+              git clone --branch main --single-branch https://github.com/sevii-ia/Booking.git >> /tmp/install.log 2>&1
 
               echo "Docker login status: $?" >> /tmp/install.log
-              sudo docker login -u vsevolod0823 -p "${var.docker_password}" >> /tmp/install.log 2>&1
+              printf '%s' "${var.docker_password}" | sudo docker login --username "${var.dockerhub_username}" --password-stdin >> /tmp/install.log 2>&1
 
               echo "Docker build status: $?" >> /tmp/install.log
               sudo mv ./Booking/DevOps/Docker/Dockerfile ./Booking/Programmers/BookingApp/Dockerfile 2>&1
