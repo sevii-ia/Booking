@@ -1,18 +1,19 @@
-# Налаштування та використання Docker
+# Docker
 
-У цьому каталозі знаходиться Dockerfile для створення образу застосунку.
+This directory contains the Dockerfile used to build the Livo application image.
 
-## Інструкція
+## Build
 
-1. Зберіть Docker-образ:
-   ```sh
-   sudo docker build -t livoapp BookingApp/BookingApp/
-   sudo docker tag livoapp vsevolod0823/livoapp:latest
-   sudo docker push vsevolod0823/livoapp:latest
-   ```
-2. Запустіть контейнер:
-   ```sh
-   sudo docker run -d --restart=on-failure -v /Booking/Programmers/BookingApp/BookingApp/wwwroot:/wwwroot --name livoapp -p 80:8080 vsevolod0823/livoapp:latest
-   ```
+Run the command from the repository root:
 
-> **Примітка:** Docker встановлюється автоматично скриптом у межах Terraform.
+```sh
+docker build -f DevOps/Docker/Dockerfile -t livo-booking .
+```
+
+## Run
+
+```sh
+docker run --rm -p 8080:8080 livo-booking
+```
+
+For a registry deployment, authenticate with a short-lived access token using `docker login --password-stdin`, then tag and push the image. Never put registry credentials in Dockerfiles, scripts, or command-line arguments.

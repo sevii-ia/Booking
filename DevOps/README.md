@@ -1,29 +1,28 @@
 # DevOps
 
-Ця папка містить конфігурацію та налаштування для всього проєкту
+This directory contains the container, CI/CD, and AWS infrastructure configuration for Livo.
 
-## Структура
+## Structure
 
-```
+```text
 DevOps/
-│── Docker/        # Налаштування для Docker
-│── Jenkins/       # Налаштування для Jenkins
-│── Terraform/     # Налаштування для Terraform
+├── Docker/       # Application container configuration
+├── Jenkins/      # Build and deployment pipelines
+└── Terraform/    # AWS infrastructure and provisioning scripts
 ```
 
-## Підсказки
-* Terraform запускає всю інфраструктуру три інстанса: Jenkins, MySQL, AutoScalling Group
-* Jenkins запускається вже з готового іміджа і в середині має ключі до GitHub і DockerHub і також налаштовані пайплайни
-* AutoScalling Group не видаляється через terraform тому що desired_capacity стоїть 1
+## Deployment overview
 
-### Додавання домену через AWS Route53
+- Terraform provisions networking, EC2, S3, IAM, CloudWatch, Auto Scaling, and load-balancing resources.
+- Jenkins builds the application image and deploys it to the target servers.
+- Docker packages the ASP.NET Core application for repeatable deployments.
 
-1. **Вручну створити Hosted Zone на AWS Route53** для вашого домену `livoapp.pp.ua`
-2. **Скопіювати всі 4 NS-сервери**, які Route53 згенерує для Hosted Zone.
-3. **Вказати ці NS-сервери у налаштуваннях домену** у вашого реєстратора.
-4. **Дочекатися оновлення DNS** — це може зайняти приблизно годину.
-5. **Перевірити, чи NS-сервери оновились** командою:
-   ```
-   nslookup -type=NS livoapp.pp.ua 1.1.1.1
-   ```
-   Якщо у відповіді будуть ті самі NS, що й у Hosted Zone — все налаштовано правильно.
+## DNS
+
+Route 53 can be used to connect a domain to the application load balancer. Create the hosted zone, update the registrar with the generated name servers, and verify propagation with:
+
+```text
+nslookup -type=NS <YOUR_DOMAIN> 1.1.1.1
+```
+
+Keep AWS credentials, SSH keys, CI/CD tokens, `.env` files, Terraform state, and generated IAM credentials outside Git.
