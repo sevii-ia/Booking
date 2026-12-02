@@ -1,10 +1,10 @@
-# Створюємо групу логів CloudWatch для EC2 додатку з збереженням логів 7 днів
+# Create a CloudWatch log group for the EC2 application and retain logs for seven days.
 resource "aws_cloudwatch_log_group" "ec2_log_group" {
   name              = "/ec2/app/logs"
   retention_in_days = 7
 }
 
-# Створюємо фільтр метрик для підрахунку кількості записів з текстом "ERROR"
+# Create a metric filter that counts log entries containing "ERROR".
 resource "aws_cloudwatch_log_metric_filter" "error_count" {
   name           = "ErrorCount"
   log_group_name = aws_cloudwatch_log_group.ec2_log_group.name
@@ -17,10 +17,10 @@ resource "aws_cloudwatch_log_metric_filter" "error_count" {
   }
 }
 
-# Дашборд CloudWatch з двома віджетами:
-# 1. Підрахунок помилок у логах за 5 хвилин
-# 2. Середнє завантаження CPU для EC2 AutoScaling Group за 1 хвилину
-# 3. Середнє завантаження RAM для EC2 AutoScaling Group за 1 хвилину
+# CloudWatch dashboard with three widgets:
+# 1. Error count in the logs over five minutes.
+# 2. Average CPU usage for the EC2 Auto Scaling group over one minute.
+# 3. Average memory usage for the EC2 Auto Scaling group over one minute.
 resource "aws_cloudwatch_dashboard" "main" {
   dashboard_name = "EC2AppDashboard"
   dashboard_body = jsonencode({
@@ -77,7 +77,7 @@ resource "aws_cloudwatch_dashboard" "main" {
   })
 }
 
-# Тривога CloudWatch, що спрацьовує, якщо середнє використання пам'яті ASG вище 80% протягом 4 хвилин
+# CloudWatch alarm triggered when average ASG memory usage exceeds 80% for four minutes.
 resource "aws_cloudwatch_metric_alarm" "asg_memory_high" {
   alarm_name          = "asg-memory-high"
   comparison_operator = "GreaterThanThreshold"
@@ -94,7 +94,7 @@ resource "aws_cloudwatch_metric_alarm" "asg_memory_high" {
   alarm_actions = [aws_autoscaling_policy.scale_up.arn]
 }
 
-# Тривога CloudWatch, що спрацьовує, якщо середнє завантаження CPU ASG вище 80% протягом 4 хвилин
+# CloudWatch alarm triggered when average ASG CPU usage exceeds 80% for four minutes.
 resource "aws_cloudwatch_metric_alarm" "asg_cpu_high" {
   alarm_name          = "asg-cpu-high"
   comparison_operator = "GreaterThanThreshold"

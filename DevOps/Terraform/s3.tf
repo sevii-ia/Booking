@@ -1,4 +1,4 @@
-# Створюємо S3 бакет з унікальним іменем
+# Create an S3 bucket with a unique name.
 resource "aws_s3_bucket" "my_bucket" {
   bucket = "my-bucket-vsevolod0823"
   
@@ -8,7 +8,7 @@ resource "aws_s3_bucket" "my_bucket" {
   }
 }
 
-# Налаштовуємо правила публічного доступу до бакету
+# Configure the bucket public-access settings.
 resource "aws_s3_bucket_public_access_block" "public_access" {
   bucket                  = aws_s3_bucket.my_bucket.id
   block_public_acls       = true
@@ -17,7 +17,7 @@ resource "aws_s3_bucket_public_access_block" "public_access" {
   restrict_public_buckets = true
 }
 
-# Створюємо порожню папку booking у бакеті для організації файлів
+# Create an empty booking prefix for organizing files.
 resource "aws_s3_object" "object_folder" {
   bucket = aws_s3_bucket.my_bucket.id
   key    = "booking/"
@@ -29,7 +29,7 @@ resource "aws_s3_object" "object_folder" {
   }
 }
 
-# Додаємо файл резервної копії Jenkins у папку booking
+# Upload the Jenkins backup to the booking prefix.
 resource "aws_s3_object" "jenkins_backup" {
   bucket = aws_s3_bucket.my_bucket.id
   key    = "booking/jenkins_backup.tar.gz"
@@ -41,7 +41,7 @@ resource "aws_s3_object" "jenkins_backup" {
   }
 }
 
-# Додаємо файл резервної копії MySQL у папку booking
+# Upload the database backup to the booking prefix.
 resource "aws_s3_object" "mysql_backup" {
   bucket = aws_s3_bucket.my_bucket.id
   key    = "booking/bookinkdb_backup.bak"

@@ -1,6 +1,6 @@
 ﻿namespace BookingApp.Models.Entities
 {
-    public class ListingBedrooms// кількість кімнат та спальних місць
+    public class ListingBedrooms // Number of rooms and sleeping places.
     {
         public int Id { get; set; } 
         public int BedsCount { get; set; }

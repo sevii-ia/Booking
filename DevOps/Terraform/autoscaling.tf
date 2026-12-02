@@ -1,4 +1,4 @@
-# Група безпеки для інстансів з правилами дозволу входячого трафіку на порти 80, 443 і відкритим виходом
+# Security group for instances with inbound ports 80 and 443 and unrestricted egress.
 resource "aws_security_group" "instance_sg" {
   name        = "instance_sg"
   vpc_id      = aws_vpc.main.id
@@ -36,7 +36,7 @@ resource "aws_security_group" "instance_sg" {
   }
 }
 
-# Application Load Balancer, публічний, на публічних підмережах з підключеною групою безпеки
+# Public Application Load Balancer in public subnets with the security group attached.
 resource "aws_lb" "app" {
   name               = "app-lb"
   internal           = false
@@ -45,7 +45,7 @@ resource "aws_lb" "app" {
   subnets            = [aws_subnet.public_1.id, aws_subnet.public_2.id]
 }
 
-# Цільова група для фронтенду (порт 80) з перевіркою здоров’я на корені ("/")
+# Target group for the frontend on port 80 with a health check at the root path.
 resource "aws_lb_target_group" "app_tg" {
   name     = "app-tg"
   port     = 80
@@ -57,7 +57,7 @@ resource "aws_lb_target_group" "app_tg" {
   }
 }
 
-# Лістенер для фронтенду (порт 80), що пересилає запити в відповідну цільову групу
+# Frontend listener on port 80 forwarding requests to the target group.
 resource "aws_lb_listener" "front_end" {
   load_balancer_arn = aws_lb.app.arn
   port              = "80"
@@ -69,7 +69,7 @@ resource "aws_lb_listener" "front_end" {
   }
 }
 
-# Шаблон запуску EC2 інстансів з вказівкою образу, типу, ключа, диска, мережевих налаштувань, та скриптом ініціалізації
+# Launch template defining the AMI, instance type, key, storage, network settings, and initialization script.
 resource "aws_launch_template" "app" {
   name_prefix   = "app-"
   image_id      = "ami-09a9858973b288bdd"
@@ -164,7 +164,7 @@ resource "aws_launch_template" "app" {
   )
 }
 
-# Група автоскейлінгу з мінімум 1 інстансами і максимум 2, що підтримує 1 інстанс при виході з ладу
+# Auto Scaling group with one to two instances that maintains one instance after a failure.
 resource "aws_autoscaling_group" "app" {
   vpc_zone_identifier = [aws_subnet.public_1.id, aws_subnet.public_2.id]
   desired_capacity    = 1
@@ -181,7 +181,7 @@ resource "aws_autoscaling_group" "app" {
   health_check_type = "EC2"
 }
 
-# Політика автошкалування для збільшення кількості інстансів
+# Auto Scaling policy for increasing the instance count.
 resource "aws_autoscaling_policy" "scale_up" {
   name                   = "scale-up-policy"
   autoscaling_group_name = aws_autoscaling_group.app.name
@@ -189,13 +189,13 @@ resource "aws_autoscaling_policy" "scale_up" {
   adjustment_type        = "ChangeInCapacity"
 }
 
-# Отримує інформацію про публічну зону Route 53 для домену livoapp.pp.ua
+# Retrieve the Route 53 public zone for the configured domain.
 data "aws_route53_zone" "livo" {
   name         = "livoapp.pp.ua"
   private_zone = false
 }
 
-# Створює A-запис для кореневого домену, який вказує на ALB через alias
+# Create an A record for the root domain pointing to the ALB through an alias.
 resource "aws_route53_record" "alb_alias" {
   zone_id = data.aws_route53_zone.livo.id
   name    = "livoapp.pp.ua"
@@ -208,12 +208,12 @@ resource "aws_route53_record" "alb_alias" {
   }
 }
 
-# Вивід DNS-імені ALB (Application Load Balancer)
+# Output the ALB DNS name.
 output "alb_dns_name" {
   value = aws_lb.app.dns_name
 }
 
-# Виводить список name servers, які призначені hosted zone
+# Output the name servers assigned to the hosted zone.
 output "livo_name_servers" {
   value       = data.aws_route53_zone.livo.name_servers
   description = "Name servers for livoapp.pp.ua"

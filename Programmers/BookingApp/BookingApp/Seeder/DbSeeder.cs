@@ -195,23 +195,23 @@ public static void SeedData(this ModelBuilder modelBuilder)
 
             // 10. Addresses (linked to Cities)
             modelBuilder.Entity<Address>().HasData(
-                // Львів
+                // Lviv.
                 new Address { Id = 1, Name = "Площа Ринок, 1", Street = "Площа Ринок", ZipCode = "79000", ApartmentInfo = "1 поверх", CityId = 1, Latitude = 49.8419f, Longitude = 24.0315f },
                 new Address { Id = 2, Name = "вул. Валова, 10", Street = "Валова", ZipCode = "79000", ApartmentInfo = "3 поверх", CityId = 1, Latitude = 49.8413f, Longitude = 24.0307f },
                 new Address { Id = 3, Name = "вул. Друкарська, 7", Street = "Друкарська", ZipCode = "79000", ApartmentInfo = "2 поверх", CityId = 1, Latitude = 49.8431f, Longitude = 24.0284f },
 
-                // Івано-Франківськ
+                // Ivano-Frankivsk.
                 new Address { Id = 4, Name = "вул. Незалежності, 15", Street = "Незалежності", ZipCode = "76000", ApartmentInfo = "4 поверх", CityId = 3, Latitude = 48.9220f, Longitude = 24.7100f },
                 new Address { Id = 5, Name = "вул. Мазепи, 22", Street = "Мазепи", ZipCode = "76000", ApartmentInfo = "1 поверх", CityId = 3, Latitude = 48.9235f, Longitude = 24.7087f },
 
-                // Київ
+                // Kyiv.
                 new Address { Id = 6, Name = "Хрещатик, 22", Street = "Хрещатик", ZipCode = "01001", ApartmentInfo = "5 поверх", CityId = 5, Latitude = 50.4477f, Longitude = 30.5196f },
                 new Address { Id = 7, Name = "вул. Сагайдачного, 10", Street = "Сагайдачного", ZipCode = "01002", ApartmentInfo = "10 поверх", CityId = 5, Latitude = 50.4490f, Longitude = 30.5169f }
             );
 
             // 11. Listings (5-6 per city approx)
             modelBuilder.Entity<Listing>().HasData(
-                // Львів Listings
+                // Lviv listings.
                 new Listing
                 {
                     Id = 1,
@@ -297,7 +297,7 @@ public static void SeedData(this ModelBuilder modelBuilder)
                     AvailableFrom = new DateTime(2025, 8, 17)
                 },
 
-                // Івано-Франківськ Listings
+                // Ivano-Frankivsk listings.
                 new Listing
                 {
                     Id = 4,
@@ -355,7 +355,7 @@ public static void SeedData(this ModelBuilder modelBuilder)
                     AvailableFrom = new DateTime(2025, 8, 17)
                 },
 
-                // Київ Listings
+                // Kyiv listings.
                 new Listing
                 {
                     Id = 6,
@@ -416,16 +416,16 @@ public static void SeedData(this ModelBuilder modelBuilder)
 
             // 12. ListingPhotos
             modelBuilder.Entity<ListingPhoto>().HasData(
-                // Львів
+                // Lviv.
                 new ListingPhoto { Id = 1, ListingId = 1, Url = "images/listings/lviv-hotel.jpg" },
                 new ListingPhoto { Id = 2, ListingId = 2, Url = "images/listings/lviv-apartment.jpg" },
                 new ListingPhoto { Id = 3, ListingId = 3, Url = "images/listings/lviv-villa.jpg" },
 
-                // Івано-Франківськ
+                // Ivano-Frankivsk.
                 new ListingPhoto { Id = 4, ListingId = 4, Url = "images/listings/if-hotel.jpg" },
                 new ListingPhoto { Id = 5, ListingId = 5, Url = "images/listings/if-apartment.jpg" },
 
-                // Київ
+                // Kyiv.
                 new ListingPhoto { Id = 6, ListingId = 6, Url = "images/listings/kyiv-hotel.jpg" },
                 new ListingPhoto { Id = 7, ListingId = 7, Url = "images/listings/kyiv-apartment.jpg" }
             );

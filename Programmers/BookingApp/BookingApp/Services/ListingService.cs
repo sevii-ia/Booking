@@ -303,11 +303,11 @@ namespace BookingApp.Services
 
         public async Task<ListingDetailsDto> GetListingDetailsAsync(int listingId)
         {
-            // Додаємо логування для діагностики
+            // Add logging for diagnostics.
             Console.WriteLine($"_bedroomsRepository is null: {_bedroomsRepository == null}");
             Console.WriteLine($"_amenitiesRepository is null: {_amenitiesRepository == null}");
 
-            // Завантажуємо основні дані Listing
+            // Load the main listing data.
             var listings = await _listingRepository.GetAsync(
                 filter: l => l.Id == listingId,
                 includeProperties: "Photos,Reviews.Client,Address.City.Region.Country,Realtor,PropertyType,StayType,Category");
@@ -316,11 +316,11 @@ namespace BookingApp.Services
             if (listing == null)
                 throw new ArgumentException("Listing not found");
 
-            // Завантажуємо спальні
+            // Load bedrooms.
             var bedrooms = await _bedroomsRepository.GetAsync(
                 filter: b => b.ListingId == listingId);
 
-            // Завантажуємо зручності
+            // Load amenities.
             var amenities = await _amenitiesRepository.GetAsync(
                 filter: la => la.ListingId == listingId,
                 includeProperties: "Amenities");
@@ -439,7 +439,7 @@ namespace BookingApp.Services
                 .ToListAsync();
         }
 
-        // ------------------ ДОВІДКОВІ ДАНІ ДЛЯ ФІЛЬТРІВ ------------------
+            // ------------------ REFERENCE DATA FOR FILTERS ------------------
         public async Task<decimal> GetMinPriceAsync()
         {
             var prices = await _context.Listings.Select(l => l.PricePerDay).ToListAsync();

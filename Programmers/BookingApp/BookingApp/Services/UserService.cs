@@ -414,7 +414,7 @@ namespace BookingApp.Services
                 CheckInTime = b.CheckInDate,
                 CheckOutTime = b.CheckOutDate,
                 TotalPrice = b.TotalPrice,
-                Status = b.Status.ToString(), // Конвертуємо enum BookingStatus у string
+                Status = b.Status.ToString(), // Convert the BookingStatus enum to a string.
                 ClientId = b.ClientId,
                 CreatedAt = b.CreatedAt,
                 PhotoUrl = b.Listing.Photos.FirstOrDefault() != null ? b.Listing.Photos.FirstOrDefault().Url : null,

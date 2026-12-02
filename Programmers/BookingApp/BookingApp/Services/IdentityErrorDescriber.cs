@@ -8,35 +8,35 @@
 //         => new IdentityError
 //         {
 //             Code = nameof(PasswordTooShort),
-//             Description = $"Пароль має містити щонайменше {length} символів."
+            //             Description = $"The password must contain at least {length} characters."
 //         };
 
 //        public override IdentityError PasswordRequiresDigit()
 //            => new IdentityError
 //            {
 //                Code = nameof(PasswordRequiresDigit),
-//                Description = "Пароль має містити хоча б одну цифру."
+            //                Description = "The password must contain at least one digit."
 //            };
 
 //        public override IdentityError PasswordRequiresNonAlphanumeric()
 //            => new IdentityError
 //            {
 //                Code = nameof(PasswordRequiresNonAlphanumeric),
-//                Description = "Пароль має містити хоча б один спеціальний символ."
+            //                Description = "The password must contain at least one special character."
 //            };
 
 //        public override IdentityError PasswordRequiresUpper()
 //            => new IdentityError
 //            {
 //                Code = nameof(PasswordRequiresUpper),
-//                Description = "Пароль має містити хоча б одну велику літеру."
+            //                Description = "The password must contain at least one uppercase letter."
 //            };
 
 //        public override IdentityError PasswordRequiresLower()
 //            => new IdentityError
 //            {
 //                Code = nameof(PasswordRequiresLower),
-//                Description = "Пароль має містити хоча б одну малу літеру."
+            //                Description = "The password must contain at least one lowercase letter."
 //            };
 
 //    }

@@ -1,4 +1,4 @@
-# Оголошення змінної для користувачів та їхніх ролей
+# Declare the variable containing users and their roles.
 variable "users" {
   description = "Map of users and their roles"
   type = map(string)
@@ -9,7 +9,7 @@ variable "users" {
   }
 }
 
-# Локальна змінна з відповідністю ролей і політик AWS
+# Map application roles to AWS policies.
 locals {
   role_policies = {
     admins  = "arn:aws:iam::aws:policy/AdministratorAccess"
@@ -18,27 +18,27 @@ locals {
   }
 }
 
-# Генеруємо випадкові паролі для кожного користувача
+# Generate random passwords for each user.
 resource "random_password" "user_passwords" {
   for_each = var.users
   length   = 16
   special  = true
 }
 
-# Створюємо IAM користувачів
+# Create IAM users.
 resource "aws_iam_user" "users" {
   for_each = var.users
   name     = each.key
 }
 
-# Налаштовуємо профіль входу з паролем (з примусовою зміною пароля при першому вході)
+# Configure login profiles and require a password change on first sign-in.
 resource "aws_iam_user_login_profile" "login_profiles" {
   for_each                = aws_iam_user.users
   user                    = each.value.name
   password_reset_required = true
 }
 
-# Прикріплюємо політики до користувачів згідно їх ролей
+# Attach policies to users according to their roles.
 resource "aws_iam_user_policy_attachment" "user_policies" {
   for_each   = var.users
   user       = each.key
@@ -46,7 +46,7 @@ resource "aws_iam_user_policy_attachment" "user_policies" {
   depends_on = [aws_iam_user.users]
 }
 
-# Зберігаємо логіни і паролі у локальному файлі
+# Store generated login details in a local file.
 resource "local_file" "credentials_file" {
   filename = "${path.module}/user_credentials.txt"
 
@@ -56,7 +56,7 @@ resource "local_file" "credentials_file" {
   ])
 }
 
-# IAM роль для EC2 інстансів з правами для CloudWatch агента
+# IAM role for EC2 instances with permissions for the CloudWatch agent.
 resource "aws_iam_role" "ec2_cloudwatch_role" {
   name = "ec2-cloudwatch-role"
 
@@ -72,19 +72,19 @@ resource "aws_iam_role" "ec2_cloudwatch_role" {
   })
 }
 
-# Прикріплення політики CloudWatchAgentServerPolicy до ролі
+# Attach CloudWatchAgentServerPolicy to the role.
 resource "aws_iam_role_policy_attachment" "cloudwatch_attach" {
   role       = aws_iam_role.ec2_cloudwatch_role.name
   policy_arn = "arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy"
 }
 
-# Профіль інстансу EC2 для ролі CloudWatch
+# EC2 instance profile for the CloudWatch role.
 resource "aws_iam_instance_profile" "ec2_cloudwatch_profile" {
   name = "ec2-cloudwatch-profile"
   role = aws_iam_role.ec2_cloudwatch_role.name
 }
 
-# Політика S3 read-only для твого бакету
+# Read-only S3 policy for the bucket.
 resource "aws_iam_policy" "s3_read_policy" {
   name        = "S3ReadOnlyPolicy"
   description = "Policy allowing read-only access to my S3 bucket"
@@ -99,15 +99,15 @@ resource "aws_iam_policy" "s3_read_policy" {
           "s3:ListBucket"
         ],
         Resource = [
-          "${aws_s3_bucket.my_bucket.arn}",    # для ListBucket
-          "${aws_s3_bucket.my_bucket.arn}/*"  # для GetObject
+"${aws_s3_bucket.my_bucket.arn}",    # ListBucket
+"${aws_s3_bucket.my_bucket.arn}/*"  # GetObject
         ]
       }
     ]
   })
 }
 
-# Прикріплюємо політику S3 до існуючої ролі EC2 CloudWatch
+# Attach the S3 policy to the existing EC2 CloudWatch role.
 resource "aws_iam_role_policy_attachment" "s3_read_attach" {
   role       = aws_iam_role.ec2_cloudwatch_role.name
   policy_arn = aws_iam_policy.s3_read_policy.arn

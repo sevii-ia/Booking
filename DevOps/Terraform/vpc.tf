@@ -1,4 +1,4 @@
-# Створення VPC з CIDR блоком 192.168.1.0/24 для ізольованої мережі додатку
+# Create a VPC with CIDR block 192.168.1.0/24 for the isolated application network.
 resource "aws_vpc" "main" {
   cidr_block = "192.168.1.0/24"
 
@@ -8,7 +8,7 @@ resource "aws_vpc" "main" {
   }
 }
 
-# Публічні підмережі у двох зонах доступності з автоматичним призначенням публічних IP
+# Public subnets in two availability zones with automatic public IP assignment.
 resource "aws_subnet" "public_1" {
   vpc_id                  = aws_vpc.main.id
   cidr_block              = "192.168.1.0/26"
@@ -33,7 +33,7 @@ resource "aws_subnet" "public_2" {
   }
 }
 
-# Приватні підмережі у двох зонах доступності без публічного IP
+# Private subnets in two availability zones without public IP addresses.
 resource "aws_subnet" "private_1" {
   vpc_id            = aws_vpc.main.id
   cidr_block        = "192.168.1.128/26"
@@ -56,12 +56,12 @@ resource "aws_subnet" "private_2" {
   }
 }
 
-# Elastic IP для NAT Gateway
+# Elastic IP for the NAT Gateway.
 resource "aws_eip" "nat" {
   depends_on = [aws_internet_gateway.gw]
 }
 
-# NAT Gateway у першій публічній підмережі
+# NAT Gateway in the first public subnet.
 resource "aws_nat_gateway" "nat" {
   allocation_id = aws_eip.nat.id
   subnet_id     = aws_subnet.public_1.id
@@ -71,7 +71,7 @@ resource "aws_nat_gateway" "nat" {
   }
 }
 
-# Таблиця маршрутизації для приватних підмереж
+# Route table for private subnets.
 resource "aws_route_table" "private" {
   vpc_id = aws_vpc.main.id
 
@@ -85,7 +85,7 @@ resource "aws_route_table" "private" {
   }
 }
 
-# Прив’язка таблиці маршрутизації до приватних підмереж
+# Associate the route table with private subnets.
 resource "aws_route_table_association" "private_1" {
   subnet_id      = aws_subnet.private_1.id
   route_table_id = aws_route_table.private.id
@@ -96,7 +96,7 @@ resource "aws_route_table_association" "private_2" {
   route_table_id = aws_route_table.private.id
 }
 
-# Інтернет-шлюз для надання доступу в інтернет публічним підмережам
+# Internet gateway for public subnet internet access.
 resource "aws_internet_gateway" "gw" {
   vpc_id = aws_vpc.main.id
 
@@ -106,7 +106,7 @@ resource "aws_internet_gateway" "gw" {
   }
 }
 
-# Таблиця маршрутизації для публічних підмереж, яка направляє весь трафік в інтернет через інтернет-шлюз
+# Route table for public subnets that sends internet traffic through the internet gateway.
 resource "aws_route_table" "public" {
   vpc_id = aws_vpc.main.id
 
@@ -121,7 +121,7 @@ resource "aws_route_table" "public" {
   }
 }
 
-# Прив’язка таблиці маршрутизації до публічних підмереж
+# Associate the route table with public subnets.
 resource "aws_route_table_association" "public_1" {
   subnet_id      = aws_subnet.public_1.id
   route_table_id = aws_route_table.public.id

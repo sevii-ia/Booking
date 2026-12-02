@@ -126,7 +126,7 @@ namespace BookingApp.Models.Dtos
             //if (CheckInTo.HasValue && CheckOutFrom.HasValue && CheckInTo.Value > CheckOutFrom.Value)
             //{
             //    yield return new ValidationResult(
-            //        "Час заселення (до) не може бути пізніше часу виселення (з)",
+                    //        "Check-in time cannot be later than check-out time",
             //        new[] { nameof(CheckInTo), nameof(CheckOutFrom) }
             //    );
             //}

@@ -1,6 +1,6 @@
 ﻿namespace BookingApp.Models.Entities
 {
-    public class PropertyTypes//будинок, квартира, готель, інше
+    public class PropertyTypes // House, apartment, hotel, or other.
     {
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;

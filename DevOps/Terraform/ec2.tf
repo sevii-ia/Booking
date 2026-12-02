@@ -1,4 +1,4 @@
-# Security Group для Jenkins
+# Security group for Jenkins.
 resource "aws_security_group" "jenkins_sg" {
   name        = "jenkins_sg"
   description = "Security group for Jenkins"
@@ -29,7 +29,7 @@ resource "aws_security_group" "jenkins_sg" {
   }
 }
 
-# Security Group для MySQL
+# Security group for the database instance.
 resource "aws_security_group" "mysql_sg" {
   name        = "mysql_sg"
   description = "Security group for MySQL"
@@ -60,7 +60,7 @@ resource "aws_security_group" "mysql_sg" {
   }
 }
 
-# EC2 інстанс для Jenkins
+# EC2 instance for Jenkins.
 resource "aws_instance" "EC2_Instance_Jenkins" {
     tags = {
       Name = "Jenkins"
@@ -75,13 +75,13 @@ resource "aws_instance" "EC2_Instance_Jenkins" {
 
     depends_on = [aws_security_group.jenkins_sg]
 
-    # Основний диск
+# Root disk.
     root_block_device {
         volume_size = 15
         volume_type = "gp3"
     }
 
-    # Завантаження скриптів та SSH ключів
+# Upload provisioning scripts.
     provisioner "file" {
         source      = "Files/install_apps.sh"
         destination = "/tmp/install_apps.sh"
@@ -94,7 +94,7 @@ resource "aws_instance" "EC2_Instance_Jenkins" {
         }
     }
 
-    # Запуск скрипта встановлення Jenkins і додатків
+# Run the Jenkins and application installation script.
     provisioner "remote-exec" {
         inline = [
             "sudo chmod +x /tmp/install_apps.sh",
@@ -111,7 +111,7 @@ resource "aws_instance" "EC2_Instance_Jenkins" {
     }
 }
 
-# EC2 інстанс для MySQL
+# EC2 instance for the database.
 resource "aws_instance" "EC2_Instance_MySQL" {
     tags = {
       Name = "MySQL"
@@ -127,7 +127,7 @@ resource "aws_instance" "EC2_Instance_MySQL" {
 
     depends_on = [aws_security_group.mysql_sg]
 
-    # Основний диск
+# Root disk.
     root_block_device {
         volume_size = 15
         volume_type = "gp3"

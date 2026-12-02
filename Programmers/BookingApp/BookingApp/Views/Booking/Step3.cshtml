@@ -80,7 +80,7 @@
             const expError = document.querySelector("span[data-valmsg-for='Expiration']");
             const cvcError = document.querySelector("span[data-valmsg-for='Cvc']");
 
-            // Автоформат Expiration MM/YY
+        // Auto-format expiration as MM/YY.
             expInput.addEventListener("input", function () {
                 let value = expInput.value.replace(/\D/g, "");
                 if (value.length >= 2) {

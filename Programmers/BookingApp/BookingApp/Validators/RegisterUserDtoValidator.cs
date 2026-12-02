@@ -12,16 +12,16 @@ public class RegisterUserDtoValidator : AbstractValidator<RegisterUserDto>
 			.EmailAddress().WithMessage("Некоректний email");
 
 		//RuleFor(x => x.Password)
-		//	.NotEmpty().WithMessage("Пароль обов’язковий")
-		//	.MinimumLength(6).WithMessage("Мінімум 6 символів");
+            //	.NotEmpty().WithMessage("Password is required")
+            //	.MinimumLength(6).WithMessage("At least 6 characters");
 
 		//RuleFor(x => x.ConfirmPassword)
-		//	.Equal(x => x.Password).WithMessage("Паролі не співпадають");
+            //	.Equal(x => x.Password).WithMessage("Passwords do not match");
 
 		//RuleFor(x => x.FirstName)
-		//	.NotEmpty().WithMessage("Імʼя обов’язкове");
+            //	.NotEmpty().WithMessage("First name is required");
 
 		//RuleFor(x => x.LastName)
-		//	.NotEmpty().WithMessage("Прізвище обов’язкове");
+            //	.NotEmpty().WithMessage("Last name is required");
 	}
 }

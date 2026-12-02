@@ -4,9 +4,9 @@ namespace BookingApp.Models.Entities
 {
     public enum BookingStatus
     {
-        Pending,     // очікує підтвердження
-        Confirmed,   // підтверджено
-        Cancelled,    // скасовано
+        Pending,     // Awaiting confirmation.
+        Confirmed,   // Confirmed.
+        Cancelled,   // Cancelled.
         Completed
     }
     public class Booking
